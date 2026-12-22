@@ -1,0 +1,515 @@
+Home|Trang chủ
+Projects|Dự án
+Assets|Tài nguyên
+Interactive|Phim tương tác
+Adaptation|Chuyển thể
+Connect apps|Kết nối ứng dụng
+Plugins|Tiện ích mở rộng
+Templates|Mẫu
+Skills|Kỹ năng
+Settings|Cài đặt
+Current canvas|Canvas hiện tại
+Starting RustyVision…|Đang khởi động RustyVision…
+RustyVision could not start|Không thể khởi động RustyVision
+All|Tất cả
+Image|Hình ảnh
+Video|Video
+Audio|Âm thanh
+Script|Kịch bản
+Text|Văn bản
+Loading|Đang tải
+Loading…|Đang tải…
+Saving|Đang lưu
+Saved|Đã lưu
+Saving…|Đang lưu…
+Saved.|Đã lưu.
+Save|Lưu
+Saved {}|Đã lưu {}
+Not saved|Chưa lưu
+Not saved: {}|Chưa lưu: {}
+Canvas not saved: {}|Chưa lưu được canvas: {}
+Delete|Xóa
+Cancel|Hủy
+Back|Quay lại
+Run|Chạy
+Stop|Dừng
+Open|Mở
+Add|Thêm
+Remove|Gỡ
+Dismiss|Bỏ qua
+Connect|Kết nối
+Import|Nhập
+Test|Kiểm tra
+Use|Dùng
+Allow|Cho phép
+Deny|Từ chối
+Show|Hiện
+Hide|Ẩn
+On|Bật
+Off|Tắt
+Export film|Xuất phim
+Export video|Xuất video
+Export project|Xuất dự án
+Exporting…|Đang xuất…
+Exporting the video…|Đang xuất video…
+Exporting the film…|Đang xuất phim…
+Agent|Trợ lý
+Add node|Thêm nút
+Nodes|Các nút
+Library|Thư viện
+Storyboard|Phân cảnh
+Editor|Trình dựng
+3D scene|Cảnh 3D
+Fit|Vừa khung
+Keys|Phím tắt
+All projects|Tất cả dự án
+New canvas|Canvas mới
+Duplicate canvas|Nhân bản canvas
+Delete canvas|Xóa canvas
+Delete this canvas?|Xóa canvas này?
+Its nodes and connections are removed.|Các nút và đường nối của canvas sẽ bị xóa.
+Undo (Ctrl+Z)|Hoàn tác (Ctrl+Z)
+Redo (Ctrl+Y)|Làm lại (Ctrl+Y)
+Duplicate (Ctrl+D)|Nhân bản (Ctrl+D)
+Delete (Del)|Xóa (Del)
+Select all|Chọn tất cả
+No files in this project yet.|Dự án này chưa có tệp nào.
+Drag the background to pan, scroll to zoom|Kéo nền để di chuyển, cuộn để thu phóng
+Drag from + to another node to connect|Kéo từ dấu + đến nút khác để nối
+Ctrl+Z undo, Ctrl+Y redo|Ctrl+Z hoàn tác, Ctrl+Y làm lại
+Ctrl+D duplicate, Delete remove|Ctrl+D nhân bản, Delete xóa
+Esc clear the selection|Esc bỏ chọn
+Play|Phát
+Click another node to connect it.|Bấm vào nút khác để nối.
+Open storyboard|Mở bảng phân cảnh
+Open storyboard · {} shots|Mở bảng phân cảnh · {} cảnh quay
+Open video editor|Mở trình dựng video
+Open 3D director|Mở đạo diễn 3D
+Image from a reference|Ảnh từ ảnh tham chiếu
+From first and last frames|Từ khung đầu và khung cuối
+From a first frame|Từ khung đầu
+From reference images|Từ ảnh tham chiếu
+{} selected|Đã chọn {}
+Run selected|Chạy mục đã chọn
+Duplicate selected|Nhân bản mục đã chọn
+Delete selected|Xóa mục đã chọn
+Generate {} nodes? This may cost money.|Tạo {} nút? Việc này có thể tốn phí.
+Run all|Chạy tất cả
+Zoom out|Thu nhỏ
+Zoom in|Phóng to
+Arrange nodes|Sắp xếp các nút
+An empty canvas. Choose Add node on the left to begin.|Canvas đang trống. Chọn Thêm nút ở bên trái để bắt đầu.
+Loading canvas…|Đang tải canvas…
+Describe what to make|Mô tả nội dung cần tạo
+Every shot already has its nodes.|Cảnh quay nào cũng đã có nút.
+Added pictures and clips for {} shots.|Đã thêm ảnh và đoạn phim cho {} cảnh quay.
+Write the story or add shots first.|Hãy viết câu chuyện hoặc thêm cảnh quay trước.
+Temporary file left behind: {}|Còn sót tệp tạm: {}
+Done. New files are under Assets.|Xong. Tệp mới nằm trong mục Tài nguyên.
+Lost track of the job: {}|Mất dấu tác vụ: {}
+Pick a model on the selected nodes first.|Hãy chọn mô hình cho các nút đã chọn trước.
+Still saving. Run again in a moment.|Vẫn đang lưu. Vui lòng chạy lại sau giây lát.
+A {} node cannot feed a {} node.|Nút {} không thể cấp dữ liệu cho nút {}.
+Upload failed: {}|Tải lên thất bại: {}
+Connect or upload a first frame, then a last frame.|Nối hoặc tải lên khung đầu, sau đó đến khung cuối.
+Connect an image node, or upload a reference.|Nối một nút hình ảnh hoặc tải lên ảnh tham chiếu.
+Style|Phong cách
+Palette|Bảng màu
+Composition|Bố cục
+Camera|Máy quay
+Character|Nhân vật
+Text to image|Văn bản thành ảnh
+Image to image|Ảnh thành ảnh
+Text to video|Văn bản thành video
+Image to video|Ảnh thành video
+First and last frame|Khung đầu và khung cuối
+Reference to video|Tham chiếu thành video
+Speech|Giọng nói
+Sound effect|Hiệu ứng âm thanh
+Music|Nhạc
+Disconnect|Ngắt kết nối
+Take {}/{}|Bản {}/{}
+Mention a node or file|Nhắc đến một nút hoặc tệp
+Select model|Chọn mô hình
+Auto mode|Chế độ tự động
+Ratio|Tỷ lệ
+Size|Kích thước
+Default voice|Giọng mặc định
+Generate|Tạo
+Output|Kết quả
+No models for this node. Add a provider key in Settings.|Không có mô hình cho nút này. Hãy thêm khóa nhà cung cấp trong Cài đặt.
+Nothing to mention yet.|Chưa có gì để nhắc đến.
+Aspect ratio|Tỷ lệ khung hình
+Resolution|Độ phân giải
+Duration|Thời lượng
+Variations|Số biến thể
+Sound|Âm thanh
+Plan a storyboard from one sentence|Lập bảng phân cảnh từ một câu
+Design the characters and locations|Thiết kế nhân vật và bối cảnh
+Fill in the canvas and prepare every shot|Lấp đầy canvas và chuẩn bị mọi cảnh quay
+Read my local scripts and assets|Đọc kịch bản và tài nguyên trên máy của tôi
+Describe what you need|Mô tả điều bạn cần
+Attach|Đính kèm
+Attach files|Đính kèm tệp
+Model|Mô hình
+Speak (sent to your transcription provider)|Nói (gửi đến nhà cung cấp chép lời của bạn)
+Recording…|Đang ghi âm…
+Use a skill|Dùng kỹ năng
+Send (Enter)|Gửi (Enter)
+Runs without asking|Chạy không cần hỏi
+Asks before running|Hỏi trước khi chạy
+The agent can plan your whole film|Trợ lý có thể lên kế hoạch cho cả bộ phim của bạn
+New chat|Cuộc trò chuyện mới
+Chat history|Lịch sử trò chuyện
+Working…|Đang xử lý…
+Selected: {}|Đã chọn: {}
+Paste a short story or a plot outline…|Dán một truyện ngắn hoặc dàn ý cốt truyện…
+Or describe your own angle (optional)|Hoặc mô tả góc khai thác của bạn (không bắt buộc)
+Give a story, a video file or a link first.|Trước hết hãy đưa vào truyện, tệp video hoặc liên kết.
+Breaking it down. This can take a few minutes…|Đang phân tích. Việc này có thể mất vài phút…
+Opening…|Đang mở…
+Writing the script…|Đang viết kịch bản…
+Building the canvas…|Đang dựng canvas…
+Choose a video|Chọn video
+No file chosen|Chưa chọn tệp
+Story|Truyện
+Upload|Tải lên
+Video link|Liên kết video
+Break it down|Phân tích
+Breakdowns|Các bản phân tích
+No breakdowns yet|Chưa có bản phân tích nào
+Opening hook|Câu móc mở đầu
+Core conflict|Xung đột cốt lõi
+Turning point|Bước ngoặt
+Pacing|Nhịp độ
+Characters|Nhân vật
+Beats|Các nhịp truyện
+Angles|Góc khai thác
+Draft the script|Soạn kịch bản nháp
+Dialogue|Lời thoại
+Picture|Hình ảnh
+Cast: {}|Diễn viên: {}
+Build the canvas|Dựng canvas
+Drama Adaptation|Chuyển thể phim ngắn
+Turn a story or a reference video into a script and a canvas that shoots it.|Biến một câu chuyện hoặc video tham chiếu thành kịch bản và canvas để quay.
+Check my RustyVision setup and list the current projects.|Kiểm tra thiết lập RustyVision của tôi và liệt kê các dự án hiện có.
+Let an outside coding agent control RustyVision on this PC over MCP. RustyVision has to be open while the agent uses it.|Cho phép trợ lý lập trình bên ngoài điều khiển RustyVision trên máy này qua MCP. RustyVision phải đang mở trong khi trợ lý sử dụng.
+1. Add this to {}|1. Thêm nội dung này vào {}
+Copy settings|Sao chép cấu hình
+Settings copied.|Đã sao chép cấu hình.
+2. Restart {} and ask: {}|2. Khởi động lại {} và hỏi: {}
+Copy question|Sao chép câu hỏi
+Question copied.|Đã sao chép câu hỏi.
+Search assets|Tìm tài nguyên
+Create a project first.|Hãy tạo dự án trước.
+Import failed: {}|Nhập thất bại: {}
+Open project ↗|Mở dự án ↗
+Show in folder|Hiện trong thư mục
+No assets here yet.|Chưa có tài nguyên nào.
+Import files|Nhập tệp
+All local images, clips, voiceovers and videos across projects.|Tất cả ảnh, đoạn phim, lồng tiếng và video trên máy của mọi dự án.
+Stage frame|Khung hình sân khấu
+Frame added to the canvas.|Đã thêm khung hình vào canvas.
+Choose a start and an end camera first.|Hãy chọn máy quay đầu và cuối trước.
+Recording the camera move…|Đang ghi chuyển động máy…
+Camera move|Chuyển động máy
+Camera move added to the canvas.|Đã thêm chuyển động máy vào canvas.
+Back to the canvas|Quay lại canvas
+Back to canvas|Về canvas
+3D Director Desk|Bàn đạo diễn 3D
+Director View|Góc nhìn đạo diễn
+Camera View|Góc nhìn máy quay
+Record A→B|Ghi A→B
+Capture → Canvas|Chụp → Canvas
+Scene|Cảnh
+Actors ({})|Diễn viên ({})
++ Actor|+ Diễn viên
+Actor {}|Diễn viên {}
+Props & sets ({})|Đạo cụ & bối cảnh ({})
+Cameras ({})|Máy quay ({})
++ Camera from this view|+ Máy quay từ góc này
+Cam {}|Máy {}
+Height|Độ cao
+{}  {} m|{}  {} m
+Facing  {}°|Hướng  {}°
+Size  {}×|Kích thước  {}×
+Pose|Tư thế
+Turned  {}°|Đã xoay  {}°
+Lens angle  {}°|Góc ống kính  {}°
+Move start (A)|Điểm đầu (A)
+Move end (B)|Điểm cuối (B)
+Set from director view|Đặt theo góc đạo diễn
+Switch to Director View first.|Hãy chuyển sang Góc nhìn đạo diễn trước.
+Select an actor, prop or camera in the list.|Chọn một diễn viên, đạo cụ hoặc máy quay trong danh sách.
+Looking through the selected camera.|Đang nhìn qua máy quay đã chọn.
+Drag an actor or prop to move it, the floor to orbit. Scroll to zoom.|Kéo diễn viên hoặc đạo cụ để di chuyển, kéo sàn để xoay góc nhìn. Cuộn để thu phóng.
+Subtitle text|Nội dung phụ đề
+Move the playhead inside the selected clip to split it.|Đưa đầu phát vào trong đoạn đã chọn để tách.
+Video Editor|Trình dựng video
+Generate or import video, images or audio first. They appear here.|Hãy tạo hoặc nhập video, ảnh hay âm thanh trước. Chúng sẽ hiện ở đây.
+Media|Tư liệu
+Add clips from the media list.|Thêm đoạn từ danh sách tư liệu.
+Go to the start|Về đầu
+Back 0.5 s|Lùi 0,5 giây
+Play clip|Phát đoạn
+Forward 0.5 s|Tiến 0,5 giây
+Subtitle|Phụ đề
+On screen|Đang hiển thị
+Project settings|Cài đặt dự án
+{} clips, {} s. Click a clip to trim it, change its speed or grade it.|{} đoạn, {} giây. Bấm vào một đoạn để cắt, đổi tốc độ hoặc chỉnh màu.
+Starts {} · lasts {} s|Bắt đầu {} · kéo dài {} giây
+Trim the start|Cắt phần đầu
+Trim the end|Cắt phần cuối
+Time on screen|Thời gian hiển thị
+Speed|Tốc độ
+Muted|Đã tắt tiếng
+Sound on|Có tiếng
+Colour|Màu sắc
+Transition in|Chuyển cảnh vào
+Earlier|Sớm hơn
+Later|Muộn hơn
+Split|Tách
+Duplicate|Nhân bản
+Close gaps|Lấp khoảng trống
+Time|Thời gian
+T1 Subtitles|T1 Phụ đề
+Short drama|Phim ngắn
+Comic drama|Phim truyện tranh
+Search projects|Tìm dự án
+Project name|Tên dự án
+{} failed: {}|{} thất bại: {}
+Untitled {}|{} chưa đặt tên
+Untitled|Chưa đặt tên
+Connecting|Đang kết nối
+Importing|Đang nhập
+Exporting|Đang xuất
+Renaming|Đang đổi tên
+Creating|Đang tạo
+Deleting|Đang xóa
+Removing|Đang gỡ
+Rename|Đổi tên
+Rename project|Đổi tên dự án
+Delete “{}”?|Xóa “{}”?
+Remove “{}”?|Gỡ “{}”?
+Its canvases and files are deleted.|Canvas và tệp của dự án sẽ bị xóa.
+The folder and its files stay where they are.|Thư mục và tệp trong đó vẫn được giữ nguyên.
+No projects here yet.|Chưa có dự án nào ở đây.
+Export|Xuất
+Connect folder|Kết nối thư mục
+Import project|Nhập dự án
+New project|Dự án mới
+is not|không phải là
+set to|đặt thành
+take away|bớt đi
+Hidden when not met|Ẩn khi chưa thỏa điều kiện
+Greyed out when not met|Làm mờ khi chưa thỏa điều kiện
++ Condition|+ Điều kiện
++ Effect|+ Hiệu ứng
+Remove variable|Xóa biến
+starts at|bắt đầu từ
+Story variables|Biến cốt truyện
++ Variable|+ Biến
+{} scenes · {} endings · {}|{} cảnh · {} kết thúc · {}
+Scene title|Tên cảnh
+What is said|Lời nói trong cảnh
+What the shot looks like|Hình ảnh của cảnh quay
+Paste a script to turn it into a branching story|Dán kịch bản để biến thành truyện phân nhánh
+Creating the story…|Đang tạo câu chuyện…
+Checking the story…|Đang kiểm tra câu chuyện…
+No problems found.|Không phát hiện vấn đề nào.
+Add a provider key in Settings to generate media.|Hãy thêm khóa nhà cung cấp trong Cài đặt để tạo nội dung.
+Generating. This can take a few minutes…|Đang tạo. Việc này có thể mất vài phút…
+Rendering preview clips…|Đang kết xuất đoạn xem trước…
+New blank|Tạo mới từ đầu
+Interactive film|Phim tương tác
+Interactive Film|Phim tương tác
+Importing the canvas…|Đang nhập canvas…
+Delete story|Xóa câu chuyện
+Deleting…|Đang xóa…
+Try it|Chơi thử
+Branching stories with choices, variables and endings, played here or exported as a web page.|Truyện phân nhánh với lựa chọn, biến và nhiều kết thúc, chơi tại đây hoặc xuất thành trang web.
+Import script|Nhập kịch bản
+Paste a script first.|Hãy dán kịch bản trước.
+Scripted story|Truyện theo kịch bản
+Import from a canvas|Nhập từ canvas
+Your stories|Truyện của bạn
+Remove choice|Xóa lựa chọn
+no model|chưa có mô hình
+Open media|Mở tệp
+Title|Tiêu đề
+Role|Vai trò
+Visual prompt|Mô tả hình ảnh
+Generate media|Tạo nội dung
+Choices|Lựa chọn
++ Choice|+ Lựa chọn
+Choice {}|Lựa chọn {}
+Without choices, continue to|Nếu không có lựa chọn, tiếp tục đến
+Start here|Bắt đầu từ đây
+Delete scene|Xóa cảnh
+All stories|Tất cả truyện
+Check|Kiểm tra
+Preview clips|Đoạn xem trước
+Continue|Tiếp tục
+Quick!|Nhanh lên!
+Too slow|Chậm quá
+The end|Hết
+Ending: {}|Kết thúc: {}
+Back to the studio|Về xưởng dựng
+Back one scene|Lùi một cảnh
+Restart|Chơi lại
+This scene has no picture yet.|Cảnh này chưa có hình.
+Canvas Director|Đạo diễn canvas
+9:16 Vertical Short Drama|Phim ngắn dọc 9:16
+Motion Comic Playbook|Cẩm nang phim truyện tranh
+3D Scene Blocking (Sculta)|Dàn cảnh 3D (Sculta)
+Copy prompt|Sao chép câu lệnh
+Prompt copied.|Đã sao chép câu lệnh.
+Open Projects|Mở Dự án
+Browse skills  →|Xem kỹ năng  →
+Plugins & built-in skills|Tiện ích & kỹ năng có sẵn
+Built-in skills|Kỹ năng có sẵn
+Workspace & importers|Không gian làm việc & công cụ nhập
+Local folders and project bundles|Thư mục trên máy và gói dự án
+Connect a folder of your own, or import a project zip. Both are on the Projects screen.|Kết nối thư mục của bạn hoặc nhập tệp zip dự án. Cả hai đều nằm ở màn hình Dự án.
+Name|Tên
+Base URL, such as https://host/v1|URL gốc, ví dụ https://host/v1
+Key saved. Type to replace it.|Đã lưu khóa. Nhập để thay thế.
+API key|Khóa API
+Base URL|URL gốc
+Model id the server does not recognise|Mã mô hình máy chủ không nhận ra
+Testing…|Đang kiểm tra…
+Add model|Thêm mô hình
+Declared: {}|Đã khai báo: {}
+A custom provider needs a name and a base URL.|Nhà cung cấp tùy chỉnh cần có tên và URL gốc.
+Keys are encrypted for your Windows account. Keys set in your environment variables, such as GEMINI_API_KEY, are used too. Using a provider may cost money on your account with them.|Khóa được mã hóa cho tài khoản Windows của bạn. Khóa đặt trong biến môi trường, như GEMINI_API_KEY, cũng được dùng. Sử dụng nhà cung cấp có thể phát sinh phí trên tài khoản của bạn với họ.
+● Key saved|● Đã lưu khóa
+Add an OpenAI-compatible provider|Thêm nhà cung cấp tương thích OpenAI
+Video resolution|Độ phân giải video
+Add a provider key to choose a model.|Hãy thêm khóa nhà cung cấp để chọn mô hình.
+Default {} model|Mô hình {} mặc định
+A Windows client built with GPUI on the Apache-2.0 licensed OpenTV server. See LICENSE and NOTICE in the source folder. No accounts, telemetry, ads or automatic updates.|Ứng dụng Windows xây bằng GPUI trên máy chủ OpenTV theo giấy phép Apache-2.0. Xem LICENSE và NOTICE trong thư mục mã nguồn. Không tài khoản, không theo dõi, không quảng cáo, không tự cập nhật.
+Settings and logs|Cài đặt và nhật ký
+Model providers|Nhà cung cấp mô hình
+Defaults|Mặc định
+About|Giới thiệu
+Language|Ngôn ngữ
+System|Theo hệ thống
+Text boxes update after a restart.|Ô nhập văn bản sẽ cập nhật sau khi khởi động lại.
+Search skills|Tìm kỹ năng
+Import skill|Nhập kỹ năng
+Skill imported.|Đã nhập kỹ năng.
+Creating the project…|Đang tạo dự án…
+City mystery short|Phim ngắn bí ẩn đô thị
+Plan a six-shot vertical short drama: a late-night mystery in a rain-soaked city.|Lên kế hoạch phim ngắn dọc sáu cảnh: một bí ẩn đêm khuya trong thành phố đẫm mưa.
+Fantasy comic|Truyện tranh kỳ ảo
+Turn a mountain sword-master legend into a motion comic with consistent characters.|Biến truyền thuyết về một kiếm sư trên núi thành phim truyện tranh với nhân vật nhất quán.
+Product film|Phim sản phẩm
+Storyboard a 20-second product film for a ceramic coffee mug, warm morning light.|Phân cảnh phim sản phẩm 20 giây cho chiếc cốc cà phê gốm, ánh nắng sớm ấm áp.
+Epic opening|Mở màn hoành tráng
+Design a cinematic opening sequence for a fantasy series, four shots.|Thiết kế đoạn mở đầu đậm chất điện ảnh cho loạt phim kỳ ảo, bốn cảnh quay.
+Shot comparison|So sánh cảnh quay
+Make one keyframe and animate it three different ways so I can compare the motion.|Tạo một khung hình chính và làm nó chuyển động theo ba cách để tôi so sánh.
+Say what you want to make, and the agent will build the canvas…|Bạn muốn làm gì? Trợ lý sẽ dựng canvas…
+Start from local files|Bắt đầu từ tệp trên máy
+The agent asks before it generates anything.|Trợ lý sẽ hỏi trước khi tạo bất cứ thứ gì.
+Start (Enter)|Bắt đầu (Enter)
+Recommended|Đề xuất
+Featured templates|Mẫu nổi bật
+All templates  →|Tất cả mẫu  →
+Picture prompt|Mô tả hình ảnh
+Motion prompt|Mô tả chuyển động
+Seconds|Giây
+Shot {}|Cảnh {}
+No shots yet. Generate the script node to write them, or add one by hand.|Chưa có cảnh quay. Chạy nút kịch bản để viết, hoặc tự thêm.
+Show picture node|Hiện nút hình ảnh
+Show clip node|Hiện nút đoạn phim
+Move earlier|Chuyển lên trước
+Move later|Chuyển ra sau
+Delete shot|Xóa cảnh quay
+Show on canvas|Hiện trên canvas
+No files on this canvas yet.|Canvas này chưa có tệp nào.
+Shots|Cảnh quay
+Add shot|Thêm cảnh quay
+Extract characters|Trích xuất nhân vật
+Create nodes|Tạo nút
+{} · {} · {} nodes|{} · {} · {} nút
+Project exported.|Đã xuất dự án.
+Export failed: {}|Xuất thất bại: {}
+No canvas is left|Không còn canvas nào
+Updated {} UTC|Cập nhật {} UTC
+It leaves the list. The folder and its files stay where they are.|Dự án sẽ rời khỏi danh sách. Thư mục và tệp vẫn giữ nguyên.
+Its folder and every file in it are removed. This cannot be undone.|Thư mục và mọi tệp trong đó sẽ bị xóa. Không thể hoàn tác.
+No projects here yet. Create one with New.|Chưa có dự án nào. Bấm Mới để tạo.
+New|Mới
+Other|Khác
+Lipsync|Khớp khẩu hình
+Comic anime|Truyện tranh anime
+Commercial|Quảng cáo
+Film directing|Đạo diễn phim
+Gaming pv|Trailer game
+Music mv|Video ca nhạc
+Workflow ops|Vận hành quy trình
+Skipped: no model|Bỏ qua: chưa có mô hình
+Blocked|Bị chặn
+Will run|Sẽ chạy
+Unsupported setting: {}|Cài đặt không được hỗ trợ: {}
+Run ({})|Chạy ({})
+Review before running|Xem lại trước khi chạy
+Generating may cost money. Choices made here apply to this run only.|Tạo nội dung có thể tốn phí. Lựa chọn ở đây chỉ áp dụng cho lần chạy này.
+Appearance|Giao diện
+Light|Sáng
+Dark|Tối
+Burn subtitles into the video|Ghi cứng phụ đề vào video
+Import subtitles|Nhập phụ đề
+Export subtitles|Xuất phụ đề
+Subtitles added: {}|Đã thêm phụ đề: {}
+Subtitles saved.|Đã lưu phụ đề.
+Snap|Hít dính
+Keep clip sound|Giữ tiếng của đoạn
+Describe a 3D set, e.g. neon street standoff, low angle|Mô tả bối cảnh 3D, ví dụ: đối đầu trên phố neon, góc thấp
+Set built. Undo brings the old one back.|Đã dựng bối cảnh. Hoàn tác để lấy lại cảnh cũ.
+Drag an actor or prop sideways to turn it.|Kéo ngang diễn viên hoặc đạo cụ để xoay.
+Drag an actor or prop sideways to size it.|Kéo ngang diễn viên hoặc đạo cụ để đổi kích thước.
+Move (W)|Di chuyển (W)
+Rotate (E)|Xoay (E)
+Scale (R)|Co giãn (R)
+Grid|Lưới
+Thirds|Một phần ba
+Reset|Đặt lại
+Build|Dựng
+studio|phim trường
+cyber|cyber
+golden|giờ vàng
+Buttons|Nút bấm
+Walk|Đi bộ
+Drag a prop|Kéo đạo cụ
+Hotspots|Điểm tương tác
+Staged as|Cách dàn dựng
+You|Bạn
+Drop here|Thả vào đây
+Walk with WASD, the arrows or a click.|Đi bằng phím WASD, phím mũi tên hoặc bấm chuột.
+Drag a card onto the target.|Kéo thẻ vào mục tiêu.
+Click a spot on the picture.|Bấm vào một điểm trên hình.
+Choose.|Hãy chọn.
+Send now|Gửi ngay
+While the agent is working, a new message|Khi trợ lý đang làm việc, tin nhắn mới sẽ
+Steers it|Điều chỉnh hướng đi
+Waits its turn|Chờ đến lượt
+The wheel on the canvas|Con lăn chuột trên canvas
+Zooms (mouse)|Thu phóng (chuột)
+Moves (trackpad)|Di chuyển (bàn di chuột)
+Minimap|Bản đồ thu nhỏ
++ Spot|+ Điểm
++ Quick prompt|+ Câu hỏi nhanh
++ Change|+ Thay đổi
+Look|Nhìn
+nowhere|không đâu cả
+at {} s  +|tại giây {}  +
+Holds the clip|Giữ đoạn phim lại
+Clip runs on|Đoạn phim chạy tiếp
+across {}%|ngang {}%
+down {}%|dọc {}%
+{} taps|{} lần chạm
+Changes a variable|Thay đổi biến
+Condition route|Rẽ nhánh theo điều kiện
+Timed events|Sự kiện theo thời gian

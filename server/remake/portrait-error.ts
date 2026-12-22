@@ -9,47 +9,47 @@ export function portraitError(error: unknown): RemakeError {
   const fail = (kind: string, message: string, http: RemakeError['status'] = 502) =>
     new RemakeError(http, 'PORTRAIT_' + kind, message);
   if (/failed to download|download failed|without assets/i.test(msg)) {
-    return fail('DOWNLOAD', '生图任务已完成，但没能取回图片。请先检查生成记录，避免重复生成。');
+    return fail('DOWNLOAD', 'The image job finished but the picture could not be fetched. Check the generation history first to avoid generating it twice.');
   }
   if (status === 401 || /not signed in|invalid_token|auth_expired/i.test(msg)) {
-    return fail('AUTH', '生图服务登录已失效，请在设置里重新登录或检查授权。');
+    return fail('AUTH', 'The image service login expired. Sign in again or check authorisation in Settings.');
   }
   if (status === 402 || /insufficient[_ ](balance|credits|funds)/i.test(msg)) {
-    return fail('BALANCE', '当前账户余额不足，请检查生图账户的可用额度。');
+    return fail('BALANCE', 'The account balance is too low. Check the available credit of the image account.');
   }
-  if (/content[_ -]?(policy|filter|moderation)|safety[_ -]?(check|filter|violation)|moderation_blocked|未通过审核/i.test(msg)) {
-    return fail('CONTENT', '这次定妆未通过内容审核，请检查角色描述和画面风格。', 422);
+  if (/content[_ -]?(policy|filter|moderation)|safety[_ -]?(check|filter|violation)|moderation_blocked/i.test(msg)) {
+    return fail('CONTENT', 'This portrait did not pass content moderation. Check the character description and visual style.', 422);
   }
   if (status === 429 || /concurrency_limit|rate_limit|too_many_requests/i.test(msg)) {
-    return fail('BUSY', '生图请求过于频繁，等其他任务完成后再试。', 429);
+    return fail('BUSY', 'Too many image requests. Wait for other tasks to finish and try again.', 429);
   }
   if (status === 403 || /tier_(model_not_entitled|limit_exceeded)/i.test(msg)) {
-    return fail('ACCESS', '当前账户无权使用此生图模型，请检查工作区或换一个可用模型。', 422);
+    return fail('ACCESS', 'This account may not use this image model. Check the workspace or choose another model.', 422);
   }
   if (e?.name === 'ModelUnavailableError' || e?.name === 'NoAccountModelError' ||
       /unknown or unavailable model|model_not_found|invalid model modality|no enabled provider/i.test(msg)) {
-    return fail('MODEL', '所选模型当前无法生成定妆照，请换一个支持文生图的模型。', 422);
+    return fail('MODEL', 'The selected model cannot make a portrait right now. Choose a text-to-image model.', 422);
   }
   if (e?.name === 'MissingProviderCredentialsError' || /missing api key|no provider is enabled/i.test(msg)) {
-    return fail('CONFIG', '生图服务未启用或缺少授权，请在设置里检查模型供应商。', 422);
+    return fail('CONFIG', 'The image service is disabled or not authorised. Check model providers in Settings.', 422);
   }
   if (/output profile|aspect_ratio|unsupported resolution/i.test(msg)) {
-    return fail('PROFILE', '此模型不支持当前定妆画幅或分辨率，请换一个生图模型。', 422);
+    return fail('PROFILE', 'This model does not support the portrait ratio or resolution. Choose another image model.', 422);
   }
   if (status === 400 || status === 422) {
-    return fail('INPUT', '生图服务未接受这次请求，请检查角色描述或换一个生图模型。', 422);
+    return fail('INPUT', 'The image service rejected the request. Check the character description or choose another model.', 422);
   }
   if (status === 504 || status === 408 || e?.name === 'TimeoutError' || /timed? ?out|ETIMEDOUT/i.test(msg)) {
-    return fail('TIMEOUT', '等待定妆照超时，任务可能还在运行。请先检查生成记录，避免重复生成。', 504);
+    return fail('TIMEOUT', 'Timed out waiting for the portrait; the job may still be running. Check the generation history first to avoid generating it twice.', 504);
   }
   if (/fetch failed|network|ECONN|ENOTFOUND/i.test(msg)) {
-    return fail('NETWORK', '与生图服务的连接中断，结果暂时未知。请先检查生成记录，避免重复生成。');
+    return fail('NETWORK', 'The connection to the image service dropped and the result is unknown. Check the generation history first to avoid generating it twice.');
   }
   if (/task (failed|expired|cancelled|canceled)|provider_error/i.test(msg)) {
-    return fail('TASK', '生图服务已接单，但没能完成定妆。请单独重试这个角色或换一个模型。');
+    return fail('TASK', 'The image service accepted the job but did not finish the portrait. Retry this character or choose another model.');
   }
-  if (status >= 500) return fail('PROVIDER', '生图服务暂时不可用，请稍后重试或换一个模型。');
-  return fail('FAILED', '没有拿到可用的定妆照，请换一个生图模型或上传参考图。');
+  if (status >= 500) return fail('PROVIDER', 'The image service is temporarily unavailable. Retry later or choose another model.');
+  return fail('FAILED', 'No usable portrait was returned. Choose another image model or upload a reference image.');
 }
 
 export function reportPortraitFailure(error: unknown): never {

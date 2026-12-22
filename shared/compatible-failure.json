@@ -1,13 +1,13 @@
 {
-  "zh-CN": {
-    "missing_source": "请上传或连接原图。",
-    "disabled": "{name} 渠道或所选模型已停用，请在设置中检查。",
-    "missing_key": "请在设置中配置 {name} API Key。",
-    "stale_catalog": "模型目录已过期或加载失败，请刷新后重试。",
-    "unsupported_spec": "当前模型不支持所选画幅或分辨率。",
-    "unsupported_scale": "当前模型不支持放大 {scale} 倍。",
-    "image_limit": "当前模型最多支持 {limit} 张输入图片。",
-    "single_image": "当前模型最多支持 1 张输入图片。"
+  "vi-VN": {
+    "missing_source": "Hãy tải lên hoặc nối ảnh gốc.",
+    "disabled": "Kênh {name} hoặc mô hình đã chọn đang bị tắt, hãy kiểm tra trong Cài đặt.",
+    "missing_key": "Hãy cấu hình khóa API {name} trong Cài đặt.",
+    "stale_catalog": "Danh mục mô hình đã cũ hoặc tải lỗi, hãy làm mới rồi thử lại.",
+    "unsupported_spec": "Mô hình hiện tại không hỗ trợ tỷ lệ hoặc độ phân giải đã chọn.",
+    "unsupported_scale": "Mô hình hiện tại không hỗ trợ phóng {scale} lần.",
+    "image_limit": "Mô hình hiện tại nhận tối đa {limit} ảnh đầu vào.",
+    "single_image": "Mô hình hiện tại chỉ nhận tối đa 1 ảnh đầu vào."
   },
   "en-US": {
     "missing_source": "Upload or connect a source image.",

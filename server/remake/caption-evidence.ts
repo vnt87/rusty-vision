@@ -11,7 +11,7 @@ ObjC.import('Foundation')
 function run(files) {
   const request = $.VNRecognizeTextRequest.alloc.init
   request.recognitionLevel = 0
-  request.recognitionLanguages = $(['zh-Hans', 'en-US'])
+  request.recognitionLanguages = $(['vi-VN', 'en-US'])
   request.usesLanguageCorrection = false
   request.minimumTextHeight = 0.07
   return JSON.stringify(files.map(function(file) {
@@ -36,9 +36,9 @@ export function groupCaptions(rows: string[][], ends: number[], step = 1) {
   for (const [second, lines] of rows.entries()) {
     const time = Math.round((second + 0.5) * step * 10) / 10;
     const group = groups[ends.findIndex((end) => time < end)];
-    // Prefer the Chinese line in bilingual subtitles. Drop repeated lines,
+    // Prefer the Vietnamese line in bilingual subtitles. Drop repeated lines,
     // isolated numbers, and unbounded text from signs or rolling credits.
-    const line = lines.find((s) => /\p{Script=Han}/u.test(s) && !/[ぁ-ヿ]/.test(s)) ?? lines[0] ?? '';
+    const line = lines.find((s) => /[ăđơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(s)) ?? lines[0] ?? '';
     const text = line.trim().slice(0, 90);
     const key = text.replace(/[^\p{L}]/gu, '').toLowerCase();
     if (group && key.length >= 2 && key !== previous && group.length < 16) group.push([time, text]);

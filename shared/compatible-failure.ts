@@ -13,7 +13,7 @@ export type CompatibleFailure =
 
 export const compatibleFailureCopy = {
   'en-US': { ...editCopy['en-US'], ...copy['en-US'] },
-  'zh-CN': { ...editCopy['zh-CN'], ...copy['zh-CN'] },
+  'vi-VN': { ...editCopy['vi-VN'], ...copy['vi-VN'] },
 };
 
 export function compatibleFailureMessage(failure: CompatibleFailure, messages: typeof compatibleFailureCopy['en-US'], name = '') {

@@ -12,7 +12,7 @@ export interface RuntimeConfig {
     localH3Install?: boolean;
     autoUpdateDownload?: boolean;
   };
-  notices: { en: string; zh?: string }[];
+  notices: { en: string; vi?: string }[];
   minAppVersion?: string;
   recommendedMinVersion?: string;
 }

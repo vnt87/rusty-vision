@@ -1,9 +1,9 @@
 ---
 name: opentv-comic-drama
-description: End-to-end AI motion comic (漫剧 / 动态漫画) production playbook for OpenTV: novel/script -> entity extraction & consistency lock -> stylized panels (Nano Banana 3 / GPT Image 2.6 / Seedream 5.0) -> motion/ref2v/extend/upscale video -> multi-speaker voiceover -> FFmpeg + SRT final.mp4.
+description: End-to-end AI motion comic  production playbook for OpenTV: novel/script -> entity extraction & consistency lock -> stylized panels (Nano Banana 3 / GPT Image 2.6 / Seedream 5.0) -> motion/ref2v/extend/upscale video -> multi-speaker voiceover -> FFmpeg + SRT final.mp4.
 ---
 
-# OpenTV Motion Comic (漫剧) Playbook
+# OpenTV Motion Comic Playbook
 
 Use this playbook when producing stylized anime, guofeng cyber, or webtoon motion comics (`kind: 'comic-drama'`, `9:16` vertical or `16:9` horizontal).
 
@@ -42,6 +42,6 @@ Use this playbook when producing stylized anime, guofeng cyber, or webtoon motio
 
 ## 3. Multi-Canvas & Template Organization
 
-- Instantiate the built-in `16:9 国风赛博漫剧模板` via `opentv_instantiate_template`, or organize multi-chapter projects across tabs:
-  - **Canvas 1 (`角色与世界观`)**: World bible `text`, extracted `StoryEntity` sheets, style/palette calibration.
-  - **Canvas 2 (`第一集 · 分镜制作`)**: Episode 1 `director` -> panel `image` -> motion `video` (plus optional `extend`/`lipsync`/`upscale`) -> `audio` -> `editor` (`final.mp4`).
+- Instantiate the built-in `16:9 cyber historical motion comic` template via `opentv_instantiate_template`, or organize multi-chapter projects across tabs:
+  - **Canvas 1 (`Characters and world`)**: World bible `text`, extracted `StoryEntity` sheets, style/palette calibration.
+  - **Canvas 2 (`Episode 1 · Storyboard`)**: Episode 1 `director` -> panel `image` -> motion `video` (plus optional `extend`/`lipsync`/`upscale`) -> `audio` -> `editor` (`final.mp4`).

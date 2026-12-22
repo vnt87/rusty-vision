@@ -10,7 +10,7 @@ export function runtimeSec(shots: { durationSec: number }[]): number {
 
 export function episodeLimitWarning(seconds: number): string {
   return seconds > MAX_EPISODE_SEC
-    ? '按当前模型预计 ' + Math.ceil(seconds) + ' 秒，单集最多 ' + MAX_EPISODE_SEC + ' 秒。请缩短分镜、精简对白或换用支持更短时长的模型。'
+    ? 'Theo mô hình hiện tại cần khoảng ' + Math.ceil(seconds) + ' giây, mỗi tập tối đa ' + MAX_EPISODE_SEC + ' giây. Hãy rút ngắn cảnh quay, gọn lời thoại hoặc đổi sang mô hình hỗ trợ thời lượng ngắn hơn.'
     : '';
 }
 
@@ -24,14 +24,14 @@ export function shootingDurations(model?: ModelDescriptor): number[] {
 export function durationLabel(options: number[]): string {
   if (!options.length) return '';
   const continuous = options.length > 1 && options.every((n, i) => n === options[0] + i);
-  return (continuous ? options[0] + '–' + options.at(-1) : options.join('/')) + ' 秒';
+  return (continuous ? options[0] + '–' + options.at(-1) : options.join('/')) + ' giây';
 }
 
 // A pacing estimate, not a TTS measurement. Count words for Latin dialogue so
 // that a name or an English line isn't timed as individual Chinese characters.
 export function speechSeconds(dialogue: string): number {
-  const words = dialogue.match(/[a-z]+(?:['’][a-z]+)*/gi) ?? [];
-  const other = dialogue.replace(/[a-z]+/gi, '').match(/[\p{L}\p{N}]/gu) ?? [];
+  const words = dialogue.match(/\p{Script=Latin}+(?:['’]\p{Script=Latin}+)*/gu) ?? [];
+  const other = dialogue.replace(/\p{Script=Latin}+/gu, '').match(/[\p{L}\p{N}]/gu) ?? [];
   return Math.ceil(words.length / 2.5 + other.length / 4);
 }
 
@@ -47,7 +47,7 @@ export interface ShotTimingInput {
 export function planShotTiming(shot: ShotTimingInput, model?: ModelDescriptor) {
   const allowed = shootingDurations(model);
   const requested = shot.requestedDurationSec ?? shot.durationSec;
-  const speechSec = speechSeconds(shot.lines ? shot.dialogue.replace(/^[^：:\n]+[：:]/gm, '') : shot.dialogue);
+  const speechSec = speechSeconds(shot.lines ? shot.dialogue.replace(/^[^:\n]+:/gm, '') : shot.dialogue);
   if (shot.lines && allowed.includes(requested)) return { durationSec: requested, speechSec, requested };
   const fits = allowed.filter(n => n >= speechSec);
   const durationSec = fits.length
@@ -57,18 +57,18 @@ export function planShotTiming(shot: ShotTimingInput, model?: ModelDescriptor) {
 }
 
 export function timingNote({ durationSec, speechSec, requested }: ReturnType<typeof planShotTiming>) {
-  if (speechSec > durationSec) return `台词约需 ${speechSec} 秒，这一镜只有 ${durationSec} 秒。建议精简台词或换更长的模型。`;
-  if (durationSec < requested) return `原计划 ${requested} 秒，按模型档位调整到 ${durationSec} 秒。可换模型保留动作时间。`;
-  if (durationSec > requested) return `按${speechSec > requested ? '台词长度' : '模型档位'}从 ${requested} 秒调整到 ${durationSec} 秒。`;
+  if (speechSec > durationSec) return `Lời thoại cần khoảng ${speechSec} giây, cảnh này chỉ có ${durationSec} giây. Nên gọn lời thoại hoặc đổi mô hình dài hơn.`;
+  if (durationSec < requested) return `Dự kiến ${requested} giây, đã chỉnh còn ${durationSec} giây theo mức của mô hình. Có thể đổi mô hình để giữ thời gian hành động.`;
+  if (durationSec > requested) return `Đã chỉnh từ ${requested} giây thành ${durationSec} giây theo ${speechSec > requested ? 'độ dài lời thoại' : 'mức của mô hình'}.`;
   return '';
 }
 
 export function draftTimingDirection(model?: ModelDescriptor) {
   const options = shootingDurations(model);
   const limit = options.length
-    ? `每镜 durationSec 仅从以下秒数中选择：${options.join('、')}。`
-    : '根据表演长度估计每镜 durationSec，模型时长档位待开拍时核对。';
-  return limit + '按动作难度和台词分配时间，短反应可短，连续动作给足完成时间，避免每镜等长或刻意用满上限。中文对白可按每秒约 4 字估时，另留停顿和反应时间。超时优先精简台词或把动作和反应分镜，保留因果。';
+    ? `Pick each shot's durationSec only from these values in seconds: ${options.join(', ')}.`
+    : 'Estimate each shot\'s durationSec from the length of the performance; the model\'s duration steps are checked when filming starts.';
+  return limit + 'Allot time by action difficulty and dialogue: short reactions can be short, continuous actions need enough time to finish; avoid equal-length shots or deliberately filling the maximum. Estimate dialogue at about 3 words per second and leave time for pauses and reactions. If over time, trim dialogue first or split action and reaction into separate shots, keeping cause and effect.';
 }
 
 // Prefer a real dialogue exchange with room for a physical response. An absent

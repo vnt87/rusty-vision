@@ -54,36 +54,36 @@ export function inferMentionKindFromToken(token: string): PromptMentionKind {
   if (IMAGE_EXT_RE.test(trimmed)) return 'image';
   if (VIDEO_EXT_RE.test(trimmed)) return 'video';
   if (AUDIO_EXT_RE.test(trimmed)) return 'audio';
-  if (/^(图片|image)\s*\d+$/i.test(trimmed)) return 'image';
-  if (/^(视频|video)\s*\d+$/i.test(trimmed)) return 'video';
-  if (/^(音频|audio)\s*\d+$/i.test(trimmed)) return 'audio';
+  if (/^(ảnh|image)\s*\d+$/i.test(trimmed)) return 'image';
+  if (/^(video)\s*\d+$/i.test(trimmed)) return 'video';
+  if (/^(âm thanh|audio)\s*\d+$/i.test(trimmed)) return 'audio';
   return 'other';
 }
 
-export function formatSlotLabel(kind: string, slotIndex: number, isZh: boolean): string {
+export function formatSlotLabel(kind: string, slotIndex: number, isVi: boolean): string {
   switch (kind) {
     case 'image':
-      return isZh ? `图片 ${slotIndex}` : `Image ${slotIndex}`;
+      return isVi ? `Ảnh ${slotIndex}` : `Image ${slotIndex}`;
     case 'video':
-      return isZh ? `视频 ${slotIndex}` : `Video ${slotIndex}`;
+      return isVi ? `Video ${slotIndex}` : `Video ${slotIndex}`;
     case 'audio':
-      return isZh ? `音频 ${slotIndex}` : `Audio ${slotIndex}`;
+      return isVi ? `Âm thanh ${slotIndex}` : `Audio ${slotIndex}`;
     default:
-      return isZh ? `素材 ${slotIndex}` : `Asset ${slotIndex}`;
+      return isVi ? `Tư liệu ${slotIndex}` : `Asset ${slotIndex}`;
   }
 }
 
 export function formatFallbackMentionLabel(
   token: string,
   kind: PromptMentionKind,
-  isZh: boolean,
+  isVi: boolean,
 ): string {
   const trimmed = token.trim();
   if (HASH_FILENAME_RE.test(trimmed)) {
-    if (kind === 'image') return isZh ? '参考图' : 'Reference Image';
-    if (kind === 'video') return isZh ? '参考视频' : 'Reference video';
-    if (kind === 'audio') return isZh ? '参考音频' : 'Reference audio';
-    return isZh ? '参考素材' : 'Reference Asset';
+    if (kind === 'image') return isVi ? 'Ảnh tham chiếu' : 'Reference Image';
+    if (kind === 'video') return isVi ? 'Video tham chiếu' : 'Reference video';
+    if (kind === 'audio') return isVi ? 'Âm thanh tham chiếu' : 'Reference audio';
+    return isVi ? 'Tư liệu tham chiếu' : 'Reference Asset';
   }
   if (trimmed.length > 18) {
     return `${trimmed.slice(0, 16)}…`;
@@ -119,7 +119,7 @@ export function resolvePromptMention(
 export function parsePromptMentions(
   prompt: string,
   refs: ReadonlyArray<PromptMentionRef>,
-  isZh = true,
+  isVi = true,
 ): PromptMentionSegment[] {
   if (!prompt) return [];
   const segments: PromptMentionSegment[] = [];
@@ -152,7 +152,7 @@ export function parsePromptMentions(
         type: 'mention',
         raw,
         token,
-        displayLabel: formatFallbackMentionLabel(token, kind, isZh),
+        displayLabel: formatFallbackMentionLabel(token, kind, isVi),
         fullTitle: token,
         kind,
       });
@@ -169,10 +169,10 @@ export function parsePromptMentions(
 export function computeVisiblePromptLength(
   prompt: string,
   refs: ReadonlyArray<PromptMentionRef>,
-  isZh = true,
+  isVi = true,
 ): number {
   if (!prompt) return 0;
-  const segments = parsePromptMentions(prompt, refs, isZh);
+  const segments = parsePromptMentions(prompt, refs, isVi);
   let total = 0;
   for (const seg of segments) {
     total += Array.from(seg.type === 'text' ? seg.text : seg.displayLabel).length;

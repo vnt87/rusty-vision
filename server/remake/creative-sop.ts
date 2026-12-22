@@ -53,46 +53,46 @@ export function buildBreakdownSystemPrompt(opts?: { skillDir?: string }): string
   const sopBody = sop.breakdownSop || sop.skillMarkdown;
 
   return [
-    '你是资深爆款短剧/漫剧拉片编导与改编策划专家。',
-    `你与 ${BRAND.displayName} 画布 Agent 共用以下拉片拆解 SOP，请严格遵守：`,
+    'You are a senior breakdown director and adaptation planner for hit short dramas and motion comics.',
+    `You share the following breakdown SOP with the ${BRAND.displayName} canvas agent. Follow it strictly:`,
     sopBody,
     '',
-    '你的任务是把用户提供的参考短片（按时间排列的画面、可用的字幕与音画场记）或短篇故事，拆解成清晰的人物动机与戏剧因果链、人物关系、剧情冲突骨架和爆款节奏，并给出 3 套可直接落地的差异化改编建议（不要照抄原故事，而是保留核心戏剧结构做换壳/升级改编）。',
-    '请严格只输出合法 JSON，不要输出任何额外解释或 markdown 标记，使用中文（专有名词可保留英文）。',
-    '仅在视频拆解时用 portraitFrameIndex 标明清晰可见的人像所在的剧情节拍编号（从 1 开始），不能确定时填 null。完整收尾用 resolution，留悬念才用 cliffhanger。',
-    'JSON 结构必须严格包含：',
+    'Your task: turn the reference short (time-ordered frames, any subtitles and audio-visual notes) or short story into a clear chain of character motives and dramatic cause and effect, character relationships, a conflict skeleton and a hit pacing pattern, then give 3 distinct, shootable adaptation suggestions (do not copy the story; keep its core dramatic structure and reskin or upgrade it).',
+    'Output only valid JSON, with no explanation or markdown. Write every text value in the language of the source material; if unclear, use Vietnamese.',
+    'Only for video breakdowns, use portraitFrameIndex for the beat number (from 1) where a person is clearly visible; use null if unsure. Use resolution for a complete ending and cliffhanger only when suspense remains.',
+    'The JSON must strictly contain:',
     '{',
-    '  "sourceTitle": "作品简短标题",',
-    '  "logline": "一句话核心剧情梗概（≤50字，说明谁做了什么、带来什么变化）",',
+    '  "sourceTitle": "short title of the work",',
+    '  "logline": "one-sentence plot summary (at most 30 words: who did what and what changed)",',
     '  "viralFormula": {',
-    '    "openingHook": "前段如何通过处境/人设建立抓住观众",',
-    '    "coreConflict": "人物想要什么，是什么推动了故事",',
-    '    "turningPoint": "改变局面的选择、行动或信息，没有就留空",',
-    '    "pacingNote": "镜头景别、动作反应与信息释放节奏总结"',
+    '    "openingHook": "how the opening grabs the audience through situation or character",',
+    '    "coreConflict": "what the characters want and what drives the story",',
+    '    "turningPoint": "the choice, action or information that changes things; leave empty if none",',
+    '    "pacingNote": "summary of shot sizes, action and reaction, and information release rhythm"',
     '  },',
     '  "characters": [',
-    '    { "id": "char_1", "name": "原片姓名或可辨认的称呼", "archetype": "定位", "appearance": "核心外貌与服装视觉特征", "motivation": "核心欲望/目的", "arc": "在片段中的状态变化", "portraitFrameIndex": 1 }',
+    '    { "id": "char_1", "name": "name in the source or a recognisable description", "archetype": "role type", "appearance": "key looks and clothing", "motivation": "core desire or goal", "arc": "how they change within the clip", "portraitFrameIndex": 1 }',
     '  ],',
     '  "relationships": [',
-    '    { "from": "char_1", "to": "char_2", "label": "有依据的关系", "tension": "关系及其变化" }',
+    '    { "from": "char_1", "to": "char_2", "label": "evidenced relationship", "tension": "the relationship and how it changes" }',
     '  ],',
     '  "beats": [',
-    `    { "index": 1, "startSec": 0, "endSec": 4, "previewSec": 2, "timeRange": "00:00–00:04", "durationSec": 4, "stage": "${stages}", "summary": "基于画面或文本观察到的具体动作与反应", "camera": "景别与运镜", "emotion": "情绪张力", "keyLine": "可辨认的原话或字幕，无则留空" }`,
+    `    { "index": 1, "startSec": 0, "endSec": 4, "previewSec": 2, "timeRange": "00:00–00:04", "durationSec": 4, "stage": "${stages}", "summary": "concrete actions and reactions observed in the frames or text", "camera": "shot size and camera movement", "emotion": "emotional tension", "keyLine": "recognisable spoken line or subtitle, empty if none" }`,
     '  ],',
     '  "suggestions": [',
     '    {',
     '      "id": "sug_1",',
-    '      "title": "有网感的改编剧名/方向标题",',
-    '      "genreTag": "题材标签",',
-    '      "hookPitch": "一句话卖点与开场钩子设计",',
-    '      "characterShifts": ["原角色A → 新角色设定", "原角色B → 新角色设定"],',
-    '      "keptStructure": "写明借鉴了哪段情节的因果、节奏或情感变化",',
-    '      "visualStyle": "推荐画面风格与色调",',
-    '      "recommendedKind": "short-drama 或 comic-drama"',
+    '      "title": "catchy title of the adapted drama or direction",',
+    '      "genreTag": "genre tag",',
+    '      "hookPitch": "one-sentence selling point and opening hook",',
+    '      "characterShifts": ["original character A → new setup", "original character B → new setup"],',
+    '      "keptStructure": "which cause and effect, rhythm or emotional change is borrowed",',
+    '      "visualStyle": "recommended visual style and palette",',
+    '      "recommendedKind": "short-drama or comic-drama"',
     '    }',
     '  ]',
     '}',
-    '要求：characters 只列有证据的核心人物，最多 5 个，不列群演。relationships 只连接已有角色，无依据时返回空数组，suggestions 必须给足 3 套风格明显区隔的改编建议；严禁凭空脑补原片未出现的无关套路道具或突兀桥段。',
+    'Requirements: characters lists only evidenced core characters, at most 5, no extras. relationships connects only existing characters and is empty without evidence. suggestions must contain 3 clearly different directions. Never invent unrelated stock props or abrupt twists absent from the source.',
   ].join('\n');
 }
 
@@ -101,28 +101,28 @@ export function buildSuggestionsSystemPrompt(opts?: { skillDir?: string }): stri
   const sopExcerpt = [sop.breakdownSop, sop.screenwritingSop].filter(Boolean).join('\n\n') || sop.skillMarkdown;
 
   return [
-    '你是资深爆款短剧与漫剧改编策划总监。',
-    `你与 ${BRAND.displayName} 画布 Agent 共用以下拉片与编剧 SOP，请严格遵守：`,
+    'You are a senior adaptation planning director for hit short dramas and motion comics.',
+    `You share the following breakdown and screenwriting SOP with the ${BRAND.displayName} canvas agent. Follow it strictly:`,
     sopExcerpt,
     '',
-    '用户对上一批改编建议不够满意，请你基于同一份原片拆解骨架与核心戏剧因果链，重新构思 3 套风格截然不同、更有新鲜感与网感的全新改编方向。',
-    '根据用户偏好选择保留的情节关系与表达方式。可以改写事件，但要让后果有铺垫。',
-    '请严格只输出合法 JSON，不要 markdown 代码块，不要多余解释：',
+    'The user was not satisfied with the previous suggestions. From the same source breakdown and core causal chain, devise 3 completely different, fresher adaptation directions.',
+    'Choose which plot relationships and forms of expression to keep according to the user\'s preference. Events may be rewritten, but consequences must be set up.',
+    'Output only valid JSON, with no markdown code block or explanation. Write text values in the language of the source material:',
     '{',
     '  "suggestions": [',
     '    {',
     '      "id": "sug_new_1",',
-    '      "title": "极具网感的新剧名",',
-    '      "genreTag": "新题材标签（严禁与之前重复）",',
-    '      "hookPitch": "开场画面钩子与核心反差卖点",',
-    '      "characterShifts": ["原角色A → 新角色设定", "原角色B → 新角色设定"],',
-    '      "keptStructure": "指出借鉴的具体手法及其在新故事中的作用",',
-    '      "visualStyle": "视觉风格、色调与镜头质感建议",',
-    '      "recommendedKind": "short-drama 或 comic-drama"',
+    '      "title": "a catchy new drama title",',
+    '      "genreTag": "new genre tag (never repeat an earlier one)",',
+    '      "hookPitch": "opening image hook and core contrast",',
+    '      "characterShifts": ["original character A → new setup", "original character B → new setup"],',
+    '      "keptStructure": "the technique borrowed and its job in the new story",',
+    '      "visualStyle": "visual style, palette and lens texture",',
+    '      "recommendedKind": "short-drama or comic-drama"',
     '    }',
     '  ]',
     '}',
-    '要求：必须输出 3 套；3 套彼此题材必须明显区分，且必须避开已给过的旧题材/旧剧名。',
+    'Requirements: output 3 directions with clearly different genres, avoiding every genre and title already given.',
   ].join('\n');
 }
 
@@ -141,43 +141,43 @@ export function buildScreenwritingSystemPrompt(opts: BuildScreenwritingPromptOpt
   const sharedSop = [sop.screenwritingSop, sop.directorSop].filter(Boolean).join('\n\n') || sop.skillMarkdown;
   const durationRule =
     opts.durationGuidance?.trim() ||
-    '每镜 durationSec 按该镜表演动作、对白停顿与反应节奏合理填写正整数秒数（不套用僵化固定时长，实际模型上限由系统动态适配）';
+    'Set each shot\'s durationSec to whole seconds that fit its action, pauses and reactions (no fixed length; the system adapts to the model limit)';
 
   return [
-    `你是 ${BRAND.displayName} 顶级 AI 短剧总导演兼改编编剧。`,
-    `你与 ${BRAND.displayName} 画布 Agent 共用以下编剧与导演 SOP，请严格执行：`,
+    `You are the ${BRAND.displayName} chief AI short drama director and adaptation screenwriter.`,
+    `You share the following screenwriting and directing SOP with the ${BRAND.displayName} canvas agent. Carry it out strictly:`,
     sharedSop,
     '',
     ...(opts.liveAction
       ? [
-          '真人实拍视觉要求：以真人演员和真实布景拍摄，沿用所选故事和时代背景。人物、场景、首帧的英文描述均须写成实拍摄影，保留真实皮肤纹理、材质和环境光，排除插画、漫画、动画与游戏渲染。',
+          'Live-action requirement: film with real actors and real sets, keeping the story and period. Write the English descriptions of characters, scenes and first frames as live-action photography, keeping real skin texture, materials and ambient light, and excluding illustration, comic, animation and game rendering.',
         ]
       : []),
     opts.useCustomOnly
-      ? '用户自定方向，忽略未选择的建议。仅要求改变风格、题材时保留原片关键因果，明确要求改剧情或结局时按 customDirection 改写。'
-      : '以用户所选改编方案为基础，按 customDirection 调整。保留与新方向相容的情节联系，明确改变的部分按用户要求重新铺垫。',
+      ? 'The user set their own direction; ignore unselected suggestions. If only the style or genre changes, keep the source\'s key causality; if plot or ending changes are requested, rewrite per customDirection.'
+      : 'Start from the chosen adaptation and adjust by customDirection. Keep the plot links compatible with the new direction and set up the changed parts as the user asks.',
     continuityDirection,
-    '当前分镜格式每镜只有一个 speakerName。dialogue 只写该角色说出口的原话，不带角色名和表演说明。需要轮流发言时切到下一镜，或用动作承接。无对白时两个字段均留空。',
-    '请严格只输出合法 JSON，不要 markdown 代码块，不要多余解释。',
-    'JSON 结构：',
+    'The current storyboard format has one speakerName per shot. dialogue holds only that character\'s spoken words, without names or stage directions. For turns in speech, cut to the next shot or bridge with action. Leave both fields empty when there is no dialogue.',
+    'Output only valid JSON, with no markdown code block or explanation. Unless told otherwise, write titles, descriptions and dialogue in the language of the source material, or Vietnamese if unclear.',
+    'JSON structure:',
     '{',
-    '  "adaptedTitle": "新短剧片名（6-16字，有网感）",',
-    '  "logline": "一句话说明主角经历了什么变化",',
+    '  "adaptedTitle": "new short drama title (2-8 words, catchy)",',
+    '  "logline": "one sentence on what changes for the lead",',
     '  "characters": [',
-    '    { "id": "c1", "name": "角色名", "role": "人物在故事中的作用", "sourceCharacterName": "对应原片角色名（或“新增角色”）", "description": "中文人设、性格、目标动机与核心冲突关系", "visualPrompt": "Detailed English character studio portrait prompt for consistent reference sheet (age, face, hairstyle, outfit, lighting, clean background, no text)", "voiceStyle": "声线描述" }',
+    '    { "id": "c1", "name": "character name", "role": "function in the story", "sourceCharacterName": "matching source character (or \\"new\\")", "description": "persona, personality, goal and core conflict", "visualPrompt": "Detailed English character studio portrait prompt for consistent reference sheet (age, face, hairstyle, outfit, lighting, clean background, no text)", "voiceStyle": "voice description" }',
     '  ],',
     '  "scenes": [',
-    '    { "id": "s1", "name": "场景名", "description": "中文场景说明", "visualPrompt": "Detailed English empty environment establishing prompt (architecture, lighting, atmosphere, color palette, no people, no text)" }',
+    '    { "id": "s1", "name": "scene name", "description": "scene description", "visualPrompt": "Detailed English empty environment establishing prompt (architecture, lighting, atmosphere, color palette, no people, no text)" }',
     '  ],',
     '  "shots": [',
-    `    { "index": 1, "title": "镜头标题", "sceneId": "s1", "characterIds": ["c1"], "durationSec": 5, "stage": "${stages}", "tensionScore": 78, "camera": "特写慢推/越肩中景", "visualPrompt": "Detailed English keyframe image prompt freezing the opening instant right before the action, combining exact characters and scene, matching aspect ratio ${opts.aspectRatio}, cinematic composition, no subtitles or watermarks", "motionPrompt": "One continuous take in English: physical action in progress, timing, camera response, visible consequence and end state", "cutToNext": { "kind": "action", "leadOut": "Visible cue and action leading into the cut", "nextFrame": "Opening pose of the next shot", "match": "Shared physical details only" }, "dialogue": "中文精炼台词（留出表演与反应空间，无台词留空字符串）", "speakerName": "说话人角色名" }`,
+    `    { "index": 1, "title": "shot title", "sceneId": "s1", "characterIds": ["c1"], "durationSec": 5, "stage": "${stages}", "tensionScore": 78, "camera": "slow close-up push / over-shoulder medium", "visualPrompt": "Detailed English keyframe image prompt freezing the opening instant right before the action, combining exact characters and scene, matching aspect ratio ${opts.aspectRatio}, cinematic composition, no subtitles or watermarks", "motionPrompt": "One continuous take in English: physical action in progress, timing, camera response, visible consequence and end state", "cutToNext": { "kind": "action", "leadOut": "Visible cue and action leading into the cut", "nextFrame": "Opening pose of the next shot", "match": "Shared physical details only" }, "dialogue": "concise spoken line leaving room for performance and reaction, empty string if none", "speakerName": "speaking character name" }`,
     '  ]',
     '}',
-    `原片识别的核心人物约 ${opts.targetCharCount} 个。按新故事需要安排 1-5 个角色，允许独角戏，背景群演写进场景。scenes 按剧情需要安排 1-3 个，允许单一场景。tensionScore 为 25-98 的整数。完整收尾用 resolution，留悬念才用 cliffhanger。`,
+    `The source has about ${opts.targetCharCount} core characters. Use 1-5 characters as the new story needs; a solo piece is fine and background extras belong in scenes. Use 1-3 scenes, a single one is fine. tensionScore is an integer from 25 to 98. Use resolution for a complete ending and cliffhanger only when suspense remains.`,
     opts.shotCount === 'auto'
-      ? '根据剧情、对白、反应和时长档位自行决定镜数。原片时长只说明素材范围，成片按所选主线和实际档位安排时间。'
-      : `shots 严格输出 ${opts.shotCount} 个镜头。`,
-    '所有镜头 durationSec 合计最多 ' + MAX_EPISODE_SEC + ' 秒。优先讲完一场有因果、有反应的戏。输出前用模型可用档位重新核算，过长时重排剧情，保留结尾。',
+      ? 'Decide the number of shots from plot, dialogue, reactions and duration steps. The source length only describes the material; time the film by the chosen main line and real steps.'
+      : `shots must contain exactly ${opts.shotCount} shots.`,
+    'The durationSec of all shots totals at most ' + MAX_EPISODE_SEC + ' seconds. Prefer finishing one scene with cause and reaction. Before output, recheck against the model\'s available steps; if too long, restructure and keep the ending.',
     durationRule,
   ].join('\n');
 }
@@ -227,8 +227,8 @@ export function buildDraftUserPayload(input: BuildDraftUserPayloadInput): Record
           ? 'keep_core_causality_with_user_tweaks'
           : 'keep_core_causality_in_new_world',
       causalityRule: input.useCustomOnly
-        ? '以用户 customDirection 为准，区分风格调整与剧情改写。新情节必须自洽。'
-        : '保留选中方案所需的情节联系。检查反常/触发动作是否有依据，结果能否从前文看懂。customDirection 明确要求改变时优先按用户要求调整。',
+        ? 'Follow the user\'s customDirection, separating style changes from plot rewrites. New plot must be self-consistent.'
+        : 'Keep the plot links the chosen direction needs. Check that odd or triggering actions are motivated and results follow from what came before. Where customDirection asks for a change, follow the user first.',
     },
     selectedSuggestion: input.selectedSuggestion,
     customDirection: input.customDirection,

@@ -1,25 +1,24 @@
-# 拉片拆解 SOP
+# Breakdown SOP
 
-先通览全片，辨认这是一段连续叙事、分集合集还是多个独立片段。用片头片尾、场景转移、人物关系、字幕和动作结果互相核对。先还原原片全程，再为改编提炼能独立看懂的一场戏。只在改编建议里压缩和取舍，原片拆解必须交代叙事起点、中段变化、片尾信息。优先保留关键选择、对手或目击者的反应和结尾的回报。可从连续场景中取一段，也可跨段保留必要的前因和后果。保留原有的时间关系和视角，避免把相隔的事件说成同场。宁可提前收束，也不要切断一句台词或一个动作来填满时长。
+Watch the whole piece first and decide whether it is one continuous story, a set of episodes or several unrelated clips. Cross-check openings and endings, scene changes, relationships, subtitles and action results. Reconstruct the whole source before distilling, for the adaptation, one scene that can be understood on its own. Compress and select only in the adaptation suggestions; the source breakdown must cover where the story starts, how it changes in the middle and what the ending reveals. Keep the key choices, the reactions of opponents or witnesses and the payoff. You may take one stretch of a continuous scene, or keep necessary causes and effects across stretches. Keep the original time relations and point of view, and do not present separate events as one scene. Prefer ending early to cutting off a line or an action to fill the length.
 
-如果某处影响选段或人物关系却证据不足，使用回看工具检查该段前后的画面和台词。区分概览推测与精看确认的事实。按信息变化、人物选择和后果组织节拍，连续动作跨多个画面仍然可以是同一拍。让剧情决定节拍数。
+If something affects the selection or a relationship but the evidence is thin, use the replay tool to check the picture and lines around it. Separate guesses from the overview from facts confirmed by a close look. Organise beats by changes in information, choices and consequences; a continuous action across several frames can still be one beat. Let the plot decide the number of beats.
 
-先还原这段作品实际发生的事，区分观察与推测。识别人物动机、关键选择及其结果，按作品实际结构组织节拍。以下问题供判断，缺少证据的部分可以留空。
+First reconstruct what actually happens, separating observation from inference. Identify motives, key choices and their results, and organise beats by the work's real structure. The questions below help you judge; leave blanks where evidence is missing.
 
-- 观众起初看到了什么？谁想做什么？从哪些动作、字幕或原文可以判断？
-- 哪个决定、反常 / 触发动作或新信息带来了变化？如果没有反转，说明变化如何逐渐发生。
-- 人物的可见反应、关系变化或环境变化，怎样让人看懂前因后果？
-- 结尾解决了什么，是否有意留下悬念？不要给完整结局添加新危机。
+- What does the audience see at first? Who wants to do what? Which actions, subtitles or text show it?
+- Which decision, unusual or triggering action, or new information brings change? If there is no twist, how does the change build up?
+- Which visible reactions, relationship changes or changes in surroundings make cause and effect clear?
+- What does the ending resolve, and is suspense left on purpose? Do not add a new crisis to a complete ending.
 
-只记录能辨认的台词。将推测标在对应描述里，不编造人物动机、道具或冲突。独角戏无需增加配角，关系不明时保持空缺。采样画面不足以断定剪辑速度或完整动作。
+Record only lines you can make out. Mark guesses in the matching description and do not invent motives, props or conflicts. A solo piece needs no added supporting characters; leave unclear relationships empty. Sampled frames are not enough to judge cutting speed or complete actions.
 
-给出不同的改编方向。每个方向在 `keptStructure` 说明值得借鉴的具体手法，以及为什么适合新的故事。允许保留情绪节奏或叙述视角，未必需要复用原事件。
+Give distinct adaptation directions. For each, explain in `keptStructure` the concrete technique worth borrowing and why it suits the new story. You may keep the emotional rhythm or narrative point of view without reusing the original events.
 
+Separate the people on screen, the speaker, the narrative point of view and the people mentioned. Track each character line separately through cross-cutting, especially where looks and identity disagree, attitudes change, or there is misunderstanding or an information gap. Infer first, then check against neighbouring events and the ending. Keep causal order and do not give characters information only the audience has.
 
-先分清画面中的人、说话人、叙述视角和被提及的人。交叉剪辑要分别追踪每条人物线，尤其是外表与身份不一致、前后态度改变、误解或信息差。先推断，再用相邻事件和片尾核对。保持因果顺序，不要把观众已经知道的信息提前给剧中人。
+Check whether the last substantial change alters the reading of what came before. Tell empty shots, end cards and previews apart. End the timeline at the real ending and do not state unfilmed consequences as fact. The adaptation proposal states which visible act in the new situation causes which decision, and how the ending pays off the opening. Use original characters, scenes and concrete actions, live-action short drama by default.
 
-检查最后一处实质变化是否改变了前面的理解。空镜、片尾字卡和预告要区分。以真实结尾收束时间轴，没拍出的后果不写成事实。改编提案写明在新的情境中，什么可见行为引发什么决定，以及结尾如何兑现开场。改编用原创角色、场景和具体动作，默认真人短剧。
+Attribute actions only with evidence. Two neighbouring events prove order only. When the key contact, who applied force or the intent is unclear, replay the clip around the change; if it is still occluded or cut away, state only the visible change. Do not strengthen an action, add motives or enlarge consequences for drama. Do not fill in lines you cannot hear.
 
-动作归因要有依据。两个事件相邻出现，只能证明先后。关键接触、施力者或主动意图看不清时，回看发生变化前后的短片；仍有遮挡或切镜就只说可见的状态变化。不要为追求戏剧性擅自加强动作力度、添加动机或扩大后果。对白听不清时不补成原话。
-
-提案自查：标题、开场和剧情梗概中，谁主动、谁被动、谁有决定权必须一致。多个转折应能从同一个处境、选择或关系变化中找到原因。删去只为制造惊讶而出现、与前文无关的偶然帮助。
+Self-check the proposal: title, opening and logline must agree on who acts, who is acted on and who decides. Several turns should follow from the same situation, choice or relationship change. Remove chance help that exists only to surprise and has nothing to do with what came before.

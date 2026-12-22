@@ -199,7 +199,7 @@ export function classifyProviderConnectionError(error: unknown): ProviderConnect
 
 export interface FormatProviderConnectionErrorOptions {
   code: ProviderConnectionErrorCode;
-  locale: 'zh-CN' | 'en';
+  locale: 'vi-VN' | 'en';
   providerKind?: ProviderKind;
   target?: string;
   isLocal?: boolean;
@@ -210,32 +210,32 @@ export function formatProviderConnectionError(opts: FormatProviderConnectionErro
   const isLocalVideo = providerKind === 'local-video';
   const local = Boolean(opts.isLocal || isLocalVideo);
 
-  if (locale === 'zh-CN') {
-    const suffix = target ? `（${target}）` : '';
+  if (locale === 'vi-VN') {
+    const suffix = target ? ` (${target})` : '';
     switch (code) {
       case 'connection_refused':
       case 'network_unreachable':
         if (isLocalVideo) {
-          return `无法连接到本地服务${suffix}，请先完成一键启动或检查服务地址。`;
+          return `Không kết nối được dịch vụ trên máy${suffix}. Hãy hoàn tất khởi động một chạm hoặc kiểm tra địa chỉ dịch vụ.`;
         }
         if (local) {
-          return `无法连接到本地服务${suffix}，请确认本地服务已启动或检查服务地址。`;
+          return `Không kết nối được dịch vụ trên máy${suffix}. Hãy xác nhận dịch vụ đã chạy hoặc kiểm tra địa chỉ.`;
         }
-        return `无法连接到供应商服务${suffix}，请检查服务地址与网络连通性。`;
+        return `Không kết nối được dịch vụ của nhà cung cấp${suffix}. Hãy kiểm tra địa chỉ dịch vụ và mạng.`;
       case 'dns_not_found':
-        return `无法解析服务域名${suffix}，请检查服务地址（Base URL）与网络连接。`;
+        return `Không phân giải được tên miền${suffix}. Hãy kiểm tra URL gốc và kết nối mạng.`;
       case 'timeout':
         if (isLocalVideo) {
-          return `连接本地服务超时${suffix}，请确认本地服务已启动并正常运行，或稍后重试。`;
+          return `Hết thời gian kết nối dịch vụ trên máy${suffix}. Hãy xác nhận dịch vụ đang chạy bình thường, hoặc thử lại sau.`;
         }
         if (local) {
-          return `连接本地服务超时${suffix}，请确认本地服务正常运行或检查服务地址。`;
+          return `Hết thời gian kết nối dịch vụ trên máy${suffix}. Hãy xác nhận dịch vụ chạy bình thường hoặc kiểm tra địa chỉ.`;
         }
-        return `连接供应商服务超时${suffix}，请检查网络连通性、代理设置或稍后重试。`;
+        return `Hết thời gian kết nối nhà cung cấp${suffix}. Hãy kiểm tra mạng, proxy hoặc thử lại sau.`;
       case 'tls_error':
-        return `与服务建立安全连接（TLS/证书）失败${suffix}，请检查服务地址与证书配置。`;
+        return `Không thiết lập được kết nối bảo mật (TLS/chứng chỉ)${suffix}. Hãy kiểm tra địa chỉ dịch vụ và chứng chỉ.`;
       case 'invalid_url':
-        return '服务地址（Base URL）格式无效，请输入不含内嵌凭据的完整 http:// 或 https:// 地址。';
+        return 'URL gốc không hợp lệ. Hãy nhập địa chỉ http:// hoặc https:// đầy đủ, không kèm thông tin đăng nhập.';
     }
   }
 
@@ -278,9 +278,9 @@ export function buildProviderConnectionFailure(
   const isLocal = isLocalProviderEndpoint(opts.providerKind, opts.baseUrl);
 
   if (code) {
-    const zh = formatProviderConnectionError({
+    const vi = formatProviderConnectionError({
       code,
-      locale: 'zh-CN',
+      locale: 'vi-VN',
       providerKind: opts.providerKind,
       target,
       isLocal,
@@ -294,7 +294,7 @@ export function buildProviderConnectionFailure(
     });
     return {
       ok: false,
-      message: `${zh} ${en}`,
+      message: `${vi} ${en}`,
       errorCode: code,
       ...(target ? { errorTarget: target } : {}),
       isLocalEndpoint: isLocal,
@@ -323,10 +323,10 @@ export function formatProviderTestFailureMessage(
   opts: {
     providerKind?: ProviderKind;
     baseUrl?: string;
-    isZh: boolean;
+    isVi: boolean;
   },
 ): string {
-  const locale = opts.isZh ? 'zh-CN' : 'en';
+  const locale = opts.isVi ? 'vi-VN' : 'en';
   const target = result.errorTarget ?? extractSafeEndpointTarget(opts.baseUrl);
   const isLocal = result.isLocalEndpoint ?? isLocalProviderEndpoint(opts.providerKind, opts.baseUrl);
 
@@ -352,24 +352,24 @@ export function formatProviderTestFailureMessage(
   }
 
   const raw = result.message?.trim() ?? '';
-  const h3Weights = localH3WeightMessage(raw, opts.isZh);
+  const h3Weights = localH3WeightMessage(raw, opts.isVi);
   if (h3Weights) return h3Weights;
-  if (opts.isZh) {
+  if (opts.isVi) {
     if (raw === 'Invalid API key.') {
-      return 'API Key 格式无效，请检查是否包含换行或非法字符。';
+      return 'Khóa API không đúng định dạng. Hãy kiểm tra xem có xuống dòng hoặc ký tự lạ không.';
     }
     if (raw === 'Failed to fetch the model catalog.' || raw === 'Catalog request failed or returned 0 models.') {
-      return '无法获取模型目录，请检查 API Key、服务地址和网络连接。';
+      return 'Không lấy được danh mục mô hình. Hãy kiểm tra khóa API, địa chỉ dịch vụ và mạng.';
     }
   }
-  return raw || (opts.isZh ? '连接失败，请检查配置与网络连接。' : 'Connection failed.');
+  return raw || (opts.isVi ? 'Kết nối thất bại, hãy kiểm tra cấu hình và mạng.' : 'Connection failed.');
 }
 
-export function formatLocalApiError(error: unknown, isZh: boolean, fallback: string): string {
+export function formatLocalApiError(error: unknown, isVi: boolean, fallback: string): string {
   const inferred = classifyProviderConnectionError(error);
   if (inferred) {
-    return isZh
-      ? `无法连接到本地 ${BRAND.displayName} 服务，请确认服务正在运行后重试。`
+    return isVi
+      ? `Không kết nối được dịch vụ ${BRAND.displayName} trên máy. Hãy xác nhận dịch vụ đang chạy rồi thử lại.`
       : `Cannot reach the local ${BRAND.displayName} server. Make sure it is running and try again.`;
   }
   const msg = error instanceof Error ? sanitizeProviderErrorMessage(error.message) : '';

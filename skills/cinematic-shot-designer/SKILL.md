@@ -3,7 +3,7 @@ name: cinematic-shot-designer
 description: Translate rough story beats, emotions, or weak drafts into camera-ready cinematography prompts (shot scale, lens, lighting motivation, camera trajectory, and OpenTV model tuning) without spending generation credits.
 ---
 
-# Cinematic Shot Designer (电影镜头语言设计师)
+# Cinematic Shot Designer
 
 Turn a plain scene idea, emotional beat, or draft prompt into precise, model-executable camera direction tailored to OpenTV's image and video models.
 

@@ -56,7 +56,7 @@ export async function localizeTemplateInputs(
         } catch (error) {
           signal?.throwIfAborted();
           if (error instanceof NodeValidationError) throw error;
-          const issue = formatMediaInputDiagnostics([{ ...ref, reason: 'missing' }], 'zh-CN');
+          const issue = formatMediaInputDiagnostics([{ ...ref, reason: 'missing' }], 'en-US');
           throw new NodeValidationError(issue.message, issue.code);
         } finally {
           await rm(temporary, { force: true });

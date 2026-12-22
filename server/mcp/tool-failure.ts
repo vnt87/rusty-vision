@@ -48,7 +48,7 @@ export function mutationMessage(error: unknown, action: McpRetryAction, importin
     return 'Select an available model or switch workspaces.' + (models.length ? ' Available: ' + models.join(', ') : '');
   }
   if (error instanceof NodeValidationError && error.code) {
-    return validationMessage(error.code, 'zh-CN') + ' ' + validationMessage(error.code, 'en-US');
+    return validationMessage(error.code, 'en-US');
   }
   if (error instanceof NodeValidationError) return 'Invalid node configuration. Check the node inputs and model settings.';
   if (importing) return 'Import failed. Check project assets, file access, format and attachment target before importing again.';

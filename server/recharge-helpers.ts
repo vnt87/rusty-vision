@@ -82,11 +82,8 @@ export function isTerminalRechargeStatus(paymentStatus: string, entitlementStatu
 export function mapCheckoutLocale(locale?: string): string | undefined {
   const normalized = locale?.trim().toLowerCase().replaceAll('_', '-');
   if (!normalized) return undefined;
-  if (normalized === 'zh-cn' || normalized === 'zh-hans' || normalized === 'zh') return 'zh-CN';
-  if (normalized === 'zh-tw' || normalized === 'zh-hk' || normalized === 'zh-hant') return 'zh-TW';
+  if (normalized === 'vi' || normalized.startsWith('vi-')) return 'vi-VN';
   if (normalized === 'en' || normalized.startsWith('en-')) return 'en-US';
-  if (normalized === 'ja' || normalized.startsWith('ja-')) return 'ja';
-  if (normalized === 'ko' || normalized.startsWith('ko-')) return 'ko';
   return undefined;
 }
 

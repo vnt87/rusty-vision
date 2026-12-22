@@ -359,7 +359,7 @@ export function createOpenTvAgentTools(deps: McpDeps): OpenTvAgentTool[] {
               if (job && job.projectId !== projectId) return failure('Job not found in this project.');
             }
             if (name === 'opentv_import_asset' && !args.assetRelativePath) {
-              return failure('请把文件拖进对话，或在本轮点名要导入的完整文件路径。Use a project assetRelativePath.');
+              return failure('Drag the file into the chat, or name the full path of the file to import in this turn. Or use a project assetRelativePath.');
             }
             if (name === 'opentv_inspect_media' && !args.relativePath && !args.nodeId) {
               return failure('Provide a project relativePath or nodeId.');

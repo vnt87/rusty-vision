@@ -101,10 +101,10 @@ const linkFailure = z.object({
 });
 
 const messages: Record<number, string> = {
-  401: 'Sign in to OpenDesign again. 请重新登录 OpenDesign。',
-  402: 'Insufficient credits or plan allowance. Top up or upgrade your plan. 余额或套餐额度不足，请充值或升级套餐。',
-  429: 'Rate limit reached. Try again later. 请求过于频繁，请稍后重试。',
-  503: 'Service unavailable. Try again later. 服务暂不可用，请稍后重试。',
+  401: 'Sign in to OpenDesign again.',
+  402: 'Insufficient credits or plan allowance. Top up or upgrade your plan.',
+  429: 'Rate limit reached. Try again later.',
+  503: 'Service unavailable. Try again later.',
 };
 
 export class LinkError extends Error {
@@ -116,8 +116,8 @@ export class LinkError extends Error {
     const failure = linkFailure.safeParse(body).data?.error;
     const code = failure?.code ?? (status === 402 ? 'insufficient_balance' : undefined);
     const message = code === 'tier_limit_exceeded'
-      ? 'Plan limit reached. Upgrade your plan or retry later. 已达到套餐限额，请升级套餐或稍后重试。'
-      : messages[code === 'insufficient_balance' ? 402 : status ?? 0] ?? 'Request failed. Please retry. 请求失败，请重试。';
+      ? 'Plan limit reached. Upgrade your plan or retry later.'
+      : messages[code === 'insufficient_balance' ? 402 : status ?? 0] ?? 'Request failed. Please retry.';
     super(`OpenDesign Link${status ? ' HTTP ' + status : ''}: ${message}`);
     this.status = status;
     const root = body as { code?: unknown; message?: unknown; error?: string | {

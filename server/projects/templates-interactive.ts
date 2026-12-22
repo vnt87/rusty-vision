@@ -78,7 +78,7 @@ export async function listInteractiveWorkflowTemplatesWithStatus(
   repoCatalog: PrismTemplateCatalog,
   opts: { locale?: string; refresh?: boolean } = {},
 ): Promise<{ templates: WorkflowTemplate[]; syncError: string | null }> {
-  const locale = opts.locale ?? 'zh-CN';
+  const locale = opts.locale ?? 'en-US';
   const [prismResult, repository] = await Promise.all([
     interactiveCatalog
       ? interactiveCatalog

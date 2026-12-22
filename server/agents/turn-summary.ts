@@ -1,5 +1,5 @@
 import { classifyAgentErrorCode } from '../../shared/agent-utils.ts';
-import copy from './turn-summary.zh-CN.json' with { type: 'json' };
+import copy from './turn-summary-copy.json' with { type: 'json' };
 
 export const NO_FINAL_ANSWER = copy.noAnswer;
 
@@ -48,7 +48,7 @@ export class TurnSummary {
       for (const node of data.blockedNodes) {
         if (typeof node?.nodeId === 'string' && typeof node.reason === 'string') {
           const label = typeof node.label === 'string' && node.label !== node.nodeId ? node.label : '';
-          this.blocked.set(node.nodeId, label ? `（${label}）${node.reason}` : node.reason);
+          this.blocked.set(node.nodeId, label ? `(${label}) ${node.reason}` : node.reason);
         }
       }
     }
@@ -63,7 +63,7 @@ export class TurnSummary {
       const graph = this.connected ? copy.connected : copy.created;
       lines.push(graph.replace('{nodes}', String(this.created)).replace('{edges}', String(this.edges.size)));
     }
-    if (this.updated.size) lines.push(copy.updated + [...this.updated].map(clean).join('、'));
+    if (this.updated.size) lines.push(copy.updated + [...this.updated].map(clean).join(', '));
     if (this.blocked.size) {
       lines.push(copy.blocked);
       for (const [id, reason] of this.blocked) lines.push(`- \`${clean(id)}\` ${clean(reason)}`);

@@ -1,9 +1,0 @@
-{
-  "mcp": {
-    "opentv": {
-      "type": "remote",
-      "url": "http://127.0.0.1:49201/mcp",
-      "enabled": true
-    }
-  }
-}

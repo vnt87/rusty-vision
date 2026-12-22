@@ -20,7 +20,6 @@
     "server/**/*.ts",
     "mcp/**/*.ts",
     "cli/**/*.ts",
-    "tests/**/*.ts",
     "scripts/**/*.ts"
   ]
 }

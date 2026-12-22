@@ -1,14 +1,14 @@
 {
   "name": "opentv",
   "version": "0.1.3",
-  "description": "Open-source alternative to Higgsfield & LibTV — the best tool to make & watch hit short dramas and motion comics for ReelShort, DramaBox & PineDrama at 10x lower cost",
-  "homepage": "https://github.com/nexu-io/opentv#readme",
+  "description": "RustyVision: a Windows desktop AI film studio written in Rust with GPUI, forked from OpenTV",
+  "homepage": "https://github.com/vnt87/rusty-vision#readme",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nexu-io/opentv.git"
+    "url": "https://github.com/vnt87/rusty-vision.git"
   },
   "bugs": {
-    "url": "https://github.com/nexu-io/opentv/issues"
+    "url": "https://github.com/vnt87/rusty-vision/issues"
   },
   "license": "Apache-2.0",
   "keywords": [
@@ -36,44 +36,19 @@
     "local-first"
   ],
   "private": true,
-  "files": ["cli", "mcp", "server", "shared", "scripts", "web/dist", "examples", "dist/skills", "dist/community-skills.json", "NOTICE"],
   "type": "module",
   "engines": {
     "node": ">=22.19.0",
     "npm": ">=11.10.0"
   },
   "scripts": {
-    "prepack": "node --experimental-strip-types scripts/skill-distribution.ts && npm pack --ignore-scripts --dry-run --json | node --experimental-strip-types scripts/skill-distribution.ts --check-npm",
     "postinstall": "node --experimental-strip-types -e \"if (!process.env.CI && process.env.OPENTV_SKIP_YTDLP_DOWNLOAD !== '1') import('./server/remake/resolver.ts').then(m => m.resolver.ensure()).catch(() => console.warn('OpenTV will retry video link setup on first use.'))\"",
-    "dev": "concurrently -n server,web -c cyan,magenta \"node --experimental-strip-types server/index.ts --dev\" \"vite --config web/vite.config.ts\"",
-    "dev:server": "node --experimental-strip-types server/index.ts --dev",
-    "dev:web": "vite --config web/vite.config.ts",
     "start": "node --experimental-strip-types server/index.ts",
     "cli": "node --experimental-strip-types cli/index.ts",
     "mcp": "node --experimental-strip-types mcp/index.ts",
-    "setup": "node --experimental-strip-types scripts/setup-mcp.ts",
-    "mcp:setup": "node --experimental-strip-types scripts/setup-mcp.ts",
-    "mcp:check": "node --experimental-strip-types scripts/check-mcp.ts",
-    "skills:sync": "node --experimental-strip-types scripts/skills-catalog.ts sync",
-    "skills:check": "node --experimental-strip-types scripts/skills-catalog.ts check",
-    "skills:publish:r2": "node --experimental-strip-types scripts/publish-skills-r2.ts",
-    "build": "vite build --config web/vite.config.ts",
-    "build:brand": "node scripts/build-brand-assets.mjs",
-    "typecheck": "tsc -p tsconfig.server.json --noEmit && tsc -p web/tsconfig.json --noEmit",
-    "typecheck:server": "tsc -p tsconfig.server.json --noEmit",
-    "typecheck:web": "tsc -p web/tsconfig.json --noEmit",
-    "lint:ui": "odui-lint --changed",
-    "lint:ui:all": "odui-lint --all",
-    "lint:icons": "node --experimental-strip-types scripts/check-icon-imports.ts",
-    "storage:check": "node --experimental-strip-types scripts/check-repository-storage.ts",
-    "templates:check": "node --experimental-strip-types scripts/template-publication.ts --check-index",
-    "test": "node --experimental-strip-types --test tests/*.test.ts tests/agent-models/*.test.ts tests/agents/*.test.ts",
-    "test:offline": "node scripts/test-offline.mjs",
-    "test:e2e": "node --experimental-strip-types scripts/browser-e2e.mjs",
-    "test:scenarios": "node --experimental-strip-types --test tests/reference-scenarios.test.ts",
-    "verify:release": "node --experimental-strip-types scripts/verify-all.ts",
     "lint:harness": "oxlint --deny-warnings",
-    "verify": "od-harness verify"
+    "verify": "od-harness verify",
+    "typecheck": "tsc -p tsconfig.server.json --noEmit"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

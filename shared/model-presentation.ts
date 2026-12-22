@@ -7,7 +7,7 @@ export type ModelTagTone = 'new' | 'hot' | 'value' | 'fast' | 'audio' | 'alpha';
 
 export interface ModelTagBadge {
   id: string;
-  labelZh: string;
+  labelVi: string;
   labelEn: string;
   tone: ModelTagTone;
 }
@@ -18,7 +18,7 @@ export interface ModelPresentationMeta {
   tags: ModelTagBadge[];
   estimatedSeconds: number;
   etaLabel: string;
-  summaryZh: string;
+  summaryVi: string;
   summaryEn: string;
   supportsTransparentBg: boolean;
   audioCapability: VideoAudioCapability;
@@ -117,138 +117,138 @@ export function estimateRunPowerCredits(costUsd?: number, explicitPower?: number
   return Math.max(1, Math.round(costUsd * 250));
 }
 
-function resolveModelSummaries(model: ModelDescriptor): { zh: string; en: string } {
+function resolveModelSummaries(model: ModelDescriptor): { vi: string; en: string } {
   if (model.providerKind === 'local-agent' || isLocalCodingAgentModel(model.id, model.providerId)) {
     const customDesc = model.description?.trim();
     return {
-      zh: customDesc || `通过本机已安装的 ${model.displayName} 执行剧本拆解与文本生成`,
+      vi: customDesc || `Tách kịch bản và tạo văn bản bằng ${model.displayName} đã cài trên máy`,
       en: customDesc || `Run script breakdown & text generation via local ${model.displayName}`,
     };
   }
   const token = normalizeToken(model);
   if (/seedream[- ]5[.-]5/.test(token)) {
     return {
-      zh: '真实质感生图，支持稳定编辑、原生透明背景',
+      vi: 'Ảnh chân thực, chỉnh sửa ổn định, hỗ trợ nền trong suốt',
       en: 'Photoreal generation with stable editing & native transparent background',
     };
   }
   if (/seedream[- ]5/.test(token)) {
     return {
-      zh: '高性价比中文理解与角色一致性出图',
+      vi: 'Tiết kiệm, hiểu lời nhắc tốt và giữ nhân vật nhất quán',
       en: 'High-value character-consistent image generation',
     };
   }
   if (/nano[- ]banana[- ]3/.test(token)) {
     return {
-      zh: '高精度中文图文理解、角色三视图与一致性编辑',
+      vi: 'Hiểu hình và chữ chính xác cao, ảnh ba góc nhân vật và chỉnh sửa nhất quán',
       en: 'Crisp character turnarounds, multi-angle shots & consistent edits',
     };
   }
   if (/nano[- ]banana/.test(token)) {
     return {
-      zh: '快速分镜概念图与动漫漫剧风格生成',
+      vi: 'Phác phân cảnh nhanh và ảnh phong cách truyện tranh, anime',
       en: 'Fast storyboard keyframes & stylized illustration',
     };
   }
   if (/gpt[- ]image[- ]2\.6.*sunburst/.test(token)) {
     return {
-      zh: '细节丰富的插画级封面、质感光影与透明抠图',
+      vi: 'Bìa minh họa giàu chi tiết, ánh sáng chất liệu và tách nền trong suốt',
       en: 'High-detail cover art, dramatic lighting & transparent backgrounds',
     };
   }
   if (/gpt[- ]image[- ]2\.6.*flare/.test(token)) {
     return {
-      zh: '精准文字排版渲染、海报视觉与透明背景生成',
+      vi: 'Dàn chữ chính xác, áp phích và nền trong suốt',
       en: 'Accurate typography, poster craft & transparent backgrounds',
     };
   }
   if (/gpt[- ]image[- ]2\.5/.test(token)) {
     return {
-      zh: '极速低价分镜草图与批量创意探索',
+      vi: 'Phác thảo cực nhanh giá rẻ để thử nhiều ý tưởng',
       en: 'Ultra-budget rapid storyboard prototyping',
     };
   }
   if (/kling[- ]image/.test(token)) {
     return {
-      zh: '影视写实人像光影与多参考融合生图',
+      vi: 'Ánh sáng chân dung tả thực và trộn nhiều ảnh tham chiếu',
       en: 'Cinematic photoreal portraits & multi-reference fusion',
     };
   }
   if (/h3[- ]image.*highspeed/.test(token)) {
     return {
-      zh: '极速出图模式，适合快速筛选分镜与人物设定',
+      vi: 'Chế độ cực nhanh để lọc phân cảnh và thiết kế nhân vật',
       en: 'High-speed generation for rapid storyboard iteration',
     };
   }
   if (/h3[- ]image/.test(token)) {
     return {
-      zh: '均衡写实人像与短剧剧照质感出图',
+      vi: 'Chân dung tả thực cân bằng, chất ảnh phim ngắn',
       en: 'Balanced photoreal stills for short-drama scenes',
     };
   }
   if (/upscal/.test(token)) {
     return {
-      zh: '高清超分精绘，保留锐利材质细节与边缘质感',
+      vi: 'Phóng to và tinh chỉnh, giữ chi tiết chất liệu và đường nét',
       en: 'High-definition upscaling preserving crisp micro-textures',
     };
   }
   if (/seedance[- ]2\.5.*flash/.test(token)) {
     return {
-      zh: '高速生成 480P/720P 电影视频，支持原生声画同步',
+      vi: 'Video điện ảnh 480P/720P tốc độ cao, đồng bộ tiếng và hình',
       en: 'Fast 480P/720P video generation with native synchronized audio',
     };
   }
   if (/seedance[- ]2\.5/.test(token)) {
     return {
-      zh: '旗舰级 1080P 影视运镜与原生音画同步视频',
+      vi: 'Video 1080P đầu bảng, chuyển máy điện ảnh và âm thanh đồng bộ',
       en: 'Flagship 1080P cinematic video with native audio',
     };
   }
   if (/magi[- ]2/.test(token)) {
     return {
-      zh: '1080P 电影级全能参考与内置原生声效视频',
+      vi: 'Video 1080P tham chiếu đa năng kèm âm thanh gốc',
       en: '1080P omni-reference cinematic video with built-in audio',
     };
   }
   if (/wan[- ]2\.7/.test(token)) {
     return {
-      zh: '720P/1080P 流畅运镜与稳定声画同步视频',
+      vi: 'Video 720P/1080P chuyển máy mượt, tiếng hình ổn định',
       en: 'Smooth 720P/1080P motion with synchronized audio',
     };
   }
   if (/wan[- ]2\.5.*extend/.test(token)) {
     return {
-      zh: '自然延展既有镜头，保持画面与动作连贯',
+      vi: 'Kéo dài cảnh quay tự nhiên, giữ liền mạch hình và động tác',
       en: 'Seamless clip extension with consistent motion',
     };
   }
   if (/gemini[- ]omni.*extend/.test(token)) {
     return {
-      zh: '多模态视频续写，自然延长镜头并带原生音频',
+      vi: 'Viết tiếp video đa phương thức kèm âm thanh gốc',
       en: 'Multimodal clip extension with native audio',
     };
   }
   if (/gemini[- ]omni/.test(token)) {
     return {
-      zh: '原生多模态音画同步视频生成，支持快速迭代',
+      vi: 'Tạo video đa phương thức đồng bộ tiếng hình, lặp nhanh',
       en: 'Native multimodal video with synchronized audio',
     };
   }
   if (/happywan.*extend/.test(token)) {
     return {
-      zh: '1/10 成本自然续写视频镜头，支持原生音频',
+      vi: 'Viết tiếp video với 1/10 chi phí, có âm thanh gốc',
       en: '1/10-cost seamless video extension with native audio',
     };
   }
   if (/happywan/.test(token)) {
     return {
-      zh: '1/10 成本影视级物理运动与多模式视频生成',
+      vi: 'Chuyển động vật lý chất điện ảnh, nhiều chế độ, 1/10 chi phí',
       en: '1/10-cost cinematic video with fluid physical motion',
     };
   }
   if (/kling[- ]4|kling[- ]3/.test(token)) {
     return {
-      zh: '高动态动作张力与稳定首尾帧镜头调度',
+      vi: 'Hành động mạnh, điều khiển khung đầu và cuối ổn định',
       en: 'High-dynamic action & steady first/last-frame camera control',
     };
   }
@@ -259,13 +259,13 @@ function resolveModelSummaries(model: ModelDescriptor): { zh: string; en: string
       };
     }
     return {
-      zh: '1/10 成本短剧主力视频模型，支持快速迭代出片',
+      vi: 'Mô hình video chủ lực cho phim ngắn, 1/10 chi phí, ra phim nhanh',
       en: '1/10-cost workhorse video model for rapid short-drama cuts',
     };
   }
   const fallback = model.description?.trim() ?? '';
   return {
-    zh: fallback || `${model.displayName} 生成模型`,
+    vi: fallback || `Mô hình tạo ${model.displayName}`,
     en: fallback || `${model.displayName} generation model`,
   };
 }
@@ -281,7 +281,7 @@ export function getModelPresentation(model: ModelDescriptor): ModelPresentationM
   };
 
   if (model.providerKind === 'local-agent' || isLocalCodingAgentModel(model.id, model.providerId)) {
-    pushTag({ id: 'local-agent', labelZh: '本地 Agent', labelEn: 'Local Agent', tone: 'hot' });
+    pushTag({ id: 'local-agent', labelVi: 'Agent trên máy', labelEn: 'Local Agent', tone: 'hot' });
   }
 
   if (
@@ -289,28 +289,28 @@ export function getModelPresentation(model: ModelDescriptor): ModelPresentationM
     model.featured
   ) {
     if (/seedream[- ]5[.-]5|gpt[- ]image[- ]2\.6|kling[- ]image[- ]4|kling[- ]4|magi[- ]2|seedance[- ]2\.5-flash/.test(token)) {
-      pushTag({ id: 'new', labelZh: '上新', labelEn: 'New', tone: 'new' });
+      pushTag({ id: 'new', labelVi: 'Mới', labelEn: 'New', tone: 'new' });
     } else if (/seedance[- ]2\.5|wan[- ]2\.7|nano[- ]banana[- ]3|happywan/.test(token)) {
-      pushTag({ id: 'hot', labelZh: '热门', labelEn: 'Popular', tone: 'hot' });
+      pushTag({ id: 'hot', labelVi: 'Phổ biến', labelEn: 'Popular', tone: 'hot' });
     }
   }
 
   if (model.providerKind !== 'local-video' && model.costTier === 'budget-10x') {
-    pushTag({ id: 'value', labelZh: '1/10价', labelEn: '1/10 Cost', tone: 'value' });
+    pushTag({ id: 'value', labelVi: '1/10 giá', labelEn: '1/10 Cost', tone: 'value' });
   }
 
   if (/\b(flash|fast|highspeed|lite|mini|turbo)\b/.test(token) || model.categories.some((c) => /fast/i.test(c))) {
-    pushTag({ id: 'fast', labelZh: '高速', labelEn: 'Fast', tone: 'fast' });
+    pushTag({ id: 'fast', labelVi: 'Nhanh', labelEn: 'Fast', tone: 'fast' });
   }
 
   const audioCapability = getVideoAudioCapability(model);
   if (audioCapability === 'toggle' || audioCapability === 'always-on') {
-    pushTag({ id: 'audio', labelZh: '原生音频', labelEn: 'Audio', tone: 'audio' });
+    pushTag({ id: 'audio', labelVi: 'Âm thanh gốc', labelEn: 'Audio', tone: 'audio' });
   }
 
   const supportsTransparentBg = supportsModelTransparentBackground(model);
   if (supportsTransparentBg) {
-    pushTag({ id: 'alpha', labelZh: '透明背景', labelEn: 'Alpha', tone: 'alpha' });
+    pushTag({ id: 'alpha', labelVi: 'Nền trong suốt', labelEn: 'Alpha', tone: 'alpha' });
   }
 
   const estimatedSeconds = estimateModelSeconds(model);
@@ -321,7 +321,7 @@ export function getModelPresentation(model: ModelDescriptor): ModelPresentationM
     tags,
     estimatedSeconds,
     etaLabel: `${estimatedSeconds}s`,
-    summaryZh: summaries.zh,
+    summaryVi: summaries.vi,
     summaryEn: summaries.en,
     supportsTransparentBg,
     audioCapability,

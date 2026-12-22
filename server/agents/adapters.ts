@@ -164,8 +164,8 @@ function summarizeToolResult(toolName: string, raw: unknown, ok: boolean): strin
     const obj = raw as Record<string, any>;
     if (typeof obj.summary === 'string' && obj.summary.trim()) return obj.summary.trim().slice(0, 180);
     if (typeof obj.message === 'string' && obj.message.trim()) return obj.message.trim().slice(0, 180);
-    if (typeof obj.nodeId === 'string') return `节点 ${obj.nodeId}`;
-    if (typeof obj.jobId === 'string') return `任务 ${obj.jobId}`;
+    if (typeof obj.nodeId === 'string') return `Node ${obj.nodeId}`;
+    if (typeof obj.jobId === 'string') return `Job ${obj.jobId}`;
     if (typeof obj.path === 'string') return obj.path;
   }
   if (typeof raw === 'string' && raw.trim()) {
@@ -455,7 +455,7 @@ async function runCodexAppServerTurn(
               : JSON.stringify(p, null, 2);
         const accepted = await opts.callbacks.onApprovalRequest(
           kind,
-          kind === 'command' ? '需要确认执行命令' : '需要确认修改文件',
+          kind === 'command' ? 'Confirm running a command' : 'Confirm changing files',
           detailText,
         );
         sendRaw({ jsonrpc: '2.0', id, result: { decision: accepted ? 'accept' : 'decline' } });
@@ -625,7 +625,7 @@ async function runCodexAppServerTurn(
             category: 'file_edit',
             ...(fileOp ? { fileOp } : {}),
             ...(files.length ? { files } : {}),
-            summary: files.length === 1 ? files[0].path : files.length > 1 ? `${files.length} 个文件` : classified.summary,
+            summary: files.length === 1 ? files[0].path : files.length > 1 ? `${files.length} files` : classified.summary,
             startedAt,
             finishedAt,
             durationMs: Math.max(0, finishedAt - startedAt),
@@ -721,13 +721,13 @@ async function runCodexAppServerTurn(
     });
 
     void (async () => {
-      await emitPhase('connecting', '正在启动 Codex 服务…');
+      await emitPhase('connecting', 'Starting the Codex service…');
       await request('initialize', {
         clientInfo: { name: 'opentv_studio', title: `${BRAND.displayName} Studio`, version: '1.0.0' },
         capabilities: { experimentalApi: true },
       });
 
-      await emitPhase('connecting', opts.threadId ? '正在恢复历史会话上下文…' : '正在建立会话与画布工具连接…');
+      await emitPhase('connecting', opts.threadId ? 'Restoring session context…' : 'Opening the session and canvas tools…');
       let threadResult: any;
       let resumedOk = false;
       if (opts.threadId) {
@@ -778,7 +778,7 @@ async function runCodexAppServerTurn(
         },
       });
 
-      await emitPhase('connecting', '正在向模型发送请求…');
+      await emitPhase('connecting', 'Sending the request to the model…');
       onTurnStarted();
       const turnInput: Array<{ type: 'text'; text: string } | { type: 'localImage'; path: string }> = [
         { type: 'text', text: opts.prompt },
@@ -1573,7 +1573,7 @@ export async function runAcpAdapter(opts: {
           });
           return;
         }
-        const title = String(p.toolCall?.title || '需要权限确认');
+        const title = String(p.toolCall?.title || 'Permission needed');
         const accepted = await opts.callbacks.onApprovalRequest('tool', title, previewText(p.toolCall, 600) ?? title);
         const chosen = accepted ? allowOpt : rejectOpt;
         sendRaw({

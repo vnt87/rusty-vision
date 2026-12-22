@@ -6,10 +6,10 @@ import { castVoices } from './speech-voices.ts';
 import { sceneSound } from './scene-dialogue.ts';
 import { preferredSceneModel, episodeLimitWarning, planShotTiming, shootingDurations, supportsTimedTakes } from './adapt-timing.ts';
 
-export const LIVE_ACTION_STYLE = '真人实拍 · 自然光影、真实布景、连贯动作';
+export const LIVE_ACTION_STYLE = 'Live action · natural light, real sets, continuous movement';
 
 export function liveGenre(genre: string) {
-  return genre.replace(/漫画|漫剧|动画|动漫/g, '真人剧');
+  return genre.replace(/comic|animation|animated|anime|cartoon|hoạt hình|truyện tranh/gi, 'live action');
 }
 
 export function supportsCastPortrait(model: ModelDescriptor, aspectRatio?: string) {
@@ -137,23 +137,23 @@ function directPrompt(story: Story, shot: AdaptedShotSpec, motion: string, scene
   const scene = story.scenes?.find(s => s.id === shot.sceneId);
   const cast = story.characters.filter(c => shot.characterIds.includes(c.id));
   return [
-    '连续实拍，保持角色各自的面貌、服装和场景方位。人物资料只取外貌衣着，忽略定妆姿势和摄影棚背景。',
-    ...cast.map(c => c.name + '：' + (c.visualPrompt || c.description)),
-    '场景资料（只取环境光线和空间细节，忽略空镜要求）：' + (scene?.visualPrompt || scene?.description || sceneName),
-    '按以下开场和表演拍摄，从第一帧就开始动作，不展示设定图、拼图、字幕或文字。',
-    '开场与构图：' + [shot.camera, shot.visualPrompt].filter(Boolean).join(' '),
-    '表演：' + motion,
+    'Film one continuous live take that keeps each character\'s face, clothing and position in the scene. Use character references only for looks and clothing; ignore reference poses and studio backgrounds.',
+    ...cast.map(c => c.name + ': ' + (c.visualPrompt || c.description)),
+    'Scene reference (use only ambient light and spatial detail, ignore empty-set requirements): ' + (scene?.visualPrompt || scene?.description || sceneName),
+    'Film the opening and performance below, in motion from the first frame. Show no reference sheets, collages, subtitles or text.',
+    'Opening and composition: ' + [shot.camera, shot.visualPrompt].filter(Boolean).join(' '),
+    'Performance: ' + motion,
   ].join('\n');
 }
 
 function dialoguePrompt(shot: AdaptedShotSpec, speaker: string, voice?: string) {
   const line = shot.dialogue.trim();
-  if (!line) return shot.motionPrompt + '\n只保留环境声，不要对白、旁白、字幕或文字。';
-  const offscreen = /旁白|画外音/.test(speaker);
+  if (!line) return shot.motionPrompt + '\nAmbient sound only: no dialogue, narration, subtitles or text.';
+  const offscreen = /narrat|voice-?over|off-?screen|người dẫn|thuyết minh/i.test(speaker);
   return [shot.motionPrompt,
-    `由${speaker}用普通话${offscreen ? '作画外旁白，画中人物不要开口' : '说出以下台词，只有说话者开口，口型与语音同步'}。`,
-    `声音和语气：${voice?.trim() || '自然清晰'}，情绪随动作和场景变化。`,
-    `逐字说一次：“${line}”。不要添加其他对白、字幕或文字。`,
+    `${speaker} ${offscreen ? 'narrates off screen in Vietnamese; no one in the picture opens their mouth' : 'says the following line in Vietnamese; only the speaker\'s mouth moves, in sync with the voice'}.`,
+    `Voice and tone: ${voice?.trim() || 'natural and clear'}, with emotion following the action and setting.`,
+    `Say it exactly once, word for word: “${line}”. Add no other dialogue, subtitles or text.`,
   ].join('\n');
 }
 
@@ -168,13 +168,13 @@ export function configureProduction(
   const { nodes, edges } = graph;
   const editor = nodes.find(n => n.id === 'adapt-editor');
   const script = nodes.find(n => n.id === 'adapt-script')?.data.scriptShots;
-  if (!editor || !script) throw new Error('缺少改编剧本或剪辑器，请重新打开项目。');
-  if (nodes.some(n => n.data.status === 'running' || n.data.status === 'queued')) throw new Error('请等当前任务结束后再切换模型。');
+  if (!editor || !script) throw new Error('Thiếu kịch bản chuyển thể hoặc trình dựng, vui lòng mở lại dự án.');
+  if (nodes.some(n => n.data.status === 'running' || n.data.status === 'queued')) throw new Error('Hãy đợi tác vụ hiện tại kết thúc rồi mới đổi mô hình.');
   const prev = readProduction(nodes);
   if (story.shots.some(shot => shot.lines) && (settings.audioSyncMode !== 'native' ||
       (prev.videoModel !== settings.videoModel && (!supportsTimedTakes(videoModel) ||
        story.shots.some(s => !shootingDurations(videoModel).includes(s.durationSec)))))) {
-    throw new Error('请选支持连续表演原声和剧本时长的视频模型。');
+    throw new Error('Hãy chọn mô hình video hỗ trợ âm thanh gốc khi diễn liên tục và đúng thời lượng kịch bản.');
   }
   if (videoModel?.id === settings.videoModel && prev.videoModel !== settings.videoModel) {
     const projected = story.shots.reduce((sum, shot, i) => {
@@ -187,16 +187,16 @@ export function configureProduction(
     if (warning) throw new Error(warning);
   }
   const switching = prev.audioSyncMode !== settings.audioSyncMode;
-  if (switching && audioModeLocked(nodes)) throw new Error('已有视频或配音，请从选角与剧本重新开拍以切换声音模式。');
+  if (switching && audioModeLocked(nodes)) throw new Error('Đã có video hoặc lồng tiếng, hãy quay lại từ bước tuyển vai và kịch bản để đổi chế độ âm thanh.');
   const direct = Boolean(settings.directVideo);
   const changePath = Boolean(prev.directVideo) !== direct;
   if (direct && (changePath || prev.videoModel !== settings.videoModel) &&
       (videoModel?.id !== settings.videoModel || !supportsDirectVideo(videoModel))) {
-    throw new Error('请选择明确支持文生视频的可用模型。');
+    throw new Error('Hãy chọn một mô hình khả dụng hỗ trợ rõ ràng văn bản thành video.');
   }
   if (changePath) {
     if (directVideoLocked(nodes) || (direct && story.characters.some(c => c.photoUrl || c.libraryItemId))) {
-      throw new Error('已使用人物参考或已有画面，请保留当前拍摄方式。');
+      throw new Error('Đã dùng ảnh tham chiếu nhân vật hoặc đã có hình, hãy giữ nguyên cách quay hiện tại.');
     }
     // Check the entire route before mutating anything. Do not discard custom canvas wiring.
     story.shots.forEach((_, i) => {
@@ -208,7 +208,7 @@ export function configureProduction(
           (direct ? inputs.length !== 1 || inputs[0].source !== key + '-img' :
             inputs.length || !saved || saved.edge.source !== key + '-img' || saved.edge.target !== video.id ||
             edges.some(e => e.id === saved.edge.id))) {
-        throw new Error('首帧连线已变更，请在画布中检查后再切换。');
+        throw new Error('Đường nối khung đầu đã thay đổi, hãy kiểm tra trên canvas rồi mới đổi.');
       }
     });
   }
@@ -220,7 +220,7 @@ export function configureProduction(
   editor.data.keepClipAudio = native;
   editor.data.burnSubtitles = settings.burnSubtitles;
   const speakers = story.shots.map(s => s.speakerName?.trim() ||
-    story.characters.find(c => c.id === s.characterIds[0])?.name.trim() || '旁白');
+    story.characters.find(c => c.id === s.characterIds[0])?.name.trim() || 'Narrator');
   const voices = castVoices(settings.audioModel, [...story.characters, ...speakers.map(name => ({ name }))]);
   for (const n of nodes) {
     if (!n.id.startsWith('adapt-') || n.data.status === 'completed' || (direct && n.type === 'image')) continue;
@@ -252,11 +252,11 @@ export function configureProduction(
     const ttsId = key + '-tts';
     if (changePath || switching || video.data.generateAudio === undefined) {
       const motion = shot.lines ? [
-        '真人实拍，按同一现场的连续表演拍摄，换机位保持人物、声线和空间一致。' + shot.durationSec + '秒。',
+        'Live action, filmed as one continuous performance in one location; keep characters, voices and space consistent across camera changes. ' + shot.durationSec + ' seconds.',
         ...story.characters.filter(c => shot.characterIds.includes(c.id)).map(c =>
-          c.name + '：' + (c.visualPrompt || c.description) + '。声线：' + c.voiceStyle),
-        '地点：' + (story.scenes?.find(s => s.id === shot.sceneId)?.visualPrompt || spec.scene),
-        '起幅：' + shot.visualPrompt, shot.camera, shot.motionPrompt, sceneSound(shot.lines),
+          c.name + ': ' + (c.visualPrompt || c.description) + '. Voice: ' + c.voiceStyle),
+        'Location: ' + (story.scenes?.find(s => s.id === shot.sceneId)?.visualPrompt || spec.scene),
+        'Opening frame: ' + shot.visualPrompt, shot.camera, shot.motionPrompt, sceneSound(shot.lines),
       ].join('\n') : native ? dialoguePrompt(shot, name, story.characters.find(c => c.name.trim() === name)?.voiceStyle)
         : shot.motionPrompt;
       const saved = video.data.adaptImageInput;
@@ -290,7 +290,7 @@ export function configureProduction(
       spec.audioNodeId = ttsId;
       nodes.push({
         id: ttsId, type: 'audio', position: { x: video.position.x, y: video.position.y + 150 },
-        data: { label: 'S' + String(i + 1).padStart(2, '0') + ' 配音 · ' + name,
+        data: { label: 'S' + String(i + 1).padStart(2, '0') + ' Lồng tiếng · ' + name,
           speakerName: name, voiceId: voices.get(name), nodeType: 'audio', status: 'idle',
           model: settings.audioModel, audioTrackKind: 'voiceover', prompt: shot.dialogue, dialogueText: shot.dialogue },
       });

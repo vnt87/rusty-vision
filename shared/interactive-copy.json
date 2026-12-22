@@ -1,121 +1,121 @@
 {
   "styles": {
-    "cinematic_realism": "写实电影感",
-    "anime_2d": "日系动漫",
-    "guofeng_3d": "国风 3D",
-    "cyberpunk_noir": "赛博朋克",
-    "suspense_thriller": "悬疑暗调",
-    "commercial_clean": "质感棚拍"
+    "cinematic_realism": "Điện ảnh tả thực",
+    "anime_2d": "Anime Nhật",
+    "guofeng_3d": "Cổ trang 3D",
+    "cyberpunk_noir": "Cyberpunk",
+    "suspense_thriller": "Hồi hộp u tối",
+    "commercial_clean": "Studio sắc nét"
   },
   "genres": {
-    "romance": { "zh": "恋爱", "en": "Romance" },
-    "suspense": { "zh": "悬疑", "en": "Suspense" },
-    "palace": { "zh": "古风", "en": "Historical" },
-    "scifi": { "zh": "科幻", "en": "Sci-Fi" },
-    "adventure": { "zh": "冒险", "en": "Adventure" },
-    "quiz": { "zh": "测评", "en": "Quiz" },
-    "marketing": { "zh": "营销", "en": "Marketing" }
+    "romance": { "vi": "Lãng mạn", "en": "Romance" },
+    "suspense": { "vi": "Trinh thám", "en": "Suspense" },
+    "palace": { "vi": "Cổ trang", "en": "Historical" },
+    "scifi": { "vi": "Viễn tưởng", "en": "Sci-Fi" },
+    "adventure": { "vi": "Phiêu lưu", "en": "Adventure" },
+    "quiz": { "vi": "Trắc nghiệm", "en": "Quiz" },
+    "marketing": { "vi": "Tiếp thị", "en": "Marketing" }
   },
   "engine": {
-    "actor": "主角",
-    "dropTarget": "拖放到此处抉择",
-    "timeout": "超时",
-    "success": "成功",
-    "failure": "失败",
-    "start": "开始播放",
-    "rewind": "恢复进入节点时的变量与路径",
-    "choice": "玩家选择",
-    "countdownEnd": "倒计时结束",
-    "qteSuccess": "挑战成功",
-    "qteFail": "挑战失败",
-    "hotspot": "点击画面",
-    "adjustVariable": "调整数值",
-    "fallback": "默认分支",
-    "condition": "满足条件",
-    "fallbackUnlinked": "默认分支（未连线）",
-    "conditionUnlinked": "满足条件（未连线）",
-    "sequential": "顺序播放",
-    "lockedTitle": "未解锁剧情",
-    "invalidSave": "存档格式无效或不受支持",
-    "storyMismatch": "存档属于另一部作品",
-    "versionMismatch": "剧情版本已变更，请在原版本中读取此存档",
-    "missingNode": "存档中的剧情节点已不存在",
-    "continueForward": "继续前行",
-    "stay": "留在原地",
-    "alternateEnding": "另一种结局",
-    "nodeNotFound": "找不到剧情节点",
-    "scene": "场景"
+    "actor": "Nhân vật chính",
+    "dropTarget": "Thả vào đây để quyết định",
+    "timeout": "Hết giờ",
+    "success": "Thành công",
+    "failure": "Thất bại",
+    "start": "Bắt đầu phát",
+    "rewind": "Khôi phục biến và đường đi lúc vào cảnh",
+    "choice": "Lựa chọn của người chơi",
+    "countdownEnd": "Hết đếm ngược",
+    "qteSuccess": "Vượt thử thách",
+    "qteFail": "Trượt thử thách",
+    "hotspot": "Bấm vào hình",
+    "adjustVariable": "Chỉnh giá trị",
+    "fallback": "Nhánh mặc định",
+    "condition": "Thỏa điều kiện",
+    "fallbackUnlinked": "Nhánh mặc định (chưa nối)",
+    "conditionUnlinked": "Thỏa điều kiện (chưa nối)",
+    "sequential": "Phát tuần tự",
+    "lockedTitle": "Cốt truyện chưa mở khóa",
+    "invalidSave": "Tệp lưu không hợp lệ hoặc không được hỗ trợ",
+    "storyMismatch": "Tệp lưu thuộc tác phẩm khác",
+    "versionMismatch": "Cốt truyện đã đổi phiên bản, hãy mở tệp lưu này bằng phiên bản cũ",
+    "missingNode": "Cảnh trong tệp lưu không còn tồn tại",
+    "continueForward": "Đi tiếp",
+    "stay": "Ở lại",
+    "alternateEnding": "Một kết cục khác",
+    "nodeNotFound": "Không tìm thấy cảnh",
+    "scene": "Cảnh"
   },
   "story": {
-    "untitled": "未命名互动影游",
-    "opening": "开场",
-    "unknownTemplate": "未知互动影游模板"
+    "untitled": "Phim tương tác chưa đặt tên",
+    "opening": "Mở đầu",
+    "unknownTemplate": "Mẫu phim tương tác không xác định"
   },
   "validation": {
-    "seconds": "秒",
-    "interaction": "互动",
-    "conditionBranch": "条件分支",
-    "and": " 且 ",
-    "or": " 或 ",
+    "seconds": "giây",
+    "interaction": "Tương tác",
+    "conditionBranch": "Rẽ nhánh theo điều kiện",
+    "and": " và ",
+    "or": " hoặc ",
     "missingEntry": {
-      "message": "还没有设置开场片段",
-      "fixHint": "任选一个片段设为开场"
+      "message": "Chưa đặt cảnh mở đầu",
+      "fixHint": "Chọn một cảnh làm mở đầu"
     },
     "missingMedia": {
-      "message": "「{title}」还没有画面",
-      "fixHint": "生成或替换分镜图、图片或视频"
+      "message": "“{title}” chưa có hình",
+      "fixHint": "Tạo hoặc thay ảnh phân cảnh, hình ảnh hay video"
     },
     "placeholder": {
-      "message": "「{title}」尚未生成画面",
-      "fixHint": "生成画面或替换为已有素材"
+      "message": "“{title}” chưa được tạo hình",
+      "fixHint": "Tạo hình hoặc thay bằng tư liệu sẵn có"
     },
     "eventTime": {
-      "message": "「{label}」时间超出片段时长 ({durationText})",
-      "fixHint": "点击自动对齐，或调整互动时间"
+      "message": "“{label}” có thời điểm vượt độ dài cảnh ({durationText})",
+      "fixHint": "Bấm để tự căn, hoặc chỉnh thời điểm tương tác"
     },
     "choiceTime": {
-      "message": "选项出现时间超出片段时长 ({durationText})",
-      "fixHint": "点击自动对齐，或调整选项时间"
+      "message": "Lựa chọn xuất hiện muộn hơn độ dài cảnh ({durationText})",
+      "fixHint": "Bấm để tự căn, hoặc chỉnh thời điểm lựa chọn"
     },
     "actorPosition": {
-      "message": "「{title}」角色起点超出画面",
-      "fixHint": "将起点坐标调整到 0–100%"
+      "message": "“{title}” có điểm xuất phát nhân vật nằm ngoài khung",
+      "fixHint": "Chỉnh tọa độ xuất phát về 0–100%"
     },
     "dropPosition": {
-      "message": "「{title}」拖放目标超出画面",
-      "fixHint": "将目标坐标调整到 0–100%"
+      "message": "“{title}” có đích thả nằm ngoài khung",
+      "fixHint": "Chỉnh tọa độ đích về 0–100%"
     },
     "missingChoice": {
-      "message": "「{title}」交互区域指向不存在的选项「{choiceId}」",
-      "fixHint": "重新绑定当前节点的选项"
+      "message": "“{title}” có vùng tương tác trỏ tới lựa chọn không tồn tại “{choiceId}”",
+      "fixHint": "Gắn lại với lựa chọn của cảnh này"
     },
     "invalidZone": {
-      "message": "「{title}」选项「{choiceId}」的交互区域无效",
-      "fixHint": "将坐标调整到 0–100%，半径应大于 0 且不超过 45%"
+      "message": "“{title}” có vùng tương tác của lựa chọn “{choiceId}” không hợp lệ",
+      "fixHint": "Chỉnh tọa độ về 0–100%, bán kính lớn hơn 0 và không quá 45%"
     },
     "overlappingZone": {
-      "message": "「{title}」角色起点位于选项「{choiceId}」的交互区域内",
-      "fixHint": "将角色起点移到交互区域外，避免自动触发选择"
+      "message": "“{title}” đặt nhân vật xuất phát ngay trong vùng của lựa chọn “{choiceId}”",
+      "fixHint": "Dời điểm xuất phát ra ngoài vùng để không tự chọn"
     },
     "unreachable": {
-      "message": "从开场无法到达「{title}」",
-      "fixHint": "检查上游连线和触发条件"
+      "message": "Không thể đi từ mở đầu đến “{title}”",
+      "fixHint": "Kiểm tra đường nối phía trước và điều kiện kích hoạt"
     },
     "deadEnd": {
-      "message": "「{title}」没有后续去向",
-      "fixHint": "连向下一片段、添加默认分支或设为结局"
+      "message": "“{title}” không dẫn đi đâu",
+      "fixHint": "Nối sang cảnh tiếp, thêm nhánh mặc định hoặc đặt làm kết thúc"
     },
     "dangling": {
-      "message": "「{label}」指向的片段不存在",
-      "fixHint": "重新连向已有片段"
+      "message": "Cảnh mà “{label}” trỏ tới không tồn tại",
+      "fixHint": "Nối lại với một cảnh có sẵn"
     },
     "cycle": {
-      "message": "从「{title}」出发会回到自身",
-      "fixHint": "断开循环连线，挑战失败可设置重试次数"
+      "message": "Đi từ “{title}” sẽ quay về chính nó",
+      "fixHint": "Ngắt đường vòng lặp; thử thách thất bại có thể đặt số lần thử lại"
     },
     "condition": {
-      "message": "分支「{label}」的条件（{conditions}）在当前设定下无法满足",
-      "fixHint": "检查数值初始值、增减幅度或条件顺序"
+      "message": "Điều kiện ({conditions}) của nhánh “{label}” không thể thỏa với thiết lập hiện tại",
+      "fixHint": "Kiểm tra giá trị ban đầu, mức tăng giảm hoặc thứ tự điều kiện"
     }
   }
 }

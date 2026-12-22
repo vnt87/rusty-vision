@@ -52,13 +52,13 @@ export async function probeCli(
   }
   result.installed = true;
   if (!result.version) {
-    result.unsupportedReason = '无法确认命令行版本，请检查安装。';
+    result.unsupportedReason = 'Cannot confirm the command line version. Check the installation.';
   } else {
     const actual = result.version.split('.').map(Number);
     const minimumParts = minimum.split('.').map(Number);
     const firstDifference = actual.findIndex((n, i) => n !== minimumParts[i]);
     if (firstDifference >= 0 && actual[firstDifference] < minimumParts[firstDifference]) {
-      result.unsupportedReason = `请升级到 ${minimum} 或更高版本。`;
+      result.unsupportedReason = `Upgrade to ${minimum} or later.`;
     }
   }
   return result;
@@ -92,7 +92,7 @@ function routingConflict(config: unknown) {
   const profile = lookup(config, ['profile']);
   if (typeof profile === 'string' && ['model', 'model_provider'].some(
     key => lookup(config, ['profiles', profile, key]) !== undefined,
-  )) return '当前 Codex 配置档会覆盖模型或服务商。';
+  )) return 'The current Codex profile overrides the model or provider.';
 
   // A pre-existing provider can supply credentials or headers independently
   // of our bearer token. Never redirect those credentials to another host.
@@ -100,7 +100,7 @@ function routingConflict(config: unknown) {
   if (provider !== undefined && (!provider || typeof provider !== 'object' || Array.isArray(provider)
     || ['aws', 'auth', 'env_key', 'http_headers', 'env_http_headers', 'query_params', 'gateway_oauth']
       .some(key => Object.hasOwn(provider, key)))) {
-    return '已有的 opendesign 服务商配置存在冲突。';
+    return 'An existing opendesign provider entry conflicts.';
   }
 }
 
@@ -122,7 +122,7 @@ async function unsupported(ctx: AgentContext) {
     if (['model', 'model_provider', 'model_catalog_json'].some(key => lookup(policy, [key]) !== undefined)
       || lookup(policy, ['model_providers', 'opendesign']) !== undefined
       || allowed !== undefined) {
-      return '组织策略限制了 Codex 模型或服务商。';
+      return 'An organisation policy restricts Codex models or providers.';
     }
   }
   return routingConflict(await readToml(ctx, configFile(ctx)));
@@ -131,16 +131,16 @@ async function unsupported(ctx: AgentContext) {
 export const codexAdapter: AgentAdapter = {
   id: 'codex',
   displayName: 'Codex',
-  restartHint: '重启 Codex 并新建会话后生效。',
+  restartHint: 'Restart Codex and start a new session to apply.',
   async detect(ctx) {
     const result = await probeCli(ctx, 'codex', '0.50.0', configFile(ctx), [
-      'Codex 可能按服务商分开显示会话，恢复后可查看原来的会话。',
+      'Codex may list sessions per provider; restoring brings the earlier sessions back.',
     ]);
     if (result.installed && !result.unsupportedReason) {
       try {
         result.unsupportedReason = await unsupported(ctx);
       } catch {
-        result.unsupportedReason = '无法读取 Codex 配置或组织策略。';
+        result.unsupportedReason = 'Cannot read the Codex settings or organisation policy.';
       }
     }
     return result;

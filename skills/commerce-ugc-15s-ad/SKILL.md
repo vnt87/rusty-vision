@@ -3,7 +3,7 @@ name: commerce-ugc-15s-ad
 description: Build a conversion-focused 15-second vertical 9:16 commerce/UGC ad pipeline on OpenTV (3s pain hook -> product macro -> lip-sync presenter -> CTA card + FFmpeg SRT cut) with budget confirmation before generation.
 ---
 
-# 15s Commerce & UGC Performance Ad (15秒买量带货与口播成片)
+# 15s Commerce & UGC Performance Ad
 
 Produce punchy `9:16` 15-second product/UGC performance ads combining real product imagery, presenter lip-sync, upbeat voiceover, and subtitle-safe conversion framing.
 

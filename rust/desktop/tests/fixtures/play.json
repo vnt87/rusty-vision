@@ -1,0 +1,433 @@
+{
+ "story": {
+  "id": "s",
+  "projectId": "p",
+  "title": "t",
+  "aspectRatio": "16:9",
+  "startNodeId": "a",
+  "storyVersion": 1,
+  "variables": [
+   {
+    "id": "score",
+    "name": "Score",
+    "type": "number",
+    "initialValue": 1,
+    "min": 0,
+    "max": 5
+   }
+  ],
+  "nodes": [
+   {
+    "id": "a",
+    "code": "a",
+    "title": "a",
+    "role": "main",
+    "position": {
+     "x": 0,
+     "y": 0
+    },
+    "media": {
+     "kind": "video",
+     "durationMs": 8000
+    },
+    "choices": [
+     {
+      "id": "go",
+      "label": "Go",
+      "targetNodeId": "c",
+      "effects": [
+       {
+        "variableId": "score",
+        "op": "add",
+        "value": 9
+       }
+      ]
+     },
+     {
+      "id": "locked",
+      "label": "Locked",
+      "targetNodeId": "b",
+      "condition": {
+       "mode": "all",
+       "clauses": [
+        {
+         "variableId": "score",
+         "op": "gte",
+         "value": 5
+        }
+       ]
+      }
+     }
+    ],
+    "events": [
+     {
+      "id": "v",
+      "kind": "variable_adjust",
+      "triggerAtMs": 500,
+      "effects": [
+       {
+        "variableId": "score",
+        "op": "add",
+        "value": 1
+       }
+      ]
+     },
+     {
+      "id": "h",
+      "kind": "hotspot",
+      "triggerAtMs": 1000,
+      "endAtMs": 2000,
+      "hotspot": {
+       "label": "Look",
+       "effects": [
+        {
+         "variableId": "score",
+         "op": "add",
+         "value": 1
+        }
+       ]
+      }
+     },
+     {
+      "id": "p",
+      "kind": "hotspot",
+      "triggerAtMs": 3000,
+      "pauseClip": true,
+      "hotspot": {
+       "label": "Stop",
+       "targetNodeId": "b"
+      }
+     }
+    ],
+    "choiceTrigger": {
+     "mode": "at_time",
+     "triggerAtMs": 6000,
+     "countdownMs": 3000,
+     "timeoutTargetNodeId": "b"
+    }
+   },
+   {
+    "id": "b",
+    "code": "b",
+    "title": "b",
+    "role": "main",
+    "position": {
+     "x": 0,
+     "y": 0
+    },
+    "media": {
+     "kind": "video",
+     "durationMs": 8000
+    },
+    "choices": [],
+    "events": [
+     {
+      "id": "q",
+      "kind": "qte",
+      "triggerAtMs": 500,
+      "qte": {
+       "prompt": "Now",
+       "key": "e",
+       "requiredTaps": 2,
+       "windowMs": 1000,
+       "maxRetries": 1,
+       "successTargetNodeId": "c",
+       "failTargetNodeId": "d",
+       "failEffects": [
+        {
+         "variableId": "score",
+         "op": "add",
+         "value": -1
+        }
+       ]
+      }
+     }
+    ]
+   },
+   {
+    "id": "c",
+    "code": "c",
+    "title": "c",
+    "role": "main",
+    "position": {
+     "x": 0,
+     "y": 0
+    },
+    "media": {
+     "kind": "video",
+     "durationMs": 8000
+    },
+    "choices": [],
+    "events": [
+     {
+      "id": "r",
+      "kind": "condition_route",
+      "triggerAtMs": 2000,
+      "branches": [
+       {
+        "id": "high",
+        "label": "High",
+        "targetNodeId": "end",
+        "condition": {
+         "mode": "all",
+         "clauses": [
+          {
+           "variableId": "score",
+           "op": "gte",
+           "value": 5
+          }
+         ]
+        }
+       },
+       {
+        "id": "else",
+        "label": "Else",
+        "targetNodeId": "d",
+        "isFallback": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "id": "d",
+    "code": "d",
+    "title": "d",
+    "role": "main",
+    "position": {
+     "x": 0,
+     "y": 0
+    },
+    "media": {
+     "kind": "video",
+     "durationMs": 8000
+    },
+    "choices": [],
+    "events": [],
+    "nextNodeId": "end"
+   },
+   {
+    "id": "end",
+    "code": "end",
+    "title": "end",
+    "role": "ending",
+    "position": {
+     "x": 0,
+     "y": 0
+    },
+    "media": {
+     "kind": "video",
+     "durationMs": 8000
+    },
+    "choices": [],
+    "events": [],
+    "ending": {
+     "id": "e",
+     "title": "End",
+     "kind": "good"
+    }
+   }
+  ]
+ },
+ "runs": [
+  [
+   {
+    "do": "time",
+    "timeMs": 600,
+    "node": "a",
+    "status": "playing",
+    "score": 2
+   },
+   {
+    "do": "time",
+    "timeMs": 1500,
+    "node": "a",
+    "status": "playing",
+    "score": 2
+   },
+   {
+    "do": "hotspot",
+    "node": "a",
+    "status": "playing",
+    "score": 3
+   },
+   {
+    "do": "time",
+    "timeMs": 2500,
+    "node": "a",
+    "status": "playing",
+    "score": 3
+   },
+   {
+    "do": "time",
+    "timeMs": 3500,
+    "node": "a",
+    "status": "playing",
+    "score": 3
+   },
+   {
+    "do": "hotspot",
+    "node": "b",
+    "status": "playing",
+    "score": 3
+   },
+   {
+    "do": "time",
+    "timeMs": 900,
+    "node": "b",
+    "status": "awaiting_qte",
+    "score": 3
+   },
+   {
+    "do": "qte",
+    "success": false,
+    "node": "b",
+    "status": "awaiting_qte",
+    "score": 3
+   },
+   {
+    "do": "qte",
+    "success": false,
+    "node": "d",
+    "status": "playing",
+    "score": 2
+   },
+   {
+    "do": "end",
+    "node": "end",
+    "status": "ended",
+    "score": 2
+   }
+  ],
+  [
+   {
+    "do": "time",
+    "timeMs": 1200,
+    "node": "a",
+    "status": "playing",
+    "score": 2
+   },
+   {
+    "do": "time",
+    "timeMs": 3200,
+    "node": "a",
+    "status": "playing",
+    "score": 2
+   },
+   {
+    "do": "end",
+    "node": "a",
+    "status": "awaiting_choice",
+    "score": 2
+   },
+   {
+    "do": "time",
+    "timeMs": 6100,
+    "node": "a",
+    "status": "awaiting_choice",
+    "score": 2
+   },
+   {
+    "do": "choose",
+    "id": "locked",
+    "node": "a",
+    "status": "awaiting_choice",
+    "score": 2
+   },
+   {
+    "do": "choose",
+    "id": "go",
+    "node": "c",
+    "status": "playing",
+    "score": 5
+   },
+   {
+    "do": "time",
+    "timeMs": 2500,
+    "node": "end",
+    "status": "ended",
+    "score": 5
+   },
+   {
+    "do": "end",
+    "node": "end",
+    "status": "ended",
+    "score": 5
+   }
+  ],
+  [
+   {
+    "do": "end",
+    "node": "a",
+    "status": "playing",
+    "score": 2
+   },
+   {
+    "do": "end",
+    "node": "a",
+    "status": "awaiting_choice",
+    "score": 2
+   },
+   {
+    "do": "timeout",
+    "node": "b",
+    "status": "playing",
+    "score": 2
+   },
+   {
+    "do": "time",
+    "timeMs": 700,
+    "node": "b",
+    "status": "awaiting_qte",
+    "score": 2
+   },
+   {
+    "do": "qte",
+    "success": true,
+    "node": "c",
+    "status": "playing",
+    "score": 2
+   },
+   {
+    "do": "end",
+    "node": "d",
+    "status": "playing",
+    "score": 2
+   }
+  ],
+  [
+   {
+    "do": "time",
+    "timeMs": 6500,
+    "node": "a",
+    "status": "playing",
+    "score": 2
+   },
+   {
+    "do": "timeout",
+    "node": "a",
+    "status": "playing",
+    "score": 2
+   },
+   {
+    "do": "end",
+    "node": "a",
+    "status": "awaiting_choice",
+    "score": 2
+   },
+   {
+    "do": "qte",
+    "success": true,
+    "node": "a",
+    "status": "awaiting_choice",
+    "score": 2
+   },
+   {
+    "do": "end",
+    "node": "a",
+    "status": "awaiting_choice",
+    "score": 2
+   }
+  ]
+ ]
+}

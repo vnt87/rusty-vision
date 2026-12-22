@@ -376,8 +376,8 @@ function wrapCaption(line: string, maxUnits: number) {
       if (used > maxUnits) break;
       const next = chars[i + 1] ?? '';
       const splitsWord = /[a-zA-Z0-9]/.test(chars[i]) && /[a-zA-Z0-9]/.test(next);
-      const badBreak = splitsWord || /^[，。！？、：；”’）,.!?]/.test(next) || /[“‘（]/.test(chars[i]);
-      const pause = /[，。！？、：；,.!?\s]/.test(chars[i]);
+      const badBreak = splitsWord || /^[,.!?:;”’)]/.test(next) || /[“‘(]/.test(chars[i]);
+      const pause = /[,.!?:;\s]/.test(chars[i]);
       const score = Math.abs(used - target) + (badBreak ? maxUnits : pause ? -2 : 0);
       if (score < best) { best = score; end = i + 1; }
     }

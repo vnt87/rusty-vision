@@ -3,33 +3,15 @@ import { createHash, randomUUID } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, readdir, realpath, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import type { RemakeCapabilities, RemakeCastMember, RemakeLibraryItem, RemakeSample } from '../../shared/remake-types.ts';
+import type { RemakeCapabilities, RemakeCastMember, RemakeLibraryItem } from '../../shared/remake-types.ts';
 import type { AssetItem, ModelDescriptor } from '../../shared/types.ts';
 import { preferredAdaptImageModel } from '../../shared/adapt-production.ts';
 import { reportPortraitFailure } from './portrait-error.ts';
 import { convertRemakePortrait } from '../media/ffmpeg.ts';
-import { REPO_ROOT } from '../paths.ts';
-import { buildAssetUrl, mimeTypeFromFilename, ProjectStore, writeJsonAtomic } from '../projects/store.ts';
+import { buildAssetUrl, ProjectStore, writeJsonAtomic } from '../projects/store.ts';
 import type { MediaGenerationResult, ProviderService } from '../providers/store.ts';
 import type { OpenTvTracker, RequestTrackingContext } from '../tracking.ts';
 import { RemakeError, videoLinkCapabilities } from './url-ingest.ts';
-
-const samples = [
-  {
-    id: 'sample-neon-rain', dir: 'short-drama-neon-rain', title: '霓虹雨夜 · 赛博都市短剧',
-    titleEn: 'Neon Rain', aspectRatio: '9:16',
-    subtitle: '暴雨霓虹天台悬疑短剧', subtitleEn: 'A rooftop mystery in the rain',
-    defaultActorHint: '黑色风衣，雨夜霓虹冷暖光影，神情警觉',
-    defaultStoryPremise: '雨夜，侦探在天台接到十年前失踪的自己的电话。',
-  },
-  {
-    id: 'sample-cyber-changan', dir: 'comic-drama-cyber-changan', title: '赛博长安 · 国风悬疑漫剧',
-    titleEn: 'Cyber Chang’an', aspectRatio: '16:9',
-    subtitle: '朱雀门霓虹夜雨国风漫剧', subtitleEn: 'Neon intrigue at the Vermilion Gate',
-    defaultActorHint: '披着深色斗篷的长安旅人，神情坚毅，国风赛博服饰',
-    defaultStoryPremise: '朱雀门前，旅人在灯笼的倒影中发现了明日的长安。',
-  },
-] as const;
 
 export interface UploadedFilePayload { buffer: Buffer; filename: string }
 const now = () => new Date().toISOString();
@@ -56,20 +38,6 @@ export class RemakeService {
     this.store = store;
     this.providers = providers;
     this.tracker = tracker;
-  }
-
-  listSamples(): RemakeSample[] {
-    return samples.map(({ dir, ...s }) => ({
-      ...s, durationSec: 10.2, coverUrl: `/api/remake/sample-media/${s.id}/cover`,
-      videoUrl: `/api/remake/sample-media/${s.id}/video`,
-    }));
-  }
-
-  resolveSampleMediaPath(id: string, kind: 'cover' | 'video') {
-    const sample = samples.find(s => s.id === id);
-    if (!sample) throw noItem();
-    const absPath = path.join(REPO_ROOT, 'examples', sample.dir, kind === 'cover' ? 'thumb-1.webp' : 'final.mp4');
-    return { absPath, mimeType: mimeTypeFromFilename(absPath) };
   }
 
   private async models(modality: ModelDescriptor['modality']) {
@@ -164,7 +132,7 @@ export class RemakeService {
   async generateCast(input: { description: string; name?: string; aspectRatio?: string; styleHint?: string; imageModel?: string }, trackingCtx?: RequestTrackingContext) {
     const root = await this.libraryRoot();
     const model = input.imageModel || preferredAdaptImageModel(await this.models('image'), input.aspectRatio ?? '9:16');
-    if (!model) throw new RemakeError(422, 'PORTRAIT_MODEL', '暂无可用的生图模型，请检查登录和模型供应商设置。');
+    if (!model) throw new RemakeError(422, 'PORTRAIT_MODEL', 'No image model is available. Check the login and model providers in Settings.');
     const description = input.description.trim();
     if (!description) throw invalid();
     const name = input.name || description.slice(0, 32);

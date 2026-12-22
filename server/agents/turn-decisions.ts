@@ -14,33 +14,33 @@ const providerNames = new Map([
 // Slice the original text so unclassified history (including quotes) stays intact.
 function* clauses(content: string) {
   const masked = content.replace(
-    /```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]*`|“[^”]*”|「[^」]*」|"[^"\n]*"|(?<=^|\n)[ \t]*>[^\n]*/g,
+    /```[\s\S]*?(?:```|$)|~~~[\s\S]*?(?:~~~|$)|`[^`\n]*`|“[^”]*”|"[^"\n]*"|(?<=^|\n)[ \t]*>[^\n]*/g,
     match => '\0'.repeat(match.length),
   );
-  const separated = masked.replace(/\.(?=\s)/g, '。');
-  for (const match of separated.matchAll(/[^。！？!?；;\n]+[。！？!?；;]?|[。！？!?；;\n]+/g)) {
+  const separated = masked.replace(/\.(?=\s)/g, '\u0001');
+  for (const match of separated.matchAll(/[^\u0001!?;\n]+[\u0001!?;]?|[\u0001!?;\n]+/g)) {
     const sentence = content.slice(match.index, match.index + match[0].length);
-    if (/[<>?？“”"「」`]|~~~|如果|假如|是否|要是|假设|除非|\b(if|could|would|unless)\b/i.test(sentence)) {
+    if (/[<>?“”"`]|~~~|nếu|giả sử|liệu|có nên|hay không|trừ khi|\b(if|could|would|unless)\b/iu.test(sentence)) {
       yield { part: sentence, text: '' };
       continue;
     }
     let affected: readonly Media[] = media;
     let once = false;
-    for (const part of sentence.split(/(?<=[，,])/)) {
-      const text = part.trim().replace(/[。.;；，,！!]$/, '').trim();
+    for (const part of sentence.split(/(?<=,)/)) {
+      const text = part.trim().replace(/[.;,!]$/, '').trim();
       const kinds = media.filter(type => ({
-        image: /图像|图片|绘图|images?/i, video: /视频|videos?/i, audio: /音频|配音|audio/i,
+        image: /ảnh|tranh|vẽ|images?/iu, video: /videos?/iu, audio: /âm thanh|lồng tiếng|audio/iu,
       })[type].test(text));
-      // "图片不用 A，改用 B" changes images only. A new sentence resets the scope.
+      // "ảnh không dùng A, đổi sang B" changes images only. A new sentence resets the scope.
       if (kinds.length) affected = kinds;
-      if (/^(?:本轮|这次|仅本轮|this turn)/i.test(text)) once = true;
+      if (/^(?:lượt này|lần này|chỉ lượt này|this turn)/iu.test(text)) once = true;
       yield { part, text, affected, once };
     }
   }
 }
 
-// Open-ended production decisions use the explicit "确认 名称：值" form below.
-const preserveTarget = /^(?:第[一二三四五六七八九十百零两\d]{1,5}(?:个)?镜(?:头)?|旁白|原片|配音|配乐|画风|角色|字幕|台词|背景音乐|首帧|尾帧|voiceover|original|soundtrack|shot \d+)$/i;
+// Open-ended production decisions use the explicit "xác nhận name: value" form below.
+const preserveTarget = /^(?:cảnh(?: quay)? (?:\d{1,5}|một|hai|ba|bốn|năm)|lời dẫn|video gốc|lồng tiếng|nhạc nền|phong cách(?: vẽ)?|nhân vật|phụ đề|lời thoại|khung đầu|khung cuối|voiceover|original|soundtrack|shot \d+)$/iu;
 
 export class AgentSettingsConflict extends Error {}
 
@@ -82,16 +82,16 @@ export function resolveTurnDecisions(
         continue;
       }
       const source = text
-        .replace(/^(?:这部片|本项目|整个项目|以后|本轮|这次|仅本轮|this turn)的?/i, '')
-        .replace(/^(?:图像|图片|视频|音频|配音|绘图|媒体|和|与|、|都|生成|images?|videos?|audio|and|\s)+/i, '')
-        .match(/^(只用|仅用|只能用|必须用|改用|切换到|换成|只使用|use only|switch to|不要再?使?用|不再?使?用|别用|do not use|don't use)(.{1,72})$/i);
+        .replace(/^(?:phim này|dự án này|cả dự án|từ nay|lượt này|lần này|chỉ lượt này|this turn),?\s*/iu, '')
+        .replace(/^(?:hình ảnh|ảnh|video|âm thanh|lồng tiếng|vẽ|phương tiện|và|tạo|images?|videos?|audio|and|,|\s)+/iu, '')
+        .match(/^(chỉ dùng|chỉ sử dụng|bắt buộc dùng|đổi sang|chuyển sang|use only|switch to|không dùng|đừng dùng|không sử dụng|do not use|don't use)(.{1,72})$/iu);
       const provider = source && providerNames.get(source[2].trim()
-        .replace(/^(?:我自己的|我的|自己的|my\s+)/i, '').replace(/(?:api\s*key|key|订阅|账户|账号|密钥)$/i, '')
+        .replace(/^(?:(?:api\s*key|khóa(?: api)?|tài khoản|gói đăng ký)\s+|my\s+)/iu, '').replace(/(?:\s+của tôi|api\s*key|key)$/iu, '')
         .toLowerCase().replace(/\s/g, ''));
-      const clear = /^(?:取消|解除)(?:图片|图像|视频|音频|媒体|和|与|、|的)*(?:来源|供应商)(?:限制|锁定)?$|^clear (?:media )?provider$/i.test(text);
+      const clear = /^(?:bỏ|hủy) (?:giới hạn|khóa) (?:nguồn|nhà cung cấp)(?: (?:hình ảnh|ảnh|video|âm thanh|phương tiện))?$|^clear (?:media )?provider$/iu.test(text);
       if (provider || clear) {
-        const negative = /^(?:不|别|do)/i.test(source?.[1] ?? '');
-        const correction = /^(?:改用|切换到|换成|switch to)/i.test(source?.[1] ?? '');
+        const negative = /^(?:không|đừng|do)/iu.test(source?.[1] ?? '');
+        const correction = /^(?:đổi sang|chuyển sang|switch to)/iu.test(source?.[1] ?? '');
         for (const type of affected) {
           const key = type + 'Provider';
           if (negative && provider) {
@@ -106,7 +106,7 @@ export function resolveTurnDecisions(
             if (msg === current) {
               const changes = once ? temporary : currentPins;
               if (changes[type] && changes[type] !== provider && !correction) {
-                throw new AgentSettingsConflict('本轮指定了多个生成来源，请确认后发送。');
+                throw new AgentSettingsConflict('This turn names more than one generation source. Please confirm and send again.');
               }
               changes[type] = provider;
             }
@@ -124,18 +124,18 @@ export function resolveTurnDecisions(
         continue;
       }
       // Named confirmations work for arbitrary production decisions, e.g.
-      // "确认 服装：红色大衣", "确认 服装：蓝色大衣", "取消确认 服装".
-      const confirm = text.match(/^(?:确认|锁定|confirm)\s*([^:：=]{1,32})[:：=]\s*(.+)$/i);
-      const revoke = text.match(/^(?:取消确认|解除锁定|撤销确认|forget)\s*(.{1,32})$/i);
+      // "xác nhận trang phục: áo khoác đỏ", "bỏ xác nhận trang phục".
+      const confirm = text.match(/^(?:xác nhận|khóa|confirm)\s*([^:=]{1,32})[:=]\s*(.+)$/iu);
+      const revoke = text.match(/^(?:bỏ xác nhận|mở khóa|hủy xác nhận|forget)\s*(.{1,32})$/iu);
       if (confirm || revoke) {
         put('user:' + (confirm ?? revoke)![1].trim(), confirm?.[2]);
         continue;
       }
-      const preserved = text.match(/^(?:保留|锁定|keep )(?:原来的|原有的|the original )?(.{1,48})$|^(.{1,48}?)(?:都)?(?:定了|已确认|不改|不变)$/i);
-      const change = text.match(/^(?:重做|修改|重生成|重新生成|解锁|不再保留|change |redo )(.{1,48})$/i);
+      const preserved = text.match(/^(?:giữ nguyên|giữ lại|khóa|keep (?:the original )?)\s*(.{1,48})$|^(.{1,48}?)\s*(?:đã chốt|đã xác nhận|không đổi|giữ nguyên)$/iu);
+      const change = text.match(/^(?:làm lại|sửa|tạo lại|mở khóa|không giữ|change |redo )\s*(.{1,48})$/iu);
       if (preserved || change) {
-        const objects = (preserved?.[1] || preserved?.[2] || change?.[1] || '').split(/和|、|与| and /)
-          .map(item => item.trim().replace(/^整条/, ''));
+        const objects = (preserved?.[1] || preserved?.[2] || change?.[1] || '').split(/,| và | and /)
+          .map(item => item.trim().replace(/^toàn bộ\s+/iu, ''));
         if (change || !objects.every(target => preserveTarget.test(target))) remaining.push(part);
         for (const target of objects) {
           if (preserveTarget.test(target)) put('preserve:' + target.toLowerCase(), change ? undefined : target);
@@ -151,7 +151,7 @@ export function resolveTurnDecisions(
   const pending = { ...currentPins, ...temporary };
   if (settings?.requiredProviderId) {
     if (Object.values(pending).some(id => id !== settings.requiredProviderId)) {
-      throw new AgentSettingsConflict('本轮文字和菜单指定的媒体来源不同，请统一后发送。');
+      throw new AgentSettingsConflict('The message and the menu ask for different media sources. Make them match and send again.');
     }
     for (const type of media) pending[type] = settings.requiredProviderId;
   }
@@ -159,7 +159,7 @@ export function resolveTurnDecisions(
     const active = pending[type] ?? sources[type];
     const excluded = denied.get(type);
     if (excluded && (!active || excluded.has(active))) {
-      throw new AgentSettingsConflict('本轮明确排除了当前媒体来源，请选择其他来源后再发送。');
+      throw new AgentSettingsConflict('This turn excludes the current media source. Choose another source and send again.');
     }
     if (pending[type]) facts.delete(type + 'Provider');
   }
@@ -187,7 +187,7 @@ function validateSettings(
       || (settings.executionScope === 'selected' && selected.length > 0))
     && (settings.requiredProviderId === undefined || (typeof settings.requiredProviderId === 'string'
       && /^[\w.-]{1,100}$/.test(settings.requiredProviderId)));
-  if (!valid) throw new AgentSettingsConflict('本轮设置与发送内容不一致，请核对 Agent、模型、执行范围和来源。');
+  if (!valid) throw new AgentSettingsConflict('This turn\'s settings do not match what was sent. Check the agent, model, run scope and source.');
 }
 
 // Compact each canvas/host independently and retain original message IDs.

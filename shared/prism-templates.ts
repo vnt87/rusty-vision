@@ -257,7 +257,7 @@ export function parsePrismTemplatePublication(
 
 export function mapPrismPublicationToTemplates(
   pub: PrismTemplatePublicationDoc,
-  preferredLocale = 'zh-CN',
+  preferredLocale = 'en-US',
   extraOrigins: string[] = [],
 ): WorkflowTemplate[] {
   const trustedOrigins = allowedTemplateMediaOrigins(extraOrigins);

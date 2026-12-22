@@ -18,7 +18,6 @@ import { monitorDesktopStalls, monitorHeap, watchDesktopParent } from './desktop
 import { membershipRoutes } from './tv-membership.ts';
 import { rechargeRoutes } from './recharge.ts';
 import { desktopPolicy, desktopConsentChanged, desktopFailure, desktopFault, desktopRequest, monitorDesktopFaults } from './desktop-diagnostics.ts';
-import { mountLazyVoice } from './lazy-voice.ts';
 import { fileTranscriptionRoutes } from './file-transcription.ts';
 import { goPricing } from './go-pricing.ts';
 import { getOpenTvPricingConfig } from './pricing-cms.ts';
@@ -35,7 +34,6 @@ import type { AddressInfo } from 'node:net';
 import path from 'node:path';
 import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
-import { registerExamplePreviews, registerProductCovers } from './example-previews.ts';
 import { createLink } from './agent-models/link.ts';
 import { agentRoutes } from './agent-models/routes.ts';
 import { createAgentService } from './agent-models/service.ts';
@@ -702,7 +700,7 @@ export async function createServer(
           aspectRatio: body.aspectRatio,
         })
       : await store.createProject({
-          id: body.id, name: body.name || '未命名创作项目', kind: body.kind,
+          id: body.id, name: body.name || 'Untitled project', kind: body.kind,
           aspectRatio: body.aspectRatio, description: body.description, tags: body.tags,
         });
 
@@ -711,7 +709,7 @@ export async function createServer(
         type: 'director',
         position: { x: 140, y: 140 },
         data: {
-          label: 'AI 导演台',
+          label: 'AI Director desk',
           prompt: body.initialPrompt.trim(),
           aspectRatio: result.project.aspectRatio,
         },
@@ -783,12 +781,12 @@ export async function createServer(
       return c.json({ error: 'Failed to receive ZIP file' }, 400);
     }
     const ctx = extractRequestTrackingContext(c.req.raw);
-    return jobs.run(c, { kind: 'import', message: '正在导入项目包', dispose: upload.dispose }, async ({ progress, signal }) => {
+    return jobs.run(c, { kind: 'import', message: 'Importing project bundle', dispose: upload.dispose }, async ({ progress, signal }) => {
       const result = await store.withProjectCreation(() => importProjectZip(store, upload.file, {
         name: upload.name, signal,
-        onProgress: percent => progress(percent, percent < 70 ? '正在解压项目包' : '正在保存项目'),
+        onProgress: percent => progress(percent, percent < 70 ? 'Extracting project bundle' : 'Saving project'),
       }));
-      progress(90, '正在注册项目');
+      progress(90, 'Registering project');
       if (options.enableWatcher !== false) {
         watcher.watchProject(result.project);
       }
@@ -894,7 +892,7 @@ export async function createServer(
     const body = (await c.req.json().catch(() => ({}))) as {
       prompt?: string;
       nodeType?: NodeType;
-      targetLang?: 'zh' | 'en';
+      targetLang?: 'vi' | 'en';
     };
     const prompt = typeof body.prompt === 'string' ? body.prompt.trim() : '';
     if (!prompt) {
@@ -905,7 +903,7 @@ export async function createServer(
       {
         prompt,
         nodeType: body.nodeType,
-        targetLang: body.targetLang === 'zh' || body.targetLang === 'en' ? body.targetLang : undefined,
+        targetLang: body.targetLang === 'vi' || body.targetLang === 'en' ? body.targetLang : undefined,
       },
       c.req.raw.signal,
     );
@@ -921,14 +919,14 @@ export async function createServer(
       createMaterialPresets?: boolean;
       model?: string;
     };
-    return jobs.run(c, { kind: 'extract-entities', projectId, canvasId: body.canvasId, cancellable: true, message: '正在提取实体' }, async ({ signal, progress }) => {
+    return jobs.run(c, { kind: 'extract-entities', projectId, canvasId: body.canvasId, cancellable: true, message: 'Extracting entities' }, async ({ signal, progress }) => {
       const result = await extractProjectEntities(
         store,
         createWorkflowProviderAdapter(providers),
         projectId,
         {
           signal,
-          onPersist: () => progress(85, '正在保存实体', false),
+          onPersist: () => progress(85, 'Saving entities', false),
           text: body.text,
           canvasId: body.canvasId,
           createCharacterNodes: body.createCharacterNodes,
@@ -976,12 +974,12 @@ export async function createServer(
     }
     const canAccessProject = (id: string) => allowed(c, id);
     const ctx = extractRequestTrackingContext(c.req.raw);
-    return jobs.run(c, { kind: 'export', projectId, exportOptions: exportOpts, cancellable: true, message: '正在打包项目' }, async ({ jobId, progress, signal }) => {
+    return jobs.run(c, { kind: 'export', projectId, exportOptions: exportOpts, cancellable: true, message: 'Packing project' }, async ({ jobId, progress, signal }) => {
       const finishExport = tracker.startExport({ workId: projectId, exportKind: 'project_zip', ctx });
       try {
         let result;
         if (jobId) {
-          const { filename, stream } = await streamProjectZip(store, projectId, percent => progress(percent, '正在压缩项目'), exportOpts, canAccessProject, signal);
+          const { filename, stream } = await streamProjectZip(store, projectId, percent => progress(percent, 'Compressing project'), exportOpts, canAccessProject, signal);
           result = await jobs.archive(jobId, projectId, filename, stream, signal);
         } else {
           const { buffer, filename } = await exportProjectZip(store, projectId, exportOpts, canAccessProject);
@@ -1203,7 +1201,7 @@ export async function createServer(
       .find((item) => item.relativePath === relativePath);
     if (!source) return c.json({ error: 'Source asset not found' }, 404);
     const file = await store.resolveAssetAbsolutePath(sourceProjectId, relativePath);
-    return jobs.run(c, { kind: 'asset-copy', projectId, message: '正在复制素材' }, async () => {
+    return jobs.run(c, { kind: 'asset-copy', projectId, message: 'Copying asset' }, async () => {
       const asset = await store.importAssetFile(projectId, file, {
         filename: source.name,
         kind: source.kind,
@@ -1315,7 +1313,7 @@ export async function createServer(
       return c.json({ error: 'Uploaded file exceeds 50 MB limit' }, 413);
     }
 
-    return jobs.run(c, { kind: 'asset-upload', projectId, canvasId, nodeId, message: '正在保存素材' }, async ({ signal }) => {
+    return jobs.run(c, { kind: 'asset-upload', projectId, canvasId, nodeId, message: 'Saving asset' }, async ({ signal }) => {
       let asset = await store.saveAssetBuffer(projectId, {
         signal,
         buffer,
@@ -1524,7 +1522,7 @@ export async function createServer(
     if (!expected) return;
     return async () => {
       if (expected !== ((await providers.getAccountStatus()).accountScope ?? 'local')) {
-        throw new Error('账号或工作区已切换，已停止后续提交。请确认账号后继续。');
+        throw new Error('The account or workspace changed, so further submissions stopped. Confirm the account and continue.');
       }
     };
   }
@@ -1573,7 +1571,7 @@ export async function createServer(
     if (warnings.some(w => w.code === 'media_catalog_failed') && canvas.nodes.some(n =>
       ('all' in scope || scope.nodeIds.includes(n.id)) &&
       (n.data.model?.startsWith('opendesign:') || n.data.providerId === 'opendesign-account'))) {
-      throw new NodeValidationError('模型列表加载失败，请重新检查。 Refresh the model list and try again.');
+      throw new NodeValidationError('The model list failed to load. Refresh it and try again.');
     }
     const review = await reviewRun(store, projectId, canvasId, scope, revision, models, id => canReadProject(c, id), providers);
     return { review, models };
@@ -1734,7 +1732,7 @@ export async function createServer(
     };
 
     const stitchCtx = extractRequestTrackingContext(c.req.raw);
-    return jobs.run(c, { kind: 'stitch', projectId, canvasId, exportOptions: body, nodeId: body.nodeId, cancellable: true, message: '正在准备合成' }, async ({ jobId: submittedId, signal, progress }) => {
+    return jobs.run(c, { kind: 'stitch', projectId, canvasId, exportOptions: body, nodeId: body.nodeId, cancellable: true, message: 'Preparing to stitch' }, async ({ jobId: submittedId, signal, progress }) => {
       const stitchStartedMs = Date.now();
       const finishExport = tracker.startExport({ workId: projectId, exportKind: 'video_stitch', ctx: stitchCtx });
       let stitchTracked = false;
@@ -1756,15 +1754,15 @@ export async function createServer(
       const plan = stitchSources(canvas, body);
       if (plan.blocked) {
         const names = plan.scope === 'connected' ? plan.missingNodes.map(n => n.data.label || n.id) : [];
-        const labels = names.join('、');
+        const labels = names.join(', ');
         const message = labels && plan.scope === 'connected' && !plan.sources.length
-          ? /^(en|ja|ko)(?:[-_,;]|$)/i.test(c.req.header('Accept-Language') ?? '')
+          ? !/^vi(?:[-_,;]|$)/i.test(c.req.header('Accept-Language') ?? '')
             ? `Finish the upstream nodes (${names.join(', ')}) or connect a usable video or image before stitching.`
-            : `请先完成上游节点（${labels}），或连接可用的视频或图片后再合成。`
-          : labels ? `剪辑器连接的上游镜头尚未就绪（${labels}），请先完成或断开连接后再合成。`
-          : plan.scope === 'timeline' ? '没有可合并的视频或画面片段，请先添加片段到时间线。'
-          : plan.scope === 'canvas' ? '没有可合并的视频或画面片段，请先生成镜头。'
-          : '没有已连接的视频或画面片段，请先连接素材节点后再合成。';
+            : `Hãy hoàn tất các nút phía trước (${labels}), hoặc nối video hay hình ảnh dùng được rồi ghép.`
+          : labels ? `The editor's upstream shots are not ready (${labels}). Finish or disconnect them before stitching.`
+          : plan.scope === 'timeline' ? 'There is no video or picture clip to join. Add clips to the timeline first.'
+          : plan.scope === 'canvas' ? 'There is no video or picture clip to join. Generate shots first.'
+          : 'No video or picture clip is connected. Connect media nodes before stitching.';
         throw new NodeValidationError(message, 'editor_missing_media');
       }
       if (plan.scope === 'timeline') {
@@ -2007,7 +2005,7 @@ export async function createServer(
         cancellable: false, startedAt,
       };
       if (!submittedId) {
-        const job = { ...stitchJob, status: 'running', progress: 30, message: '正在合成视频…' };
+        const job = { ...stitchJob, status: 'running', progress: 30, message: 'Stitching video…' };
         emitEvent({ type: 'job:progress', projectId, canvasId, nodeId: body.nodeId, jobId, payload: { job } });
       }
 
@@ -2015,7 +2013,7 @@ export async function createServer(
       try {
         stitched = await ffmpegMedia.stitchClips({
           signal,
-          onProgress: percent => progress(percent, '正在合成视频…', percent < 95),
+          onProgress: percent => progress(percent, 'Stitching video…', percent < 95),
           clips: absClips,
           sourceProbes,
           audioTracks: absAudios,
@@ -2132,7 +2130,7 @@ export async function createServer(
             payload: { node: mutatedNode.meta },
           });
         }
-        const staleReason = `上游「${mutatedNode.meta?.data.label || mutatedNode.meta?.type || '剪辑器'}」已重新合成`;
+        const staleReason = `Upstream “${mutatedNode.meta?.data.label || mutatedNode.meta?.type || 'Editor'}” was stitched again`;
         const stalePreview = markDownstreamStale(
           canvas.nodes,
           canvas.edges,
@@ -2182,7 +2180,7 @@ export async function createServer(
       });
 
       const completedJob = {
-        ...stitchJob, status: 'completed' as const, progress: 100, message: '成片导出完成',
+        ...stitchJob, status: 'completed' as const, progress: 100, message: 'Film export finished',
         finishedAt: new Date().toISOString(),
       };
       if (!submittedId) {
@@ -2292,13 +2290,13 @@ export async function createServer(
       locale?: string;
     };
     const ctx = extractRequestTrackingContext(c.req.raw);
-    return jobs.run(c, { kind: 'template-project', message: '正在载入模板', cancellable: true }, async ({ signal, progress }) => {
+    return jobs.run(c, { kind: 'template-project', message: 'Loading template', cancellable: true }, async ({ signal, progress }) => {
       const result = await store.withProjectCreation(() => templateStore.instantiateProject(
         store,
         body.templateId,
         {
           name: body.name, locale: body.locale, providers, signal,
-          onPersist: () => progress(70, '正在保存模板', false),
+          onPersist: () => progress(70, 'Saving template', false),
         },
       ));
       if (options.enableWatcher !== false) {
@@ -2331,14 +2329,14 @@ export async function createServer(
       locale?: string;
     };
     const ctx = extractRequestTrackingContext(c.req.raw);
-    return jobs.run(c, { kind: 'template-canvas', projectId, message: '正在载入模板', cancellable: true }, async ({ signal, progress }) => {
+    return jobs.run(c, { kind: 'template-canvas', projectId, message: 'Loading template', cancellable: true }, async ({ signal, progress }) => {
       const result = await templateStore.instantiateCanvas(
         store,
         projectId,
         body.templateId,
         {
           name: body.name, locale: body.locale, providers, signal,
-          onPersist: () => progress(70, '正在保存模板', false),
+          onPersist: () => progress(70, 'Saving template', false),
         },
       );
       const project = await store.getProject(projectId);
@@ -2534,7 +2532,7 @@ export async function createServer(
       return c.json({ error: 'Sculta-Pipe code is required.' }, 400);
     }
     const ctx = extractRequestTrackingContext(c.req.raw);
-    return jobs.run(c, { kind: 'sculta-build', projectId, canvasId: body.canvasId, cancellable: true, message: '正在处理 3D 模型' }, async ({ signal, progress }) => {
+    return jobs.run(c, { kind: 'sculta-build', projectId, canvasId: body.canvasId, cancellable: true, message: 'Processing 3D model' }, async ({ signal, progress }) => {
       const trace = new GenerationTrace(tracker, {
         workId: projectId,
         nodeType: 'stage3d', scultaAction: 'build', ctx,
@@ -2545,7 +2543,7 @@ export async function createServer(
         const { buildScultaAsset } = await import('./media/sculta.ts');
         const result = await buildScultaAsset(store, projectId, {
           signal,
-          onPersist: () => { trace.move('save'); progress(90, '正在保存素材', false); },
+          onPersist: () => { trace.move('save'); progress(90, 'Saving asset', false); },
           name: body.name,
           code: body.code,
           unit: body.unit,
@@ -2586,7 +2584,7 @@ export async function createServer(
       return c.json({ error: 'glbRelativePath is required.' }, 400);
     }
     const ctx = extractRequestTrackingContext(c.req.raw);
-    return jobs.run(c, { kind: 'sculta-render', projectId, canvasId: body.canvasId, cancellable: true, message: '正在处理 3D 模型' }, async ({ signal, progress }) => {
+    return jobs.run(c, { kind: 'sculta-render', projectId, canvasId: body.canvasId, cancellable: true, message: 'Processing 3D model' }, async ({ signal, progress }) => {
       const trace = new GenerationTrace(tracker, {
         workId: projectId,
         nodeType: 'stage3d', scultaAction: 'render', ctx,
@@ -2597,7 +2595,7 @@ export async function createServer(
         const { renderScultaGlbView } = await import('./media/sculta.ts');
         const result = await renderScultaGlbView(store, projectId, {
           signal,
-          onPersist: () => { trace.move('save'); progress(90, '正在保存素材', false); },
+          onPersist: () => { trace.move('save'); progress(90, 'Saving asset', false); },
           glbRelativePath: body.glbRelativePath,
           views: body.views,
           outputName: body.outputName,
@@ -2692,7 +2690,7 @@ export async function createServer(
           if (otherModality) {
             return c.json(
               {
-                error: `模型「${otherModality.displayName}」属于 ${otherModality.modality} 分类，不能设为默认 ${modality} 模型。`,
+                error: `Model “${otherModality.displayName}” is a ${otherModality.modality} model and cannot be the default ${modality} model.`,
               },
               400,
             );
@@ -2701,8 +2699,8 @@ export async function createServer(
             return c.json(
               {
                 error: sameModality.disabledReason
-                  ? `模型「${sameModality.displayName}」当前不可用（${sameModality.disabledReason}），无法设为默认。`
-                  : `模型「${sameModality.displayName}」当前不可用，无法设为默认。`,
+                  ? `Model “${sameModality.displayName}” is unavailable (${sameModality.disabledReason}) and cannot be the default.`
+                  : `Model “${sameModality.displayName}” is unavailable and cannot be the default.`,
               },
               400,
             );
@@ -3509,7 +3507,6 @@ export async function createServer(
     return c.json({ ok: true, sync });
   });
 
-  registerProductCovers(api, webDistDir);
   app.get(standaloneApiPrefix + '/runtime-config', async c => {
     c.header('Cache-Control', 'no-store');
     if (c.req.query('wake') === '1') await runtime?.refresh();
@@ -3531,18 +3528,6 @@ export async function createServer(
   });
   app.route(standaloneApiPrefix, api);
   app.route(hostedApiPrefix, api);
-  // Keep the transcribe handler after the API wildcard so the guard sees its registered route last.
-  let voiceWork = new AbortController();
-  const voice = standaloneApiPrefix + '/voice-companion';
-  app.use(voice + '/*', async (c, next) => {
-    await initialPolicy;
-    if (c.req.path === voice + '/local-models/cancel' || c.req.path === voice + '/local-models/stop') return next();
-    if (config().killSwitches?.openSkydive === false) return unavailable(c);
-    return withJobSignal(voiceWork.signal, next);
-  });
-  const legacy = desktopApp && apiToken ? await (await import('./legacy-voice.ts')).legacyVoice(providers.configPath, env) : undefined;
-  const { stopLocalModelProcesses, asrWsUrl } = mountLazyVoice(app, providers, process.env, legacy);
-
   const watchCreatedProject = async (projectId: string) => {
     if (options.enableWatcher !== false) {
       const project = await store.getProject(projectId).catch(() => null);
@@ -3569,7 +3554,6 @@ export async function createServer(
   mountLazyInteractive(app, lazyInteractive({
     store, providers, templateStore, canAccessProject: options.canAccessProject ? canReadProject : undefined,
   }));
-  registerExamplePreviews(app);
 
   // ==================== STATIC WEB UI & SPA FALLBACK ====================
 
@@ -3685,7 +3669,7 @@ export async function createServer(
     const trackingConfig = tracker.getBrowserRuntimeConfig({ includeDeviceId: localStudio && isDirectLoopback(c.req.raw), request: c.req.raw });
     const dshEmbed = c.req.query('hostChrome') === '1' && localStudio;
     noStoreHtmlHeaders['Content-Security-Policy'] = rendererPolicy(
-      html, trackingConfig.tracert?.endpoint, dshEmbed, localStudio ? asrWsUrl : undefined,
+      html, trackingConfig.tracert?.endpoint, dshEmbed,
     );
     if (hasPublicOrigin) {
       html = html.replaceAll(BRAND.websiteUrl, publicOrigin!);
@@ -3735,10 +3719,6 @@ export async function createServer(
       desktopPolicy(snapshot);
       startupMcpReady = recoverSessions(startupMcpReady, snapshot.killSwitches?.localAgentsAutoDetect === false);
       if (snapshot.killSwitches?.localH3Install === false) cancelLocalH3(providers);
-      if (snapshot.killSwitches?.openSkydive === false) {
-        voiceWork.abort(); voiceWork = new AbortController();
-        void stopLocalModelProcesses().catch(() => console.warn('Could not stop local voice models'));
-      }
     });
     initialPolicy = options.initialProxy ? waitForProxyOrAbort(options.initialProxy, http.signal).then(startPolicy) : startPolicy();
     const policyReady = Promise.resolve(initialPolicy).then(() => { initialPolicy = undefined; });
@@ -3778,7 +3758,7 @@ export async function createServer(
     const closeWatcher = Promise.all([maintenance.drain(), stopped]).finally(() => watcher.closeAll());
     cancelLocalH3(providers);
     const clearState = shouldWriteRuntimeState && clearRuntimeStateIfOwned(process.pid, runtimeStatePath).catch(() => undefined);
-    const results = await Promise.allSettled([closeWatcher, clearState, cancelPendingLogin(), runtime?.close(), stopLocalModelProcesses(),
+    const results = await Promise.allSettled([closeWatcher, clearState, cancelPendingLogin(), runtime?.close(),
       children.close(), remake.close(), jobs.close(stopped), agentRuntime.close(), waitForStartupMcpReady(startupMcpReady)]);
     await providers.drainWrites();
     await tracker.shutdown(Math.max(1, Math.ceil(deadline - performance.now())));

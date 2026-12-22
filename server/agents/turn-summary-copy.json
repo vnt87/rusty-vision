@@ -1,0 +1,11 @@
+{
+  "noAnswer": "The assistant sent no final summary, so completion cannot be confirmed. Please check the current progress.",
+  "limit": "Reached the tool call limit ({rounds} rounds). This turn has stopped and completion is not confirmed. Please check the task progress.",
+  "created": "Created {nodes} nodes and {edges} connections on the canvas.",
+  "connected": "This turn created {nodes} nodes and confirmed {edges} connections.",
+  "updated": "Updated nodes",
+  "blocked": "While building the graph, the following nodes could not run.",
+  "error": "Execution failed, see the tool log.",
+  "resolve": "Please check and fix the problems above, then send “continue”.",
+  "resume": "Send “continue” to carry on."
+}

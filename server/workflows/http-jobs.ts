@@ -326,7 +326,7 @@ export class HttpJobs {
       controller.signal.throwIfAborted();
       const job = this.executor.settledJob(id)!;
       const completed: WorkflowJob = {
-        ...job, status: 'completed', progress: 100, message: '已完成', finishedAt: new Date().toISOString(),
+        ...job, status: 'completed', progress: 100, message: 'Done', finishedAt: new Date().toISOString(),
       };
       if (value && typeof value === 'object' && 'job' in value) {
         const returned = value.job as WorkflowJob;

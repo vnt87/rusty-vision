@@ -163,7 +163,7 @@ export async function loadGraphModels(
     if (!target) return;
     Object.assign(data, { model: target.id, providerId: target.providerId });
     if (!match && target.id !== requested && typeof data.label === 'string' && data.label.trim()) {
-      const suffixRe = /\s*[·・-]\s*(?:MiniMax\s+H3(?:\s*Dev)?|H3(?:\s*Dev)?|HappyWan|Magi-?2|Seedance(?:\s*2\.5(?:\s*Flash)?)?|Nano\s*Banana\s*\d?)$/i;
+      const suffixRe = /\s*[·-]\s*(?:MiniMax\s+H3(?:\s*Dev)?|H3(?:\s*Dev)?|HappyWan|Magi-?2|Seedance(?:\s*2\.5(?:\s*Flash)?)?|Nano\s*Banana\s*\d?)$/i;
       if (suffixRe.test(data.label)) {
         data.label = data.label.replace(suffixRe, ` · ${target.displayName}`);
       }
@@ -205,7 +205,7 @@ export async function loadGraphModels(
       if (speechVoiceState(model, data).blocked) {
         blockedNodes.push({
           nodeId, label: data.label, modality: 'audio',
-          reason: 'Choose a supported voice for this shot before generating. 请为本镜选择可用音色后再生成。',
+          reason: 'Choose a supported voice for this shot before generating.',
         });
       }
     }
@@ -243,7 +243,7 @@ export async function loadGraphModels(
               label: data.label,
               modality: type as ModelModality,
               reason: missingArkKey(providers, type, media.model, media.providerId)
-                ? '请在模型供应商设置中启用火山方舟（Volcengine Ark）并配置 API Key。'
+                ? 'Enable Volcengine Ark under model providers and set an API key.'
                 : missingMediaModel(media.providerId, type, media.model),
             });
           } else if (type === 'audio' && media.entry) {
@@ -276,12 +276,12 @@ export async function loadGraphModels(
             });
           } else {
             const suggestionsEn = candidates.slice(0, 3).map(m => `${m.displayName} (${m.id})`).join(', ');
-            const suggestionsZh = candidates.slice(0, 3).map(m => `${m.displayName} (${m.id})`).join('、');
+            const suggestionsVi = candidates.slice(0, 3).map(m => `${m.displayName} (${m.id})`).join(', ');
             blockedNodes.push({
               nodeId: id,
               label: data.label,
               modality,
-              reason: `Model "${requestedModel}" is not available in the current OpenDesign workspace catalog (available: ${suggestionsEn}). Switch to an available model or switch workspaces. 当前 OpenDesign 工作区目录不含模型「${requestedModel}」，请改选可用模型（如 ${suggestionsZh}）或切换有权限的工作区。`,
+              reason: `Model "${requestedModel}" is not available in the current OpenDesign workspace catalog (available: ${suggestionsEn || suggestionsVi}). Switch to an available model or switch workspaces.`,
             });
           }
           continue;
@@ -321,13 +321,13 @@ export async function loadGraphModels(
             )
           ) {
             const suggestionsEn = candidates.slice(0, 3).map((m) => `${m.displayName} (${m.id})`).join(', ');
-            const suggestionsZh = candidates.slice(0, 3).map((m) => `${m.displayName} (${m.id})`).join('、');
+            const suggestionsVi = candidates.slice(0, 3).map((m) => `${m.displayName} (${m.id})`).join(', ');
             blockedNodes.push({
               nodeId: id,
               label: data.label,
               modality,
               reason: candidates.length
-                ? `Model "${requestedModel}" is not available in the current OpenDesign workspace catalog (available: ${suggestionsEn}). Switch to an available OpenDesign model or configure an AtlasCloud API key in Settings. 当前 OpenDesign 账号目录不含模型「${requestedModel}」且尚未配置 AtlasCloud API Key，请切换为可用模型（如 ${suggestionsZh}）或前往设置配置 AtlasCloud 密钥。`
+                ? `Model "${requestedModel}" is not available in the current OpenDesign workspace catalog (available: ${suggestionsEn || suggestionsVi}). Switch to an available OpenDesign model or configure an AtlasCloud API key in Settings.`
                 : missingAccountModelMessage(modality, false),
             });
           }

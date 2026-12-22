@@ -3,20 +3,20 @@ import { normalizeOpenTvToolName } from './agent-utils.ts';
 
 // Persist the reason separately so the timeline can render historical turns in either locale.
 const reasons = {
-  denied: ['You declined this action. It did not run.', '你已拒绝此操作，未执行。'],
-  chargeDenied: ['You declined the potential charges. The action did not run.', '你已拒绝本次可能产生的扣费，操作未执行。'],
+  denied: ['You declined this action. It did not run.', 'Bạn đã từ chối thao tác này nên nó không chạy.'],
+  chargeDenied: ['You declined the potential charges. The action did not run.', 'Bạn đã từ chối khoản phí có thể phát sinh nên thao tác không chạy.'],
   expired: ['Confirmation timed out after 2 minutes. The action did not run. Send the request again to retry.',
-    '等待确认已超过 2 分钟，操作未执行。请重新发送请求后及时确认。'],
-  unverified: ['Could not verify approval. The action did not run.', '无法验证确认结果，操作未执行。'],
+    'Đã quá 2 phút chờ xác nhận nên thao tác không chạy. Hãy gửi lại yêu cầu rồi xác nhận kịp thời.'],
+  unverified: ['Could not verify approval. The action did not run.', 'Không xác minh được kết quả xác nhận nên thao tác không chạy.'],
   scope: ['Workflow not run. Choose “Selected nodes only” or “Allow all this turn” in the execution scope menu, then send again.',
-    '工作流未运行。请在本轮运行范围中选择“仅限选中节点”或“本轮允许整图”，再重新发送。'],
+    'Quy trình chưa chạy. Hãy chọn “Chỉ các nút đã chọn” hoặc “Cho phép cả sơ đồ lượt này” trong phạm vi chạy rồi gửi lại.'],
   selection: ['Workflow not run. Select the intended nodes and choose “Selected nodes only”, then send again.',
-    '工作流未运行。请先选中要运行的节点，选择“仅限选中节点”，再重新发送。'],
+    'Quy trình chưa chạy. Hãy chọn các nút cần chạy, chọn “Chỉ các nút đã chọn” rồi gửi lại.'],
 };
 export type ActionBlockReason = keyof typeof reasons;
 
-export function actionBlockMessage(reason: ActionBlockReason, zh = false) {
-  return reasons[reason][zh ? 1 : 0];
+export function actionBlockMessage(reason: ActionBlockReason, vi = false) {
+  return reasons[reason][vi ? 1 : 0];
 }
 
 export function mayUseCredits(tool?: string) {
@@ -24,19 +24,19 @@ export function mayUseCredits(tool?: string) {
 }
 
 // Older sessions also persisted the success label on failed and pending calls.
-export function generationLabel(event: Pick<AgentToolEvent, 'tool' | 'status' | 'summary'>, reason?: ActionBlockReason, zh = false) {
+export function generationLabel(event: Pick<AgentToolEvent, 'tool' | 'status' | 'summary'>, reason?: ActionBlockReason, vi = false) {
   const tool = normalizeOpenTvToolName(event.tool);
   const workflow = tool === 'opentv_run_workflow' || tool === 'run_workflow';
   if (!workflow && tool !== 'opentv_run_node' && tool !== 'run_node') return undefined;
   if (event.status === 'completed') {
-    return workflow ? zh ? '已执行画布工作流' : 'Executed canvas workflow'
-      : zh ? '已生成节点输出' : 'Generated node output';
+    return workflow ? vi ? 'Đã chạy quy trình canvas' : 'Executed canvas workflow'
+      : vi ? 'Đã tạo kết quả cho nút' : 'Generated node output';
   }
   if (event.status === 'running') {
-    return workflow ? zh ? '运行画布工作流' : 'Run canvas workflow'
-      : zh ? '生成节点输出' : 'Generate node output';
+    return workflow ? vi ? 'Chạy quy trình canvas' : 'Run canvas workflow'
+      : vi ? 'Tạo kết quả cho nút' : 'Generate node output';
   }
   const blocked = reason || /outside the authorized scope|only the explicitly authorized nodes|whole-canvas permission|no fallback is authorized|required provider .* has no credentials|not approved|denied|declined|blocked/i.test(event.summary ?? '');
-  if (workflow) return blocked ? zh ? '工作流已阻止' : 'Workflow blocked' : zh ? '工作流运行失败' : 'Workflow failed';
-  return blocked ? zh ? '节点生成已阻止' : 'Node generation blocked' : zh ? '节点生成失败' : 'Node generation failed';
+  if (workflow) return blocked ? vi ? 'Quy trình bị chặn' : 'Workflow blocked' : vi ? 'Quy trình chạy thất bại' : 'Workflow failed';
+  return blocked ? vi ? 'Việc tạo cho nút bị chặn' : 'Node generation blocked' : vi ? 'Tạo cho nút thất bại' : 'Node generation failed';
 }

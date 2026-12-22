@@ -1,7 +1,7 @@
 export type SceneLine = { speakerName: string; text: string; startSec: number; endSec: number };
 
 export function dialogueText(lines: SceneLine[]) {
-  return lines.map(l => l.speakerName + '：' + l.text).join('\n');
+  return lines.map(l => l.speakerName + ': ' + l.text).join('\n');
 }
 
 // Validate before the draft is committed or a project/paid job is created.
@@ -9,11 +9,11 @@ export function lineProblem(lines: SceneLine[], seconds: number): string | undef
   let last = 0;
   for (const [i, line] of lines.entries()) {
     if (!line.speakerName.trim() || !line.text.trim() || /[\r\n]/.test(line.speakerName + line.text)) {
-      return '第 ' + (i + 1) + ' 句缺少说话人、台词或包含换行。';
+      return 'Line ' + (i + 1) + ' is missing a speaker or text, or contains a line break.';
     }
     if (!Number.isFinite(line.startSec) || !Number.isFinite(line.endSec) || line.startSec < last ||
         line.endSec > seconds || line.endSec - line.startSec < 0.35) {
-      return '第 ' + (i + 1) + ' 句时间超出拍摄范围或与前句重叠。';
+      return 'Line ' + (i + 1) + ' is timed outside the shot or overlaps the previous line.';
     }
     last = line.endSec;
   }
@@ -27,9 +27,9 @@ export function speechUnits(text: string) {
 export function editedLines(dialogue: string, original: SceneLine[], seconds: number) {
   if (!dialogue.trim()) return [];
   const rows = dialogue.split(/\r?\n/).map(t => t.trim()).filter(Boolean).map((line, i) => {
-    const fields = /^([^:：]{1,64})[:：]\s*(.+)$/.exec(line);
+    const fields = /^([^:]{1,64}):\s*(.+)$/.exec(line);
     const speakerName = fields?.[1].trim() || original[i]?.speakerName;
-    if (!speakerName) throw new Error('请按每行“角色：台词”填写。');
+    if (!speakerName) throw new Error('Write each line as “Character: dialogue”.');
     return { speakerName, text: fields?.[2].trim() || line };
   });
   const timed = rows.map((line, i) => ({ ...original[i], ...line }));
@@ -39,7 +39,7 @@ export function editedLines(dialogue: string, original: SceneLine[], seconds: nu
   const weights = rows.map(line => Math.max(3, speechUnits(line.text)));
   const total = weights.reduce((s, x) => s + x, 0);
   const window = seconds - 0.5 - 0.15 * (rows.length - 1);
-  if (total > window * 5.5) throw new Error('这段对白在当前时长内说不完，请精简台词。');
+  if (total > window * 5.5) throw new Error('This dialogue cannot be said within the shot duration. Please trim it.');
   let cursor = 0.25;
   return rows.map((row, i) => {
     const startSec = cursor;
@@ -52,8 +52,8 @@ export function editedLines(dialogue: string, original: SceneLine[], seconds: nu
 
 export function sceneSound(lines: SceneLine[]) {
   return [
-    '整段统一现场收音，保留脚步、呼吸、环境底声，不要配乐、叠加字幕或水印。剧本指定的道具文字和数字须按原文及出现顺序呈现。',
-    lines.length ? '下面是普通话对白时间表。逐句照读一次，保留原有称呼，不念角色标签。按时间表绑定说话人与声线，画内只有说话人动嘴，内心独白和画外音不动嘴，其余人以动作回应。' : '无对白、无旁白。',
-    ...lines.map(l => l.startSec + '–' + l.endSec + '秒 ' + l.speakerName + '：“' + l.text + '”'),
+    'Record one consistent location sound for the whole take, keeping footsteps, breathing and room tone; no music, overlaid captions or watermarks. Text and numbers on props named in the script must appear exactly and in order.',
+    lines.length ? 'Below is the timed Vietnamese dialogue. Say each line once, keeping forms of address, and do not read the role labels. Bind speaker and voice by the timing: only the speaker\'s mouth moves on screen, inner monologue and off-screen voices move no mouth, and others react with action.' : 'No dialogue, no narration.',
+    ...lines.map(l => l.startSec + '–' + l.endSec + 's ' + l.speakerName + ': “' + l.text + '”'),
   ].join('\n');
 }

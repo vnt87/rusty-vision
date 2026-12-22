@@ -53,20 +53,20 @@ export function canvasPortMode(node: Pick<CanvasNode, 'type' | 'data'>) {
 
 export interface ConnectionCheckResult {
   valid: boolean;
-  reasonZh?: string;
+  reasonVi?: string;
   reasonEn?: string;
   channel?: PortChannel;
   resolvedSourceHandle?: string;
   resolvedTargetHandle?: string;
-  labelZh?: string;
+  labelVi?: string;
   labelEn?: string;
 }
 
-const CHANNEL_LABEL_ZH: Record<PortChannel, string> = {
-  text: '文本',
-  image: '图片',
-  video: '视频',
-  audio: '音频',
+const CHANNEL_LABEL_VI: Record<PortChannel, string> = {
+  text: 'văn bản',
+  image: 'hình ảnh',
+  video: 'video',
+  audio: 'âm thanh',
 };
 
 const CHANNEL_LABEL_EN: Record<PortChannel, string> = {
@@ -76,13 +76,13 @@ const CHANNEL_LABEL_EN: Record<PortChannel, string> = {
   audio: 'Audio',
 };
 
-const FALLBACK_HANDLE_LABELS: Record<string, { labelZh: string; labelEn: string }> = {
-  prompt: { labelZh: '提示词', labelEn: 'Prompt' },
-  first_frame: { labelZh: '首帧', labelEn: 'First Frame' },
-  last_frame: { labelZh: '尾帧', labelEn: 'Last Frame' },
-  ref_image: { labelZh: '参考图', labelEn: 'Reference Image' },
-  video: { labelZh: '视频轨', labelEn: 'Video' },
-  audio: { labelZh: '音轨', labelEn: 'Audio' },
+const FALLBACK_HANDLE_LABELS: Record<string, { labelVi: string; labelEn: string }> = {
+  prompt: { labelVi: 'Câu lệnh', labelEn: 'Prompt' },
+  first_frame: { labelVi: 'Khung đầu', labelEn: 'First Frame' },
+  last_frame: { labelVi: 'Khung cuối', labelEn: 'Last Frame' },
+  ref_image: { labelVi: 'Ảnh tham chiếu', labelEn: 'Reference Image' },
+  video: { labelVi: 'Rãnh video', labelEn: 'Video' },
+  audio: { labelVi: 'Rãnh âm thanh', labelEn: 'Audio' },
 };
 
 export function canConnectPorts(
@@ -102,7 +102,7 @@ export function canConnectPorts(
   if (!srcPort) {
     return {
       valid: false,
-      reasonZh: '源节点没有可用的输出端口',
+      reasonVi: 'Nút nguồn không có cổng đầu ra khả dụng',
       reasonEn: 'Source node has no available output port',
     };
   }
@@ -116,7 +116,7 @@ export function canConnectPorts(
     if (!tgtPort) {
       return {
         valid: false,
-        reasonZh: `无法连接：目标节点不支持接收${CHANNEL_LABEL_ZH[srcPort.channel]}输入`,
+        reasonVi: `Không thể nối: nút đích không nhận đầu vào ${CHANNEL_LABEL_VI[srcPort.channel]}`,
         reasonEn: `Incompatible: target node does not accept ${CHANNEL_LABEL_EN[srcPort.channel].toLowerCase()} input`,
       };
     }
@@ -125,7 +125,7 @@ export function canConnectPorts(
     if (!tgtPort) {
       return {
         valid: false,
-        reasonZh: `无法连接：目标节点当前模式不存在端口「${trimmedTarget}」`,
+        reasonVi: `Không thể nối: chế độ hiện tại của nút đích không có cổng “${trimmedTarget}”`,
         reasonEn: `Incompatible: target port "${trimmedTarget}" does not exist in current mode`,
       };
     }
@@ -134,7 +134,7 @@ export function canConnectPorts(
   if (srcPort.channel !== tgtPort.channel) {
     return {
       valid: false,
-      reasonZh: `通道不匹配：${CHANNEL_LABEL_ZH[srcPort.channel]}输出不能连接到「${tgtPort.labelZh}」（${CHANNEL_LABEL_ZH[tgtPort.channel]}）端口`,
+      reasonVi: `Kênh không khớp: đầu ra ${CHANNEL_LABEL_VI[srcPort.channel]} không nối được vào cổng “${tgtPort.labelVi}” (${CHANNEL_LABEL_VI[tgtPort.channel]})`,
       reasonEn: `Channel mismatch: ${CHANNEL_LABEL_EN[srcPort.channel]} output cannot connect to "${tgtPort.labelEn}" (${CHANNEL_LABEL_EN[tgtPort.channel]}) port`,
     };
   }
@@ -144,7 +144,7 @@ export function canConnectPorts(
     channel: srcPort.channel,
     resolvedSourceHandle: srcPort.id,
     resolvedTargetHandle: tgtPort.id,
-    labelZh: tgtPort.labelZh,
+    labelVi: tgtPort.labelVi,
     labelEn: tgtPort.labelEn,
   };
 }
@@ -152,7 +152,7 @@ export function canConnectPorts(
 export function getEdgeSemanticBadge(
   edge: CanvasEdge,
   nodesById: Map<string, CanvasNode>,
-  isZh: boolean,
+  isVi: boolean,
 ): { label?: string; channel: PortChannel } {
   const sourceNode = nodesById.get(edge.source);
   const targetNode = nodesById.get(edge.target);
@@ -167,7 +167,7 @@ export function getEdgeSemanticBadge(
     );
     if (check.valid && check.channel) {
       return {
-        label: isZh ? check.labelZh : check.labelEn,
+        label: isVi ? check.labelVi : check.labelEn,
         channel: check.channel,
       };
     }
@@ -177,8 +177,8 @@ export function getEdgeSemanticBadge(
     const fallbackHandleMeta = trimmedTarget ? FALLBACK_HANDLE_LABELS[trimmedTarget] : undefined;
     return {
       label: fallbackHandleMeta
-        ? isZh
-          ? fallbackHandleMeta.labelZh
+        ? isVi
+          ? fallbackHandleMeta.labelVi
           : fallbackHandleMeta.labelEn
         : edge.label,
       channel: fallbackChannel,

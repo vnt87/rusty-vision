@@ -1,10 +1,10 @@
 {
   "video": {
-    "zh": "在本地生成短剧视频，支持逐镜头调整",
+    "vi": "Tạo video phim ngắn ngay trên máy, chỉnh được từng cảnh",
     "en": "Generate short-drama videos locally and refine individual shots"
   },
   "weights": {
-    "zh": "本地 H3（{engine}）权重缺失或不完整。请在设置中打开本地 H3，点击「下载权重并启用」。",
+    "vi": "H3 cục bộ ({engine}) thiếu hoặc chưa đủ trọng số. Hãy mở H3 cục bộ trong Cài đặt và bấm “Tải trọng số và bật”.",
     "en": "Local H3 ({engine}) weights are missing or incomplete. Open Local H3 in Settings and select Download Weights."
   }
 }

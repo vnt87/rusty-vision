@@ -10,9 +10,9 @@ export const cutToNextSchema = z.object({
 });
 
 export const continuityDirection = [
-  '同场连续两镜在前镜填写 cutToNext。action 表示同一人物接续动作，reaction 表示另一人物对上一镜作出反应。换场、跳时、独立蒙太奇、最后一镜省略此字段。',
-  'cutToNext 的三个描述用英文，各不超过 24 词。leadOut 写切镜前的可见信号和收尾动作，nextFrame 写下一镜开头实际可见的姿态与构图，match 只写切点处共享的可见细节。不得写台词。',
-  '系统将 leadOut 加入前镜动态指令，将 nextFrame 加入下镜首帧和动态指令，将 match 用于两镜。先核对这些信息与两镜 visualPrompt、motionPrompt 一致。',
+  'For two consecutive shots of one scene, fill cutToNext on the earlier one. action means the same person continues the action; reaction means another person reacts to the previous shot. Omit it for scene changes, time jumps, separate montage and the last shot.',
+  'Write the three cutToNext descriptions in English, at most 24 words each. leadOut is the visible cue and closing action before the cut, nextFrame is the pose and framing actually visible at the start of the next shot, and match covers only visible details shared at the cut. No dialogue.',
+  'The system appends leadOut to the earlier shot\'s motion instruction, nextFrame to the next shot\'s first frame and motion instruction, and match to both. Check they agree with both shots\' visualPrompt and motionPrompt first.',
 ].join('\n');
 
 export function canConnectShots(

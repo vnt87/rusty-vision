@@ -120,9 +120,7 @@ export function resolvePricingPrismEnv(override?: string): PricingPrismEnv {
 
 export function toPrismPricingLocale(locale?: string): string {
   const normalized = (locale ?? '').trim().toLowerCase();
-  if (normalized.startsWith('zh')) return 'zh';
-  if (normalized.startsWith('ja')) return 'ja';
-  if (normalized.startsWith('ko')) return 'ko';
+  if (normalized.startsWith('vi')) return 'vi';
   return 'en';
 }
 

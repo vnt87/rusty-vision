@@ -60,11 +60,11 @@ function deterministicFallbackEntities(text: string): StoryEntity[] {
   const entities: StoryEntity[] = [];
   const lower = text.toLowerCase();
 
-  // Heuristic match for named characters or roles in Chinese / English scripts
+  // Heuristic match for names introduced by a role, in Vietnamese or English scripts
   const matches = new Set<string>();
-  const cnNames = text.match(/(?:侦探|剑客|黑客|主角|女主|男主|少女|总裁)?[林苏沈顾陈陆江叶秦白][\u4e00-\u9fa5]{1,2}/g) ?? [];
-  for (const m of cnNames) {
-    matches.add(m.replace(/^(侦探|剑客|黑客|主角|女主|男主|少女|总裁)/, ''));
+  const named = text.matchAll(/(?:thám tử|kiếm khách|cô gái|chàng trai|detective|hacker)\s+(\p{Lu}\p{Ll}+(?:\s+\p{Lu}\p{Ll}+){0,2})/gu);
+  for (const m of named) {
+    matches.add(m[1]);
   }
 
   let voiceIdx = 0;
@@ -76,7 +76,7 @@ function deterministicFallbackEntities(text: string): StoryEntity[] {
       id: `ent-${randomUUID().slice(0, 6)}`,
       name,
       kind: 'character',
-      description: `剧本核心角色「${name}」`,
+      description: `Core script character “${name}”`,
       visualPrompt: `Consistent East Asian character ${name}, detailed facial features, distinctive wardrobe matching the story setting`,
       voiceId,
     });
@@ -85,9 +85,9 @@ function deterministicFallbackEntities(text: string): StoryEntity[] {
   if (entities.length === 0) {
     entities.push({
       id: `ent-${randomUUID().slice(0, 6)}`,
-      name: lower.includes('cyber') || text.includes('长安') ? '沈清' : '林夜',
+      name: 'Lead',
       kind: 'character',
-      description: '主角（自动提取）',
+      description: 'Lead character (extracted automatically)',
       visualPrompt:
         'Consistent East Asian lead character, expressive eyes, cinematic tailored costume, clean reference portrait',
       voiceId: CAST_VOICES[0],
@@ -96,9 +96,9 @@ function deterministicFallbackEntities(text: string): StoryEntity[] {
 
   entities.push({
     id: `ent-${randomUUID().slice(0, 6)}`,
-    name: text.includes('长安') ? '赛博朱雀夜街' : '霓虹雨夜街头',
+    name: lower.includes('cyber') ? 'Neon street' : 'Main scene',
     kind: 'scene',
-    description: '核心主场景环境',
+    description: 'Core main scene',
     visualPrompt:
       'Atmospheric cinematic main scene backdrop, consistent architectural lighting and wet ground reflections',
   });
@@ -226,13 +226,13 @@ export async function extractProjectEntities(
       signal: opts.signal,
       model,
       conversationKey: opts.conversationKey,
-      prompt: `请从以下剧本/创意文本中提取所有核心角色（character）、关键场景（scene）与重要道具（prop），并为每个角色生成用于保持跨镜头一致性的英文视觉提示词（visualPrompt）及分配音色（voiceId 仅从 Zephyr, Puck, Kore, Fenrir 中选择且不同角色尽量错开）：
+      prompt: `Extract every core character, key scene and important prop from the script or idea below. For each character write an English visual prompt (visualPrompt) that keeps it consistent across shots and assign a voice (voiceId only from Zephyr, Puck, Kore, Fenrir, varied between characters):
 
 ${sourceText}
 
-严格返回 JSON：{"entities":[{"name":"林夜","kind":"character","description":"黑风衣侦探，右眉骨微疤","visualPrompt":"East Asian male detective late 20s, dark trench coat, subtle scar above right eyebrow, damp black hair","voiceId":"Fenrir"}]}`,
+Return strictly this JSON, with name and description in the script's language: {"entities":[{"name":"Lam","kind":"character","description":"detective in a black coat, small scar over the right brow","visualPrompt":"East Asian male detective late 20s, dark trench coat, subtle scar above right eyebrow, damp black hair","voiceId":"Fenrir"}]}`,
       systemPrompt:
-        `你是 ${BRAND.displayName} 影视制片美术总监。只输出合法 JSON 对象，确保 character 的 visualPrompt 精准、可直接用于角色三视图和分镜生成。`,
+        `You are the ${BRAND.displayName} production art director. Output only a valid JSON object, with precise character visualPrompts usable directly for turnaround sheets and storyboards.`,
       responseFormatJson: true,
     });
     extracted = normalizeEntities(extractJsonArrayOrObject(llmRes.text));
@@ -291,7 +291,7 @@ ${sourceText}
           y: -220,
         },
         data: {
-          label: `角色三视图 · ${char.name}`,
+          label: `Character turnaround · ${char.name}`,
           nodeType: 'image',
           status: 'idle',
           mode: 'text-to-image',
@@ -335,7 +335,7 @@ ${sourceText}
           nameEn: ent.name,
           description: ent.description,
           promptSnippet: ent.visualPrompt,
-          tags: ['角色提取', ent.voiceId ?? 'Zephyr'],
+          tags: ['character-extraction', ent.voiceId ?? 'Zephyr'],
           aspectHint: project.aspectRatio,
           characterSheet: {
             appearance: ent.description,

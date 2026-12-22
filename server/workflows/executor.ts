@@ -392,7 +392,7 @@ function parseShotsFromLlm(raw: string): {
   const shots: ScriptShot[] = rawShots.map((item, idx) => ({
     id: String(item.id || `shot-${idx + 1}`),
     index: Number(item.index ?? idx + 1),
-    title: String(item.title || `镜头 ${idx + 1}`),
+    title: String(item.title || `Shot ${idx + 1}`),
     scene: String(item.scene || item.description || item.visualPrompt || ''),
     camera: item.camera ? String(item.camera) : undefined,
     lighting: item.lighting ? String(item.lighting) : undefined,
@@ -431,8 +431,8 @@ export class CancelledNodeRun extends Error {}
 
 function cancellationMessage(job?: WorkflowJob) {
   return job?.videoTask || job?.videoDispatch
-    ? '仅停止本地等待，仍可能扣费 / Stopped locally. Charges may still apply.'
-    : '已取消';
+    ? 'Stopped locally. Charges may still apply.'
+    : 'Cancelled';
 }
 
 type CanvasTransitionKind = 'transient' | 'reconcile' | 'node_output' | 'graph_mutation';
@@ -1557,8 +1557,8 @@ export class WorkflowExecutor {
       const missing = script.filter(s => s.videoNodeId && !present.has(s.videoNodeId) &&
         byId.get(s.videoNodeId)?.data.status === 'completed');
       if (missing.length) {
-        throw new NodeValidationError('第 ' + missing.map(s => s.index).join('、') +
-          ' 段的视频文件或合成连线缺失，请恢复素材或重拍后再合成。', 'editor_missing_media');
+        throw new NodeValidationError('The video file or compose connection for segment ' + missing.map(s => s.index).join(', ') +
+          ' is missing. Restore the media or reshoot, then stitch again.', 'editor_missing_media');
       }
       const shotsByVideo = new Map<string, ScriptShot>();
       for (const shot of script) {
@@ -1703,9 +1703,9 @@ export class WorkflowExecutor {
     }
     const upstream = await this.collectUpstreamInputs(project, canvas, editorNode, undefined, canAccessProject, signal);
     if (upstream.unreadyUpstreamVideoNodes.length > 0) {
-      const labels = upstream.unreadyUpstreamVideoNodes.map((u) => `「${u.label}」`).join('、');
+      const labels = upstream.unreadyUpstreamVideoNodes.map((u) => `“${u.label}”`).join(', ');
       throw new NodeValidationError(
-        `剪辑器连接的上游镜头尚未就绪或生成失败（${labels}），请先完成或重新生成缺失镜头，或断开该连接后再合成。`,
+        `The editor's upstream shots are not ready or failed (${labels}). Finish or regenerate them, or disconnect them before stitching.`,
         'editor_missing_media',
       );
     }
@@ -1719,7 +1719,7 @@ export class WorkflowExecutor {
           : upstream.directImagePaths.map((p) => ({ path: p, durationSec: 3 }));
     if (clips.length === 0) {
       throw new NodeValidationError(
-        '没有已连接的视频或画面片段，请先连接素材节点到剪辑器。',
+        'No video or picture clip is connected. Connect media nodes to the editor first.',
         'editor_missing_media',
       );
     }
@@ -1881,7 +1881,7 @@ export class WorkflowExecutor {
     canAccessProject?: ProjectAccess,
     referenceReview?: ReferenceReview, trace?: GenerationTrace,
   ) {
-    const conflict = lipsyncInputConflict(canvas, effectiveNode, 'zh-CN', plannedUpstreamNodeIds);
+    const conflict = lipsyncInputConflict(canvas, effectiveNode, 'en-US', plannedUpstreamNodeIds);
     if (conflict) throw new NodeValidationError(conflict.message, conflict.code);
     const implicit = effectiveNode.type === 'video' && !effectiveNode.data.mode?.trim()
       ? await this.providers.implicitVideoModel?.(effectiveNode, canvas, plannedUpstreamNodeIds) : undefined;
@@ -1907,9 +1907,9 @@ export class WorkflowExecutor {
       ? upstream.directFirstFramePath : undefined;
     const lastFramePath = videoMode === 'first-last-frame' ? upstream.directLastFramePath : undefined;
     if (effectiveNode.type === 'editor' && upstream.unreadyUpstreamVideoNodes.length > 0) {
-      const labels = upstream.unreadyUpstreamVideoNodes.map((u) => `「${u.label}」`).join('、');
+      const labels = upstream.unreadyUpstreamVideoNodes.map((u) => `“${u.label}”`).join(', ');
       throw new NodeValidationError(
-        `剪辑器连接的上游镜头尚未就绪或生成失败（${labels}），请先完成或重新生成缺失镜头，或断开该连接后再合成。`,
+        `The editor's upstream shots are not ready or failed (${labels}). Finish or regenerate them, or disconnect them before stitching.`,
         'editor_missing_media',
       );
     }
@@ -2031,7 +2031,7 @@ export class WorkflowExecutor {
   async recoverVideoOrder(projectId: string, orderId: string) {
     const project = await this.store.getProject(projectId);
     const order = project.videoOrders?.find(item => item.id === orderId);
-    if (!order || !this.providers.recoverVideo) throw new NodeValidationError('Video order unavailable / 视频订单不可用');
+    if (!order || !this.providers.recoverVideo) throw new NodeValidationError('Video order unavailable');
     const { canvasId, nodeId } = order;
     const receipt = new ExecutionReceipt(project.rootDir, canvasId, nodeId);
     if (order.status === 'saved' || order.status === 'failed') {
@@ -2040,7 +2040,7 @@ export class WorkflowExecutor {
       return { status: order.status };
     }
     const key = this.nodeExecutionKey(project.id, canvasId, nodeId);
-    if (this.activeNodeJobs.has(key)) throw new NodeValidationError('Video node busy / 视频节点正在运行');
+    if (this.activeNodeJobs.has(key)) throw new NodeValidationError('Video node busy');
     this.activeNodeJobs.set(key, order.id);
     try {
       return await this.restoreVideoOrder(project, order, new ExecutionRevision());
@@ -2050,7 +2050,7 @@ export class WorkflowExecutor {
   }
 
   private async restoreVideoOrder(project: ProjectMetadata, order: VideoOrder, revision: ExecutionRevision, signal?: AbortSignal) {
-    if (!this.providers.recoverVideo) throw new NodeValidationError('Video recovery unavailable / 暂时无法查询视频订单');
+    if (!this.providers.recoverVideo) throw new NodeValidationError('Video recovery unavailable');
     const { canvasId, nodeId, take: { durationSec, resolution } } = order;
     const projectId = project.id;
     const receipt = new ExecutionReceipt(project.rootDir, canvasId, nodeId);
@@ -2067,7 +2067,7 @@ export class WorkflowExecutor {
     if (!buffer && order.status === 'failed') {
       const canvas = await this.setNodeStatus(projectId, canvasId, nodeId, 'error', {
         ...(failureMessage === inputImageCode && { errorCode: inputImageCode, rejectedImage: order.imageInputs }),
-        errorMessage: failureMessage === inputImageCode ? inputImageMessage : failureMessage ?? `Cloud video task ${order.taskId} failed. / 云端视频任务（${order.taskId}）未成功。`,
+        errorMessage: failureMessage === inputImageCode ? inputImageMessage : failureMessage ?? `Cloud video task ${order.taskId} failed.`,
       }, order.jobId ?? order.id, revision);
       return { status: order.status, canvas, code: failureMessage === inputImageCode ? inputImageCode : undefined };
     }
@@ -2075,7 +2075,7 @@ export class WorkflowExecutor {
     signal?.throwIfAborted();
     const current = await this.store.getCanvas(projectId, canvasId);
     const node = current.nodes.find(item => item.id === nodeId && item.type === 'video');
-    if (!node) throw new NodeValidationError('Original video node unavailable / 原视频节点不存在');
+    if (!node) throw new NodeValidationError('Original video node unavailable');
     const history = node.data.takeHistory ?? [];
     let canvas = current;
     if (!history.some(take => take.id === order.take.id)) {
@@ -2092,7 +2092,7 @@ export class WorkflowExecutor {
           outputAssets, takeHistory, activeTakeIndex: history.length, lastCostUsd: order.take.costUsd,
           errorMessage: undefined, stale: false, staleReason: undefined, staleSince: undefined,
         }, undefined, revision);
-      if (!order.supersededBy) canvas = (await this.propagateDownstreamStale(projectId, canvas, nodeId, '上游视频已更新', revision)).canvas;
+      if (!order.supersededBy) canvas = (await this.propagateDownstreamStale(projectId, canvas, nodeId, 'The upstream video was updated', revision)).canvas;
       emitEvent({ type: 'canvas:updated', projectId, canvasId, payload: { canvas } });
     }
     await receipt.finishRecovered(order.jobId ?? order.id, order.completionDigest);
@@ -2262,7 +2262,7 @@ export class WorkflowExecutor {
     const active = this.activeNodeJobs.get(nodeExecKey);
     if (active && !(options.preRegistered && active === jobId)) {
       if (targetNode.type === 'video') {
-        throw new NodeValidationError('Video already running. No new order placed. / 视频正在生成，未重复下单。');
+        throw new NodeValidationError('Video already running. No new order placed.');
       }
       if (guarded || !options.jobId || this.managed.has(jobId)) {
         throw new NodeValidationError(`Node ${nodeId} is already running as job ${active}. Check that job before retrying.`);
@@ -2308,8 +2308,8 @@ export class WorkflowExecutor {
           status: deferVideoRunning ? 'queued' : 'running',
           progress: deferVideoRunning ? 0 : 10,
           ...(deferVideoRunning
-            ? { queueReason: 'video_slot' as const, message: '等待视频并发位…' }
-            : { runningStartedAt: startedAt, message: `正在执行 ${targetNode.data.label || targetNode.type}...` }),
+            ? { queueReason: 'video_slot' as const, message: 'Waiting for a video slot…' }
+            : { runningStartedAt: startedAt, message: `Running ${targetNode.data.label || targetNode.type}...` }),
           startedAt,
         });
 
@@ -2347,7 +2347,7 @@ export class WorkflowExecutor {
         const latest = await this.store.getProject(project.id);
         const order = outstandingVideoOrder(latest, canvas.id, nodeId);
         if (outstanding && order?.id !== outstanding.id) {
-          throw new NodeValidationError('Video order changed. Check Jobs again. / 视频订单已变化，请重新核对任务队列。');
+          throw new NodeValidationError('Video order changed. Check Jobs again.');
         }
         // The user confirmed one new order for changed settings. Once it is accepted, the
         // original order stays recoverable, but its result never replaces the new one.
@@ -2372,14 +2372,14 @@ export class WorkflowExecutor {
             break recheck;
           }
           if (result.status === 'failed') {
-            throw new NodeValidationError(`Cloud task ${taskId} failed. No new order placed. / 云端任务（${taskId}）未成功，未重复下单。`);
+            throw new NodeValidationError(`Cloud task ${taskId} failed. No new order placed.`);
           }
           if (!result.canvas) throw new VideoPendingError(taskId, order.waitTimedOut ?? false, switched ? { orderId: order.id, nodeId } : undefined);
           if (guarded) await receipt.rememberRecovery(jobId);
           canvas = result.canvas;
           const node = canvas.nodes.find(n => n.id === nodeId)!;
           job = this.upsertJob({
-            ...job, status: 'completed', progress: 100, message: '已取回原视频 / Original video recovered',
+            ...job, status: 'completed', progress: 100, message: 'Original video recovered',
             videoTask: { taskId, workspaceId, status: 'saved', actualCostUsd: order.actualCostUsd },
             totalCostUsd: order.take.costUsd, finishedAt: new Date().toISOString(),
           });
@@ -2389,17 +2389,17 @@ export class WorkflowExecutor {
         const last = latest.videoOrders?.findLast(o => o.canvasId === canvas.id && o.nodeId === nodeId);
         if (options.confirmedVideoOrderId && (options.confirmedVideoOrderId !== last?.id || last.supersededBy ||
             (isVideoEditOrder(last) && !last.waitTimedOut && !supersede))) {
-          throw new NodeValidationError('Video order changed. Check Jobs again. / 视频订单已变化，请重新核对任务队列。');
+          throw new NodeValidationError('Video order changed. Check Jobs again.');
         }
         // A failed original order is final, so changed settings need no reorder confirmation.
         const failedBefore = !guarded && last?.status === 'failed' && videoOrderInputsChanged(last, latest, canvas, requestedNode);
         if (last?.waitTimedOut && !last.supersededBy && !failedBefore && (guarded || options.confirmedVideoOrderId !== last.id)) {
           if (guarded) await receipt.check();
-          throw new NodeValidationError('Confirm a new order on the video node. Another charge may apply. / 请在视频节点确认重新下单，可能重复扣费。');
+          throw new NodeValidationError('Confirm a new order on the video node. Another charge may apply.');
         }
       }
       if (!inputs && invalidInputs) throw invalidInputs;
-      if (!inputs) throw new NodeValidationError('Video order unavailable / 视频订单不可用');
+      if (!inputs) throw new NodeValidationError('Video order unavailable');
       const { upstream, videoMode } = inputs;
       if (sameImageInputs(rejectedImage, imageInputs)) {
         throw new OpenDesignMediaError(effectiveNode.type === 'video' ? 'video' : 'image', 400, inputImageMessage);
@@ -2457,7 +2457,7 @@ export class WorkflowExecutor {
             providerId: effectiveNode.data.providerId,
             prompt: combinedPrompt,
             systemPrompt:
-              `你是 ${BRAND.displayName} 资深影视创意文案，请输出精炼、画面感强的提示词或故事梗概。`,
+              `You are a senior film and video copywriter at ${BRAND.displayName}. Write a concise, vivid prompt or story outline in the language of the input.`,
             signal: controller.signal,
           });
           updatePatch.outputText = res.text;
@@ -2482,9 +2482,9 @@ export class WorkflowExecutor {
             model,
             conversationKey: options.conversationKey,
             providerId: effectiveNode.data.providerId,
-            prompt: `请把以下故事或创意拆解为 3-5 个适合竖屏短剧/漫剧制作的分镜 JSON：\n\n${combinedPrompt}\n\n严格返回 JSON 格式：{"title":"剧名","shots":[{"index":1,"title":"镜头标题","scene":"中文场景描述","camera":"运镜","visualPrompt":"detailed English visual prompt for keyframe image generation","motionPrompt":"camera and subject motion prompt for I2V","dialogue":"中文台词","durationSec":5}]}`,
+            prompt: `Break the following story or idea into 3-5 storyboard shots for a vertical short drama or motion comic:\n\n${combinedPrompt}\n\nReturn strictly this JSON: {"title":"title","shots":[{"index":1,"title":"shot title","scene":"scene description in the story's language","camera":"camera movement","visualPrompt":"detailed English visual prompt for keyframe image generation","motionPrompt":"camera and subject motion prompt for I2V","dialogue":"dialogue in the story's language","durationSec":5}]}`,
             systemPrompt:
-              '你是专业短剧与漫剧分镜编剧。只输出合法 JSON，不要多余解释。',
+              'You are a professional storyboard writer for short dramas and motion comics. Output only valid JSON with no explanation.',
             responseFormatJson: true,
             signal: controller.signal,
           });
@@ -2501,7 +2501,7 @@ export class WorkflowExecutor {
           updatePatch.outputText = parsed.shots
             .map(
               (s) =>
-                `Shot ${s.index} [${s.title}] (${s.durationSec}s): ${s.scene}${s.dialogue ? ` | 台词: "${s.dialogue}"` : ''}`,
+                `Shot ${s.index} [${s.title}] (${s.durationSec}s): ${s.scene}${s.dialogue ? ` | Dialogue: "${s.dialogue}"` : ''}`,
             )
             .join('\n');
         }
@@ -2527,7 +2527,7 @@ export class WorkflowExecutor {
         const upstreamRefImageNodeIds = upstreamRefNodes.map((n) => n.id);
         const refNote =
           upstreamRefNodes.length > 0
-            ? `\n\n已接入 ${upstreamRefNodes.length} 张视觉参考图（${upstreamRefNodes.map((n) => n.data.label).join('、')}），请在 visualPrompt 中保持画面风格、角色或主体设定与参考图一致。`
+            ? `\n\n${upstreamRefNodes.length} visual reference images are connected (${upstreamRefNodes.map((n) => n.data.label).join(', ')}). Keep the style, characters and subjects in visualPrompt consistent with them.`
             : '';
 
         const model = effectiveNode.data.model?.trim() || undefined;
@@ -2537,9 +2537,9 @@ export class WorkflowExecutor {
           model,
           conversationKey: options.conversationKey,
           providerId: effectiveNode.data.providerId,
-          prompt: `请作为 AI 导演把以下剧情拆解为 3 个紧凑、戏剧冲突强烈的分镜，并给出角色一致的英文视觉提示词与中文配音台词：\n\n${combinedPrompt}${refNote}\n\n严格返回 JSON：{"title":"短剧分镜","shots":[{"index":1,"title":"镜头标题","scene":"场景描述","camera":"镜头运动","visualPrompt":"consistent cinematic English prompt","motionPrompt":"dynamic I2V motion prompt","dialogue":"角色台词","durationSec":5}]}`,
+          prompt: `As an AI director, break the following story into 3 tight, high-conflict shots with consistent-character English visual prompts and voiceover lines in the story's language:\n\n${combinedPrompt}${refNote}\n\nReturn strictly this JSON: {"title":"storyboard title","shots":[{"index":1,"title":"shot title","scene":"scene description","camera":"camera movement","visualPrompt":"consistent cinematic English prompt","motionPrompt":"dynamic I2V motion prompt","dialogue":"character line","durationSec":5}]}`,
           systemPrompt:
-            `你是 ${BRAND.displayName} AI 导演台。只返回严格合法的 JSON 对象，包含 title 和 shots 数组。`,
+            `You are the ${BRAND.displayName} AI director desk. Return only a strictly valid JSON object with title and a shots array.`,
           responseFormatJson: true,
           signal: controller.signal,
         });
@@ -2603,7 +2603,7 @@ export class WorkflowExecutor {
           if (origin?.id === state.source.id && origin.source === 'generated' &&
               origin.nodeId === state.sourceNode && origin.model?.startsWith('opendesign:') &&
               origin.canvasId === canvas.id) {
-            reportDirection('正在提取上一段收尾画面，接续同一动作…');
+            reportDirection('Reading the end of the previous segment to continue the same action…');
             const source = await this.store.resolveAssetAbsolutePath(project.id, state.source.relativePath);
             tail = await captureEnding(source, controller.signal);
           }
@@ -2768,7 +2768,7 @@ export class WorkflowExecutor {
                 if (!expected || expected.durationSec !== spec.durationSec ||
                     typeof expected.resolution !== 'string' ||
                     expected.resolution.toLowerCase() !== spec.resolution?.toLowerCase()) {
-                  throw new NodeValidationError('视频规格已变化，请刷新并重新确认。Video settings changed. Refresh and confirm again.');
+                  throw new NodeValidationError('Video settings changed. Refresh and confirm again.');
                 }
               }
               resolvedTakeDurationSec = spec.durationSec ?? durationSec;
@@ -2800,8 +2800,8 @@ export class WorkflowExecutor {
                   queueReason: qState.queueReason ?? 'video_slot',
                   message:
                     ahead !== undefined && ahead > 0
-                      ? `等待视频并发位（前方 ${ahead} 个）`
-                      : '等待视频并发位…',
+                      ? `Waiting for a video slot (${ahead} ahead)`
+                      : 'Waiting for a video slot…',
                 });
                 if (currentNodeVisualStatus !== 'queued') {
                   currentNodeVisualStatus = 'queued';
@@ -2832,7 +2832,7 @@ export class WorkflowExecutor {
                 progress: Math.max(job.progress ?? 0, 10),
                 queueAhead: undefined,
                 queueReason: undefined,
-                message: `正在执行 ${targetNode.data.label || targetNode.type}...`,
+                message: `Running ${targetNode.data.label || targetNode.type}...`,
               });
               if (currentNodeVisualStatus !== 'running') {
                 currentNodeVisualStatus = 'running';
@@ -2972,7 +2972,7 @@ export class WorkflowExecutor {
             productionSequence(canvas)?.cuts.some(c => c.left.video.id === nodeId)) {
           const ref = savedRefs[0];
           const file = await this.store.resolveAssetAbsolutePath(project.id, ref.relativePath);
-          reportDirection('正在核对上一段的实际收尾、人物位置和道具…');
+          reportDirection('Checking how the previous segment ended, where people are and what props they hold…');
           const observed = await noteEnding(canvas, nodeId, ref, file, reader, controller.signal);
           if (observed) updatePatch.adaptContinuity = { ...observed, sourceAssetId: state?.source.id };
         }
@@ -2995,7 +2995,7 @@ export class WorkflowExecutor {
           effectiveVoiceId = compatibleVoice(model, suppliedVoice);
           if (!effectiveVoiceId && speechVoices(model).length) {
             const speaker = effectiveNode.data.speakerName ||
-              effectiveNode.data.label.match(/^S\d+ 配音 · (.+)$/)?.[1];
+              effectiveNode.data.label.match(/^S\d+ (?:Lồng tiếng|Voiceover) · (.+)$/)?.[1];
             const cast = (project.entities ?? []).filter(e => e.kind === 'character');
             effectiveVoiceId = (speaker && castVoices(model, cast).get(speaker.trim())) ||
               speechVoices(model)[0].value;
@@ -3087,7 +3087,7 @@ export class WorkflowExecutor {
               : upstream.directImagePaths.map((p) => ({ path: p, durationSec: 3 }));
         if (clips.length === 0) {
           throw new NodeValidationError(
-            '剪辑器节点缺少上游视频或图片片段。',
+            'The editor node has no upstream video or picture clip.',
             'editor_missing_media',
           );
         }
@@ -3159,7 +3159,7 @@ export class WorkflowExecutor {
           job = { ...job, cancellable: true };
           const timeline = await filmSequence(this.store, project.id, canvas, upstream.videoClipPaths);
           if (timeline) {
-            reportDirection('正在审片，核对整集动作、声音和镜头衔接…');
+            reportDirection('Reviewing the cut: action, sound and shot continuity across the episode…');
             const result = await reviewFilm(timeline, absOutputPath, stitched.durationSec, reader, controller.signal);
             updatePatch.adaptFilmReview = { assetId: registered.id, ...result };
           } else {
@@ -3271,7 +3271,7 @@ export class WorkflowExecutor {
         project.id,
         canvas,
         nodeId,
-        `上游节点「${nodeLabel}」已更新`,
+        `Upstream node “${nodeLabel}” was updated`,
         revision,
         runId,
       );
@@ -3304,7 +3304,7 @@ export class WorkflowExecutor {
         progress: 100,
         queueAhead: undefined,
         queueReason: undefined,
-        message: '生成完成',
+        message: 'Generation finished',
         totalCostUsd: videoOrder && !costUsd ? videoOrder.take.costUsd : costUsd,
         finishedAt: new Date().toISOString(),
       });
@@ -3515,7 +3515,7 @@ export class WorkflowExecutor {
       projectId,
       updatedCanvas,
       nodeId,
-      `上游节点「${nodeLabel}」已切换至版本 v${takeIndex + 1}`,
+      `Upstream node “${nodeLabel}” switched to version v${takeIndex + 1}`,
       new ExecutionRevision(updatedCanvas.revision),
     );
     const nextCanvas = stalePropagated.canvas;
@@ -3625,7 +3625,7 @@ export class WorkflowExecutor {
         type: 'image',
         position: { x: baseX, y },
         data: {
-          label: `分镜 ${shot.index} 画面 · ${shot.title}`,
+          label: `Shot ${shot.index} picture · ${shot.title}`,
           nodeType: 'image',
           status: 'idle',
           prompt: shot.visualPrompt,
@@ -3658,7 +3658,7 @@ export class WorkflowExecutor {
         type: 'video',
         position: { x: videoX, y },
         data: {
-          label: `分镜 ${shot.index} 视频`,
+          label: `Shot ${shot.index} video`,
           nodeType: 'video',
           status: 'idle',
           prompt: shot.motionPrompt || shot.visualPrompt,
@@ -3687,7 +3687,7 @@ export class WorkflowExecutor {
           type: 'audio',
           position: { x: audioX, y },
           data: {
-            label: `分镜 ${shot.index} 配音`,
+            label: `Shot ${shot.index} voiceover`,
             nodeType: 'audio',
             status: 'idle',
             dialogueText: shot.dialogue,
@@ -3716,7 +3716,7 @@ export class WorkflowExecutor {
         y: baseY + ((shots.length - 1) * rowStep) / 2,
       },
       data: {
-        label: '成片剪辑合成',
+        label: 'Final cut',
         nodeType: 'editor',
         status: 'idle',
         aspectRatio,
@@ -3975,7 +3975,7 @@ export class WorkflowExecutor {
       cancellable: true,
       status: 'running',
       progress: 0,
-      message: `开始运行工作流（共 ${totalNodes} 个节点）`,
+      message: `Running the workflow (${totalNodes} nodes)`,
       startedAt,
       runningStartedAt: startedAt,
     });
@@ -3987,7 +3987,7 @@ export class WorkflowExecutor {
         ...job,
         status: 'completed',
         progress: 100,
-        message: '画布中没有可运行的节点',
+        message: 'The canvas has no runnable nodes',
         finishedAt: new Date().toISOString(),
       });
       this.tracker?.trackWorkflowRunFinished({
@@ -4054,7 +4054,7 @@ export class WorkflowExecutor {
 
       for (const level of levels) {
         if (this.cancelledJobs.has(jobId) || signal.aborted) {
-          throw new Error('工作流已取消');
+          throw new Error('Workflow cancelled');
         }
         let ready: CanvasNode[] = [];
         for (const node of level) {
@@ -4063,7 +4063,7 @@ export class WorkflowExecutor {
           if (!recovering(node) && incoming.get(node.id)?.some(id => unavailable.has(id))) {
             unavailable.add(node.id);
             await this.setNodeStatus(project.id, initialCanvas.id, node.id, 'error', {
-              errorMessage: '上游节点未完成，已跳过。请先重试失败的上游节点。',
+              errorMessage: 'Skipped because an upstream node did not finish. Retry the failed upstream node first.',
             }, undefined, revision, jobId);
           } else {
             ready.push(node);
@@ -4079,7 +4079,7 @@ export class WorkflowExecutor {
           const findings = await reviewKeyframes(
             current, videoIds, rel => this.store.resolveAssetAbsolutePath(project.id, rel),
             this.providers.reviewFrames, signal, () => {
-              job = this.upsertJob({ ...job, message: '正在核对相邻首帧的人物、动作和道具…' });
+              job = this.upsertJob({ ...job, message: 'Checking characters, action and props across adjacent first frames…' });
             },
           );
           signal.throwIfAborted();
@@ -4088,7 +4088,7 @@ export class WorkflowExecutor {
               reviews.set(id, review);
               continue;
             }
-            const problem = message || '请先核对这一镜的首帧与相邻镜头。';
+            const problem = message || 'Check this shot\'s first frame against the adjacent shots first.';
             unavailable.add(id);
             heldNodes++;
             failures.push(problem);
@@ -4171,7 +4171,7 @@ export class WorkflowExecutor {
             status: 'queued',
             progress: 0,
             queueReason: node.type === 'video' ? 'video_slot' : 'workflow',
-            message: node.type === 'video' ? '等待视频并发位…' : '排队等待中…',
+            message: node.type === 'video' ? 'Waiting for a video slot…' : 'Queued…',
             startedAt: new Date().toISOString(),
           });
           const entry: PreRegEntry = {
@@ -4320,7 +4320,7 @@ export class WorkflowExecutor {
             job = this.upsertJob({
               ...job,
               progress: Math.round((succeededNodes / totalNodes) * 100),
-              message: `已完成 ${succeededNodes}/${totalNodes} 个节点`,
+              message: `${succeededNodes}/${totalNodes} nodes done`,
               totalCostUsd: Number(totalCostUsd.toFixed(5)),
             });
           } catch (reason) {
@@ -4370,16 +4370,16 @@ export class WorkflowExecutor {
                 (reason instanceof VideoSubmissionUnknownError ||
                   (reason instanceof Error && /video submission and charge unknown/i.test(reason.message)))
               ) {
-                adaptationPauseError = new Error('视频提交和扣费状态未知，已暂停后续拍摄。请先核对工作区订单。');
+                adaptationPauseError = new Error('Video submission and charge status are unknown, so filming paused. Check the workspace orders first.');
               } else if (
                 reason instanceof OpenDesignMediaError &&
                 (reason.billing?.code ?? reason.limitCode) === 'tier_limit_exceeded'
               ) {
-                adaptationPauseError = new Error('当前工作区套餐不含此模型。请在「模型与声音设置」更换模型，已完成的素材会保留。');
+                adaptationPauseError = new Error('The workspace plan does not include this model. Change it under model and voice settings; finished media is kept.');
               } else if (node.type === 'video') {
                 const latest = await this.store.getProject(project.id).catch(() => project);
                 if (outstandingVideoOrder(latest, initialCanvas.id, node.id)?.status === 'pending') {
-                  adaptationPauseError = new Error('视频订单待确认，已暂停后续拍摄。请先查询原订单。');
+                  adaptationPauseError = new Error('A video order is pending confirmation, so filming paused. Check the original order first.');
                 }
               }
             }
@@ -4425,7 +4425,7 @@ export class WorkflowExecutor {
                   return err instanceof Error && /server_busy|provider_error|unknown or unavailable model/i.test(err.message);
                 })
               ) {
-                throw new Error('本批生图请求均未成功，已暂停后续生成。请稍后重试或在「模型与声音设置」更换生图模型。');
+                throw new Error('Every image request in this batch failed, so generation paused. Retry later or change the image model under model and voice settings.');
               }
             }
           } else {
@@ -4471,7 +4471,7 @@ export class WorkflowExecutor {
                   queueAhead: undefined,
                   queueReason: undefined,
                   videoDispatch: undefined,
-                  message: '已取消',
+                  message: 'Cancelled',
                   finishedAt: new Date().toISOString(),
                 });
               }
@@ -4545,14 +4545,14 @@ export class WorkflowExecutor {
       signal.throwIfAborted();
       if (unconfirmedVideo && !failures.length) throw unconfirmedVideo;
       const error = failures.length
-        ? `${failures.length} 个节点失败，跳过 ${unavailable.size - failures.length} 个依赖节点。请重试 ${failures[0]}`
+        ? `${failures.length} nodes failed; ${unavailable.size - failures.length} dependent nodes were skipped. Retry ${failures[0]}`
         : undefined;
       job = this.upsertJob({
         ...job,
         status: error ? 'error' : 'completed',
         progress: Math.round((succeededNodes / totalNodes) * 100),
         error,
-        message: error ?? `工作流执行完成 (${succeededNodes}/${totalNodes})`,
+        message: error ?? `Workflow finished (${succeededNodes}/${totalNodes})`,
         totalCostUsd: Number(totalCostUsd.toFixed(5)),
         finishedAt: new Date().toISOString(),
       }, { failedNodes: failures.length, succeededNodes, cancelledNodes });
@@ -4577,7 +4577,7 @@ export class WorkflowExecutor {
     } catch (error) {
       const isCancelled = this.cancelledJobs.has(jobId) || signal.aborted;
       const msg = isCancelled
-        ? '工作流已取消'
+        ? 'Workflow cancelled'
         : error instanceof Error
           ? error.message
           : String(error);

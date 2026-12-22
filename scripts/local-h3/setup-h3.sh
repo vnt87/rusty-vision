@@ -173,15 +173,15 @@ if [[ "$ENGINE" == "h3c" ]]; then
 
   if [[ "$BUILD_ONLY" == 0 ]]; then
     if [[ -z "$OFFLINE_DIR" && "$(read_doctor_field h3c.lowDisk)" == true ]]; then
-      log "磁盘空间不足：可用 $(read_doctor_field hardware.freeDiskGb) GB，已缓存 $(read_doctor_field h3c.cachedGb) GB。FL2VA 权重约 135 GB，请预留 140 GB（含缓存）后重试。"
-      log '已有完整权重？请替换外接盘名称后执行：bash scripts/local-h3/setup-h3.sh --engine h3c --offline-dir "/Volumes/SSD/MiniMax-H3"'
+      log "Not enough disk space: $(read_doctor_field hardware.freeDiskGb) GB free, $(read_doctor_field h3c.cachedGb) GB cached. The FL2VA weights are about 135 GB; leave 140 GB (including cache) and retry."
+      log 'Already have the full weights? Replace the drive name and run: bash scripts/local-h3/setup-h3.sh --engine h3c --offline-dir "/Volumes/SSD/MiniMax-H3"'
       exit 20
     fi
   fi
 
   if [[ "$PLATFORM" == Darwin ]] && { ! clang -x objective-c -fobjc-arc -fsyntax-only "$SCRIPT_DIR/h3-compat.h" ||
       [[ "$(sw_vers -productVersion | cut -d. -f1)" -lt 15 ]]; }; then
-    log "无法使用 Metal SDK。需要 macOS 15 或更新系统及对应 SDK，请更新 Xcode Command Line Tools，检查 xcode-select -p 后重试。"
+    log "The Metal SDK is unavailable. It needs macOS 15 or later with the matching SDK; update the Xcode Command Line Tools, check xcode-select -p and retry."
     exit 21
   fi
 
@@ -191,7 +191,7 @@ if [[ "$ENGINE" == "h3c" ]]; then
     git -C "$H3C_DIR" init -q
   fi
   if git -C "$H3C_DIR" rev-parse --verify -q HEAD >/dev/null && ! git -C "$H3C_DIR" diff --quiet HEAD --; then
-    log "h3.c 源码有本地改动，请备份并移走 ${H3C_DIR} 后重试。"
+    log "The h3.c source has local changes. Back up and move ${H3C_DIR} away, then retry."
     exit 1
   fi
   if ! git -C "$H3C_DIR" cat-file -e "${H3C_REV}^{commit}" 2>/dev/null; then
@@ -203,7 +203,7 @@ if [[ "$ENGINE" == "h3c" ]]; then
   log "Compiling h3.c..."
   if ! CPATH="$SCRIPT_DIR${CPATH:+:$CPATH}" make -B -C "$H3C_DIR" -j2 h3 \
       'OBJCFLAGS=$(CFLAGS) -fobjc-arc -include h3-compat.h' || ! "$H3C_BIN" --help >/dev/null 2>&1; then
-    log "h3.c 编译或启动检查失败。请检查上方日志，并更新 Xcode Command Line Tools 后重试。"
+    log "h3.c failed to build or start. Check the log above, update the Xcode Command Line Tools and retry."
     exit 22
   fi
   log "Compiled h3.c successfully: ${H3C_BIN}"
@@ -237,8 +237,8 @@ if [[ "$ENGINE" == "h3-ncnn" ]]; then
       MODEL_DIR="${OFFLINE_DIR}"
     fi
   elif [[ "$BUILD_ONLY" == 0 && "$(read_doctor_field h3ncnn.lowDisk)" == true ]]; then
-    log "磁盘空间不足：可用 $(read_doctor_field hardware.freeDiskGb) GB，已缓存 $(read_doctor_field h3ncnn.cachedGb) GB。h3-ncnn-vulkan T2VA+FL2VA 权重约 131 GB，请预留 140 GB 后重试。"
-    log '已有权重目录？可执行：bash scripts/local-h3/setup-h3.sh --engine h3-ncnn --offline-dir "/path/to/models/h3"'
+    log "Not enough disk space: $(read_doctor_field hardware.freeDiskGb) GB free, $(read_doctor_field h3ncnn.cachedGb) GB cached. The h3-ncnn-vulkan T2VA+FL2VA weights are about 131 GB; leave 140 GB and retry."
+    log 'Already have the weights folder? Run: bash scripts/local-h3/setup-h3.sh --engine h3-ncnn --offline-dir "/path/to/models/h3"'
     exit 20
   fi
 
