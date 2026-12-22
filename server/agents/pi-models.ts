@@ -18,7 +18,8 @@ const catalog = new Map(getBuiltinProviders()
   .flatMap((provider) => getBuiltinModels(provider))
   .map((model) => [model.id, model]));
 function modelInfo(row: LinkModel): AgentModelInfo {
-  const known = catalog.get(row.id) ?? catalog.get(row.id.split('/').at(-1)!) ?? catalog.get(row.name ?? '');
+  const known = catalog.get(row.id) ?? catalog.get(row.id.split('/').at(-1)!) ??
+    catalog.get(row.id.replace(/^chatgpt:/, '')) ?? catalog.get(row.name ?? '');
   const input = row.architecture?.input_modalities ?? known?.input ?? ['text'];
   return {
     id: row.id,
@@ -31,7 +32,13 @@ function modelInfo(row: LinkModel): AgentModelInfo {
   };
 }
 
-export function resolvePiTransport(providerId: string | undefined, baseUrl: string, modelId: string) {
+export function resolvePiTransport(providerId: string | undefined, baseUrl: string, modelId: string, chatGpt = false) {
+  if (chatGpt) {
+    return {
+      api: 'openai-responses', baseUrl, authHeader: true,
+      endpoint: baseUrl.replace(/\/+$/, '') + '/responses',
+    };
+  }
   // Only the official preset can use Pi's native signature handling.
   const googleBase = 'https://generativelanguage.googleapis.com/v1beta';
   if (providerId === 'gemini' && baseUrl === googleBase + '/openai') {
@@ -74,7 +81,9 @@ export function createVelaModelSource(profile = getAgentLinkProfile()): AgentMod
 
 async function compatibleSources(providers: ProviderService): Promise<AgentModelSource[]> {
   const configs = await providers.listProviders();
-  return configs.filter((p) => p.enabled &&
+  const chatGpt = configs.some(p => p.enabled && p.kind === 'chatgpt-plan')
+    ? await chatGptSource(providers) : undefined;
+  const keyed = configs.filter((p) => p.enabled &&
     ((p.kind === 'atlascloud' && p.hasApiKey) || (p.kind === 'openai-compatible' && p.baseUrl && (p.hasApiKey || !KEY_REQUIRED_PRESETS.has(p.id)))))
     .map((p) => {
       const base = p.baseUrl || DEFAULT_ATLASCLOUD_BASE_URL;
@@ -95,6 +104,28 @@ async function compatibleSources(providers: ProviderService): Promise<AgentModel
         apiKey: () => providers.getAgentProviderApiKey(p),
       };
     });
+  // Last, so an unnamed request only spends the user's plan when nothing else can serve it.
+  return chatGpt ? [...keyed, chatGpt] : keyed;
+}
+
+async function chatGptSource(providers: ProviderService): Promise<AgentModelSource | undefined> {
+  const route = await providers.chatGptRoute();
+  if (!route) return undefined;
+  const id = route.providerId;
+  return {
+    id: 'opentv-byok-' + id,
+    providerId: id,
+    async listModels(signal?: AbortSignal) {
+      const config = (await providers.listProviders()).find(p => p.id === id);
+      const rows = await providers.listModels({ providerId: id, modality: 'text', signal });
+      return rows.map(row => modelInfo({
+        id: row.id, name: row.displayName, default: row.id === config?.defaultTextModel,
+      }));
+    },
+    async baseUrl() { return route.baseUrl; },
+    apiKey: () => providers.chatGptToken(),
+    async chatGptAccount() { return (await providers.chatGptRoute())?.apiKey; },
+  };
 }
 
 export async function selectAgentModel(

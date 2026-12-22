@@ -191,6 +191,19 @@ pub struct Provider {
     /// Models declared by hand, kept as the server wrote them.
     #[serde(default)]
     pub custom_models: Vec<Value>,
+    #[serde(default)]
+    pub show_all_models: bool,
+}
+
+/// The state of a provider the user signs in to.
+#[derive(Clone, Debug, Default, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Account {
+    pub signed_in: bool,
+    pub pending: bool,
+    pub error: Option<String>,
+    pub plan: Option<String>,
+    pub credits: Option<f64>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -206,6 +219,9 @@ pub struct Model {
     pub available: Option<bool>,
     #[serde(default)]
     pub supported_modes: Vec<String>,
+    /// Set by the server on the model that new nodes should take.
+    #[serde(default)]
+    pub preferred: bool,
     #[serde(flatten)]
     pub rest: Object,
 }

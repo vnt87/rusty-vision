@@ -678,10 +678,10 @@ impl CanvasScreen {
     fn prefer_model(&self, node: &mut Node) {
         let kind = ports::modality(&node.kind);
         let preferred = self.defaults[kind].as_str().unwrap_or("");
-        if let Some(model) = self
-            .models
-            .iter()
-            .find(|m| m.modality == kind && m.id == preferred)
+        let of_kind = || self.models.iter().filter(|m| m.modality == kind);
+        if let Some(model) = of_kind()
+            .find(|m| m.preferred)
+            .or_else(|| of_kind().find(|m| m.id == preferred))
         {
             node.data.insert("model".into(), json!(model.id));
             node.data

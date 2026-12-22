@@ -2415,6 +2415,18 @@ export async function createServer(
     return c.json({ ok });
   });
 
+  api.get('/providers/:id/account', async (c) => {
+    const account = await providers.account(c.req.param('id')).status();
+    return c.json({ account }, 200, { 'Cache-Control': 'no-store' });
+  });
+  api.post('/providers/:id/sign-in', async (c) => {
+    return c.json({ url: await providers.signIn(c.req.param('id')) });
+  });
+  api.post('/providers/:id/sign-out', async (c) => {
+    await providers.signOut(c.req.param('id'));
+    return c.json({ ok: true });
+  });
+
   api.post('/providers/:id/test', async (c) => {
     const body = hasEmptyBody(c) ? {} : await c.req.json<ProviderTestInput>().catch(() => null);
     if (!body || typeof body !== 'object' || Array.isArray(body) ||

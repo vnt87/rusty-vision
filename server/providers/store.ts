@@ -118,6 +118,9 @@ import type { TakeReviewer } from '../remake/take-observer.ts';
 import { estimateTextToMediaUsd } from './media-estimate.ts';
 import { implicitVideoModel, matchMedia, mediaRequest, missingMediaModel, requestedVideoEdit, usesCompatibleVideo, videoBindingError, type MediaRequest } from './media-model.ts';
 import { DEFAULT_FAL_QUEUE_URL, falCatalogUrl, generateFalMedia, listFalModels } from './fal.ts';
+import { CHATGPT_ID, ChatGptAccount } from './chatgpt-plan.ts';
+import { CODEX_ID, CODEX_IMAGE_MODEL, codexImageModel, codexReady, generateCodexImage } from './codex-image.ts';
+import { MAGNIFIC_ID, MagnificAccount } from './mcp-account.ts';
 import { LOCAL_CODING_AGENT_PROVIDER_ID, parseLocalCodingAgentId } from '../../shared/local-agent-models.ts';
 import type { VideoOrderUpdate } from './media-recovery.ts';
 import { preflightSyncVideo, confirmedSyncRequest, assertLipsyncAudioSupport, canResolveCompatibleVideo, checkCompatibleLimits, checkProviderSupport, localFallback, pinnedCompatibleVideo } from './provider-support.ts';
@@ -595,6 +598,9 @@ function buildDefaultProviders(): ProviderConfig[] {
       notes: '1/10th cost video & image models (MiniMax H3, HappyWan, Kling, Magi-2, Seedance, Nano Banana).',
       updatedAt: now,
     },
+    { id: MAGNIFIC_ID, kind: 'mcp-account', name: 'Magnific', enabled: false, notes: 'Sign in with your Magnific account; uses its credits.', updatedAt: now },
+    { id: CHATGPT_ID, kind: 'chatgpt-plan', name: 'ChatGPT', enabled: false, notes: 'Sign in with ChatGPT; text only, counts against your plan.', updatedAt: now },
+    { id: CODEX_ID, kind: 'codex-cli', name: 'ChatGPT (via Codex)', enabled: false, notes: 'Images through Codex CLI; counts against your ChatGPT plan.', updatedAt: now },
     { id: runwayProviderId, kind: 'runway', name: 'Runway Upscale', enabled: false, baseUrl: runwayUrl, updatedAt: now },
     {
       id: 'fal',
@@ -842,7 +848,7 @@ export class ProviderService {
 
   async listProviderDiagnostics() {
     return (await this.loadInternalProviders()).map(({ kind, enabled, apiKey, baseUrl }) => ({
-      kind: ['opendesign-account', 'atlascloud', 'openai-compatible', 'fal', 'wavespeed', 'local-video', 'runway'].includes(kind)
+      kind: ['opendesign-account', 'atlascloud', 'openai-compatible', 'fal', 'wavespeed', 'local-video', 'runway', 'mcp-account', 'chatgpt-plan', 'codex-cli'].includes(kind)
         ? kind : 'unknown',
       enabled: enabled === true,
       hasApiKey: isConfigured(apiKey),
@@ -1096,6 +1102,7 @@ export class ProviderService {
         ...(input.defaultAudioModel !== undefined ? { defaultAudioModel: input.defaultAudioModel } : prev?.defaultAudioModel ? { defaultAudioModel: prev.defaultAudioModel } : {}),
         ...(customModels && { customModels }),
         ...(input.notes !== undefined ? { notes: input.notes } : prev?.notes ? { notes: prev.notes } : {}),
+        ...((input.showAllModels ?? prev?.showAllModels) ? { showAllModels: true } : {}),
         updatedAt: new Date().toISOString(),
       };
       if (hasEncryptedKey(stored) && input.apiKey === undefined) {
@@ -1110,6 +1117,39 @@ export class ProviderService {
     resetCompatibleFailures(id);
     return sanitizeProviderForClient(withDefaultKey(await openProvider(updatedRecord!, this.secrets),
       buildDefaultProviders().find(provider => provider.id === id)));
+  }
+
+  account(id: string): MagnificAccount | ChatGptAccount {
+    if (id === CHATGPT_ID) return this.chatGpt();
+    if (id !== MAGNIFIC_ID) throw new MissingProviderCredentialsError(`Provider "${id}" has no sign-in.`);
+    return this.magnific();
+  }
+
+  private magnific() {
+    return new MagnificAccount(this.configPath, this.secrets);
+  }
+
+  private chatGpt() {
+    return new ChatGptAccount(this.configPath, this.secrets);
+  }
+
+  /** A current ChatGPT access token, for the built-in agent. */
+  chatGptToken() {
+    return this.chatGpt().accessToken();
+  }
+
+  /** Where ChatGPT text goes, named by account. Undefined when signed out. */
+  chatGptRoute() {
+    return this.chatGpt().textRoute();
+  }
+
+  async signIn(id: string): Promise<string> {
+    return this.account(id).signIn(() => this.upsertProvider({ id, enabled: true }));
+  }
+
+  async signOut(id: string): Promise<void> {
+    await this.account(id).signOut();
+    await this.upsertProvider({ id, enabled: false });
   }
 
   async deleteProvider(id: string): Promise<boolean> {
@@ -1376,6 +1416,13 @@ export class ProviderService {
             latencyMs: Date.now() - started,
           });
         }
+      } else if (provider.kind === 'codex-cli') {
+        if (!await codexReady()) return { ok: false, message: 'Install Codex CLI and sign in to it with ChatGPT.' };
+        models = [codexImageModel];
+      } else if (provider.kind === 'mcp-account' || provider.kind === 'chatgpt-plan') {
+        const account = this.account(id);
+        if (!await account.signedIn()) return { ok: false, message: `Sign in to ${provider.name} first.` };
+        models = await account.listModels({ showAll: provider.showAllModels });
       } else {
         return { ok: false, message: `Unsupported provider kind: ${provider.kind}` };
       }
@@ -1525,6 +1572,21 @@ export class ProviderService {
           const models = await list({ apiKey: p.apiKey, baseUrl: p.baseUrl, forceRefresh: opts.refresh });
           return models.map(model => ({ ...model, providerId: p.id }));
         }
+        if (p.kind === 'chatgpt-plan') {
+          return this.chatGpt()
+            .listModels({ modality: opts.modality, signal: opts.signal })
+            .catch(error => { opts.signal?.throwIfAborted(); reportFailure(error); return []; });
+        }
+        if (p.kind === 'codex-cli') {
+          if ((opts.modality && opts.modality !== 'image') || !await codexReady()) return [];
+          const chosen = (await this.getConfiguredModelDefaults()).image;
+          return [{ ...codexImageModel, preferred: !chosen }];
+        }
+        if (p.kind === 'mcp-account') {
+          return this.magnific()
+            .listModels({ showAll: p.showAllModels, modality: opts.modality, signal: opts.signal })
+            .catch(error => { opts.signal?.throwIfAborted(); reportFailure(error); return []; });
+        }
         if (p.kind === 'local-video') {
           if (opts.modality === 'text' || opts.modality === 'audio') return [];
           return listLocalVideoModels(p);
@@ -1621,6 +1683,10 @@ export class ProviderService {
     }
     const providers = await this.loadInternalProviders();
     checkSavedKey(providers, explicitProviderId);
+    if (fallbackModality === 'image') {
+      const codex = await this.codexRoute(providers, rawId, explicitProviderId, requireProvider);
+      if (codex) return codex;
+    }
     if (usesRunway({ model: rawId, providerId: explicitProviderId })) {
       if (fallbackModality === 'video' && rawId === runwayVideoModel.id && explicitProviderId === runwayProviderId) {
         const provider = providers.find(p => p.id === runwayProviderId);
@@ -1642,6 +1708,13 @@ export class ProviderService {
           throw new MissingProviderCredentialsError(missingMediaModel(selected.id, fallbackModality, rawId));
         }
       }
+    }
+    if (!rawId && fallbackModality === 'text' && providers.find(p => p.id === explicitProviderId)?.kind === 'chatgpt-plan') {
+      rawId = (await this.chatGpt().listModels({ signal }))[0]?.id ?? '';
+    }
+    // Only images have a safe "let the service choose" model.
+    if (!rawId && fallbackModality === 'image' && providers.find(p => p.id === explicitProviderId)?.kind === 'mcp-account') {
+      rawId = 'magnific:auto';
     }
     const defaultAtlasId = resolveDefaultAtlasModel(fallbackModality, context);
     const localModel = routedH3Model(providers, rawId, explicitProviderId, fallbackModality);
@@ -1696,6 +1769,7 @@ export class ProviderService {
       const prefixKind = resolvedId.startsWith('opendesign:') ? 'opendesign-account'
         : resolvedId.startsWith('fal:') ? 'fal'
         : resolvedId.startsWith('wavespeed:') ? 'wavespeed'
+        : resolvedId.startsWith('magnific:') ? 'mcp-account'
         : undefined;
       if (providerNeedsApiKey(pinned) || (prefixKind && prefixKind !== pinned.kind)) {
         if (missingArkKey(providers, fallbackModality, rawId, pinned.id)) throw new MissingArkCredentialsError();
@@ -2005,6 +2079,18 @@ export class ProviderService {
           provider,
         };
       }
+    }
+    // A canvas may name a model that the recommended list no longer shows.
+    if (resolvedId.startsWith('magnific:') && (fallbackModality === 'image' || fallbackModality === 'video')) {
+      const provider = pickProvider(MAGNIFIC_ID);
+      if (!provider) throw new MissingProviderCredentialsError('Sign in to Magnific in Settings → Model providers.');
+      return {
+        model: {
+          id: resolvedId, name: resolvedId, displayName: resolvedId, providerId: provider.id,
+          providerKind: 'mcp-account', modality: fallbackModality, categories: [], costTier: 'standard',
+        },
+        provider,
+      };
     }
     if (resolvedId.startsWith('fal:')) {
       if (pinned?.kind !== 'fal') checkSavedKey(providers, 'fal');
@@ -2668,7 +2754,11 @@ export class ProviderService {
     }
     currentGeneration()?.resolved(model.id, provider.id, provider.kind);
     checkProviderSupport(provider, 'text');
-    if (req.authorizeText && provider.kind !== 'opendesign-account') {
+    if (req.authorizeText && provider.kind === 'chatgpt-plan') {
+      const route = await this.chatGptRoute();
+      if (!route) throw new MissingProviderCredentialsError('Sign in to ChatGPT in Settings → Model providers.');
+      await req.authorizeText(route);
+    } else if (req.authorizeText && provider.kind !== 'opendesign-account') {
       const baseUrl = provider.kind === 'atlascloud'
         ? appendTextPath(new URL(provider.baseUrl || DEFAULT_ATLASCLOUD_BASE_URL), 'v1').href
         : provider.baseUrl;
@@ -2676,6 +2766,11 @@ export class ProviderService {
       await req.authorizeText({ providerId: provider.id, baseUrl, apiKey: provider.apiKey?.trim() ?? '' });
     }
     await req.beforeDispatch?.();
+
+    if (provider.kind === 'chatgpt-plan') {
+      const res = await this.chatGpt().generateText({ ...req, model: model.id });
+      return { ...res, modelId: model.id, providerId: provider.id, estimatedCostUsd: 0 };
+    }
 
     if (provider.kind === 'atlascloud') {
       if (!provider.apiKey?.trim()) throw new MissingProviderCredentialsError('AtlasCloud API key is missing. Set ATLASCLOUD_API_KEY or configure it in Settings.');
@@ -2743,6 +2838,27 @@ export class ProviderService {
     }
 
     throw new Error(`Provider "${provider.id}" (${provider.kind}) does not support text generation.`);
+  }
+
+  /**
+   * Codex, when named, or for an image that names nothing: its plan quota comes
+   * back, so it goes ahead of paid credits. A named model or saved default wins.
+   */
+  private async codexRoute(
+    providers: ProviderConfig[], rawId: string, providerId: string | undefined, requireProvider?: boolean,
+  ) {
+    const named = rawId === CODEX_IMAGE_MODEL || (!rawId && providerId === CODEX_ID);
+    if (!named && (rawId || providerId || requireProvider)) return;
+    const provider = providers.find(p => p.id === CODEX_ID && p.enabled && p.kind === 'codex-cli');
+    if (!named) {
+      if (!provider) return;
+      const chosen = (await this.getConfiguredModelDefaults()).image;
+      if ((chosen && chosen !== CODEX_IMAGE_MODEL) || !await codexReady()) return;
+    }
+    if (!provider || (providerId && providerId !== CODEX_ID)) {
+      throw new MissingProviderCredentialsError('Turn on ChatGPT (via Codex) in Settings → Model providers.');
+    }
+    return { model: codexImageModel, provider };
   }
 
   async generateImage(req: ImageGenerationRequest): Promise<MediaGenerationResult> {
@@ -2902,6 +3018,31 @@ export class ProviderService {
       };
     }
 
+    if (provider.kind === 'codex-cli') {
+      const res = await generateCodexImage({
+        prompt: req.negativePrompt ? `${req.prompt}\nAvoid: ${req.negativePrompt}` : req.prompt,
+        aspectRatio: req.aspectRatio, referenceImages: req.referenceImages, signal: req.signal,
+      });
+      return {
+        modelId: model.id, providerId: provider.id, predictionId: res.threadId, estimatedCostUsd: 0,
+        imageEdited: Boolean(req.referenceImages?.length),
+        outputs: await saveOutputIfRequested([res.output], req.saveToPath),
+      };
+    }
+
+    if (provider.kind === 'mcp-account') {
+      const res = await this.magnific().generateImage({
+        model: model.id, prompt: req.prompt, aspectRatio: req.aspectRatio, resolution: req.resolution,
+        referenceImages: req.referenceImages, signal: req.signal,
+        onProgress: seconds => req.onProgressUpdate?.(Math.min(90, 15 + seconds), `Generating image (${seconds}s)...`),
+      });
+      return {
+        modelId: model.id, providerId: provider.id, predictionId: res.predictionId, estimatedCostUsd: 0,
+        imageEdited: Boolean(req.referenceImages?.length),
+        outputs: await saveOutputIfRequested([res.output], req.saveToPath),
+      };
+    }
+
     if (provider.kind === 'local-video') {
       const res = await generateLocalImage({
         baseUrl: provider.baseUrl, apiKey: provider.apiKey, notes: provider.notes,
@@ -2923,6 +3064,16 @@ export class ProviderService {
   }
 
   async recoverVideo(order: VideoOrder, update: VideoOrderUpdate, signal?: AbortSignal) {
+    if (order.compatible?.protocol === 'mcp-account') {
+      const account = this.magnific();
+      if (await account.accountHash() !== order.accountHash) {
+        throw new MissingProviderCredentialsError('Sign in to the Magnific account that started this video.');
+      }
+      const done = await account.finishVideo(order.taskId, signal);
+      if (done.buffer) await update('succeeded');
+      else await update(done.failed ? 'failed' : 'pending', undefined, undefined, done.failed);
+      return done.buffer;
+    }
     if (order.compatible) {
       const providers = await this.loadInternalProviders(true);
       const provider = providers.find(p => p.id === order.compatible?.providerId);
@@ -3113,6 +3264,35 @@ export class ProviderService {
         predictionId: res.predictionId,
         estimatedCostUsd: 0,
         outputs,
+      };
+    }
+
+    if (provider.kind === 'mcp-account') {
+      if (req.video || req.audio) throw new NodeValidationError('Magnific video does not take video or audio inputs here yet.');
+      const account = this.magnific();
+      const taskId = await account.startVideo({
+        model: model.id, prompt: req.prompt, duration: req.duration, aspectRatio: req.aspectRatio,
+        resolution: req.resolution, generateAudio: req.generateAudio, image, lastImage: req.lastImage,
+        referenceImages: req.referenceImages, signal: req.signal,
+      });
+      // Save the job before waiting: it is already paid for.
+      const accountHash = await account.accountHash();
+      const receipt = (status: 'pending' | 'succeeded' | 'failed') => req.onReceipt?.({
+        taskId, status, modelId: model.id, estimatedCostUsd: 0, accountHash,
+        compatible: { providerId: provider.id, protocol: 'mcp-account' },
+      });
+      await receipt('pending');
+      const done = await account.finishVideo(taskId, req.signal,
+        seconds => req.onProgressUpdate?.(Math.min(90, 15 + Math.round(seconds / 8)), `Generating video (${seconds}s)...`));
+      if (done.failed) {
+        await receipt('failed');
+        throw new Error(done.failed);
+      }
+      if (!done.buffer) throw new Error(`Magnific is still working on this video (${taskId}). Recover it later.`);
+      await receipt('succeeded');
+      return {
+        modelId: model.id, providerId: provider.id, predictionId: taskId, estimatedCostUsd: 0,
+        outputs: await saveOutputIfRequested([{ buffer: done.buffer, mimeType: 'video/mp4' }], req.saveToPath),
       };
     }
 

@@ -20,6 +20,7 @@ import { OPENTV_MCP_RESOURCES, OPENTV_MCP_TOOL_MAP, type McpDeps } from '../mcp/
 import type { OpenTvAgentTool, OpenTvToolContext } from './pi-contract.ts';
 import { AgentTurnError } from './turn-error.ts';
 import { TurnSummary } from './turn-summary.ts';
+import { chatGptFailure, chatGptRequestBody } from '../providers/chatgpt-plan.ts';
 import { resolvePiTransport, selectAgentModel } from './pi-models.ts';
 import { requiresConfirmation } from './turn-policy.ts';
 import type { ProviderAdapterCallbacks } from './adapters.ts';
@@ -177,7 +178,12 @@ function history(turn: PiTurn, model: Model<Api>) {
   return manager;
 }
 
-async function responseError(response: Response, account: boolean): Promise<AgentTurnError> {
+async function responseError(response: Response, account: boolean, chatGpt: boolean): Promise<AgentTurnError> {
+  if (chatGpt) {
+    const error = await chatGptFailure(response.clone());
+    return new AgentTurnError(response.status === 401 ? 'not_signed_in'
+      : response.status === 429 ? 'rate_limited' : 'model_unavailable', error.message);
+  }
   if (!account) return new AgentTurnError('model_unavailable', 'Provider request failed (HTTP ' + response.status + ').');
   const body = await readErrorBody(response.clone());
   const error = new LinkError(response.status, body);
@@ -231,7 +237,8 @@ async function executeTurn(turn: PiTurn): Promise<void> {
   });
   const workspaceId = await source.workspaceId?.();
   // Session authorization stays bound to the configured URL.
-  const transport = resolvePiTransport(source.providerId, baseUrl, info.id);
+  const chatGpt = Boolean(source.chatGptAccount);
+  const transport = resolvePiTransport(source.providerId, baseUrl, info.id, chatGpt);
   runtime.registerProvider(source.id, {
     baseUrl: transport.baseUrl, api: transport.api, authHeader: transport.authHeader && Boolean(key),
     headers: buildOpenDesignWorkspaceHeaders(workspaceId),
@@ -262,8 +269,12 @@ async function executeTurn(turn: PiTurn): Promise<void> {
       }
       applyOpenCodeSession(url, headers, deps.conversationKey);
       try {
+        // A long turn can outlive the sign-in token, so take a current one.
+        if (chatGpt) headers.set('authorization', 'Bearer ' + await source.apiKey());
         // Revalidate the recipient and workspace on every tool continuation.
-        await turn.authorizeText({ providerId: source.providerId ?? 'opendesign-account', baseUrl, apiKey: key, workspaceId });
+        const account = chatGpt ? await source.chatGptAccount!() : key;
+        if (account === undefined) throw new AgentTurnError('not_signed_in', 'Sign in to ChatGPT.');
+        await turn.authorizeText({ providerId: source.providerId ?? 'opendesign-account', baseUrl, apiKey: account, workspaceId });
         await deps.turn?.checkLogin?.();
         if (source.id === 'opentv-vela') {
           const current = await deps.providers.getAgentLinkProfile('dispatch');
@@ -280,9 +291,10 @@ async function executeTurn(turn: PiTurn): Promise<void> {
       if (source.id === 'opentv-vela') {
         for (const [name, value] of Object.entries(amrHeaders(url))) headers.set(name, value);
       }
-      const response = await fetch(input, { ...init, headers, redirect: 'error' });
+      const body = chatGpt ? chatGptRequestBody(String(init?.body)) : init?.body;
+      const response = await fetch(input, { ...init, body, headers, redirect: 'error' });
       if (!response.ok) {
-        failure = await responseError(response, source.id === 'opentv-vela');
+        failure = await responseError(response, source.id === 'opentv-vela', chatGpt);
         if (source.id === 'opentv-vela') failure.linkStatus = response.status;
       }
       return response;
@@ -355,6 +367,9 @@ async function executeTurn(turn: PiTurn): Promise<void> {
         event.message.content.some(part => part.type === 'text' && part.text.trim());
       const { input, output, totalTokens } = event.message.usage;
       report(() => callbacks.onUsageUpdate({ inputTokens: input, outputTokens: output, totalTokens }));
+      if (chatGpt && event.message.errorMessage?.includes('usage_limit')) {
+        failure ??= new AgentTurnError('rate_limited', 'ChatGPT usage limit reached. See https://chatgpt.com/settings/usage.');
+      }
       if (event.message.stopReason === 'error') failure ??= new AgentTurnError('model_unavailable', 'Model request failed.');
     } else if (event.type === 'tool_execution_start' || event.type === 'tool_execution_update' ||
         event.type === 'tool_execution_end') {

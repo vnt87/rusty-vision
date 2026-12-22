@@ -64,3 +64,22 @@ Status: accepted (2026-12-22); amends ADR-006
 Context: the user wants installed agent apps found and connected without editing files.
 Decision: `rust/desktop/apps.mjs` runs with the user's real environment and writes a `rustyvision` MCP entry and the bundled skills only when Install is pressed. It reuses the original's detection, config patching and transactions; the original installer is not used, because its launcher bypasses the running app. Entries and skill files that RustyVision did not write are left alone.
 Consequences: OpenTV's installer treats skills installed by RustyVision as someone else's, and the other way round.
+
+## ADR-012: Sign in to Magnific instead of pasting a key
+Status: accepted (2026-12-22)
+Context: users want to spend the credits they already have. Tested on 2026-12-22: `mcp.magnific.com` lets a desktop app register itself and sign in with a loopback redirect and PKCE; one image on Auto cost 80 credits.
+Decision: a `mcp-account` provider calls Magnific's hosted MCP server. Tokens are sealed like API keys, so only the desktop app can sign in. A generation is submitted once and never retried, and a video job id is saved before waiting. Models Magnific marks as recommended are listed unless "Show all models" is on. Image and video only for now.
+Consequences: the model lists and tool shapes are Magnific's to change. ElevenLabs is not built: it needs a hosted client ID file.
+
+## ADR-013: Sign in with ChatGPT for text
+Status: accepted (2026-12-22)
+Context: users want their ChatGPT plan without installing Codex. Tested on 2026-12-22: the open-source preview granted `chatgpt.tokens.use.direct` to a self-registered loopback app, and one Responses request succeeded.
+Decision: a `chatgpt-plan` provider calls `/v1/responses` with `store: false` and `stream: true`. The issued client id is kept through sign-out; tokens are sealed and revoked on sign-out. A failed request is not retried or moved to another paid route. The ID token's signature is not checked: it comes straight from the token endpoint over TLS.
+The built-in agent uses the same sign-in through the Responses API: each request gets a current token and is reshaped at the transport boundary (system text to `instructions`, no sampling or length fields), and consent is bound to the account rather than the token. An agent request that names no model uses the plan only when no other provider can serve it.
+Consequences: text only. An agent turn makes many requests, so it spends the plan faster than text nodes. It is a preview that OpenAI can change or close, and its eligibility rules are not published.
+
+## ADR-014: ChatGPT images through Codex CLI
+Status: accepted (2026-12-22)
+Context: users want image generation on their ChatGPT plan. Sign in with ChatGPT lists image generation as unsupported. Tested on 2026-12-22: `codex exec` with `$imagegen` made an image and saved it under `$CODEX_HOME/generated_images/<thread id>`.
+Decision: a `codex-cli` provider, off until the user turns it on, offers one image model when Codex is signed in with ChatGPT. Codex runs read-only, in an empty folder, without the user's config or rules. It serves an image that names no model unless the user saved another default, and new image nodes take it. A failure is not retried or moved to a paid provider.
+Consequences: size and aspect ratio are only requests in the prompt. It depends on Codex's output folder layout, which is not a documented interface.

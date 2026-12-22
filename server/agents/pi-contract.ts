@@ -70,5 +70,10 @@ export interface AgentModelSource {
   baseUrl(): Promise<string | undefined>;
   apiKey(): Promise<string | undefined>;
   workspaceId?(): Promise<string | undefined>;
+  /**
+   * Set for Sign in with ChatGPT: it takes Responses requests, and its key
+   * rotates, so consent is bound to this account name instead.
+   */
+  chatGptAccount?(): Promise<string | undefined>;
   listModels(signal?: AbortSignal): Promise<AgentModelInfo[]>;
 }

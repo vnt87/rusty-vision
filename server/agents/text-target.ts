@@ -93,6 +93,11 @@ export async function currentTextTarget(providers: ProviderService, providerId: 
       providerId, baseUrl, apiKey: profile.runtimeKey, workspaceId: profile.workspaceId,
     }, identity.owner);
   }
+  if (provider.kind === 'chatgpt-plan') {
+    // The token rotates; the account it belongs to does not.
+    const route = await providers.chatGptRoute();
+    return route ? describeTextTarget(providers.configPath, route, route.apiKey) : null;
+  }
   if (provider.kind !== 'openai-compatible' && provider.kind !== 'atlascloud') return null;
   const apiKey = await providers.getAgentProviderApiKey(provider);
   const baseUrl = provider.kind === 'atlascloud'

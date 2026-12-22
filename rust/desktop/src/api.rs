@@ -9,8 +9,8 @@ use serde_json::{Value, json};
 use crate::{
     edits::Edit,
     model::{
-        Asset, Canvas, CanvasSummary, Job, Material, Model, Project, Provider, Session, Skill,
-        Specs, Template,
+        Account, Asset, Canvas, CanvasSummary, Job, Material, Model, Project, Provider, Session,
+        Skill, Specs, Template,
     },
     story::Story,
     timeline::Timeline,
@@ -657,6 +657,26 @@ impl Api {
 
     pub fn set_provider_enabled(&self, id: &str, enabled: bool) -> Result<()> {
         let body = json!({ "id": id, "enabled": enabled });
+        self.post::<Value>("/providers", &body, "provider")?;
+        Ok(())
+    }
+
+    pub fn account(&self, provider: &str) -> Result<Account> {
+        self.get(&format!("/providers/{provider}/account"), "account")
+    }
+
+    /// Returns the sign-in page to open in the browser.
+    pub fn sign_in(&self, provider: &str) -> Result<String> {
+        self.post(&format!("/providers/{provider}/sign-in"), &json!({}), "url")
+    }
+
+    pub fn sign_out(&self, provider: &str) -> Result<()> {
+        self.post::<Value>(&format!("/providers/{provider}/sign-out"), &json!({}), "")?;
+        Ok(())
+    }
+
+    pub fn set_show_all_models(&self, id: &str, on: bool) -> Result<()> {
+        let body = json!({ "id": id, "showAllModels": on });
         self.post::<Value>("/providers", &body, "provider")?;
         Ok(())
     }

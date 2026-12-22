@@ -532,3 +532,16 @@ Installing…|Đang cài đặt…
 Updating…|Đang cập nhật…
 Uninstalling…|Đang gỡ cài đặt…
 Install adds RustyVision to the app's settings and copies its skills. Other settings stay as they are.|Cài đặt sẽ thêm RustyVision vào cấu hình của ứng dụng và sao chép các kỹ năng. Các cấu hình khác được giữ nguyên.
+Sign in with {}|Đăng nhập bằng {}
+Sign out|Đăng xuất
+Sign in to use the credits on your own account.|Đăng nhập để dùng tín dụng trong tài khoản của bạn.
+Waiting for the browser…|Đang chờ trình duyệt…
+Try again|Thử lại
+Show all models|Hiện tất cả mô hình
+{} · {} credits left|{} · còn {} tín dụng
+{} credits left|Còn {} tín dụng
+Continue with {}|Tiếp tục với {}
+Sign in to use your ChatGPT plan for text.|Đăng nhập để dùng gói ChatGPT của bạn cho văn bản.
+Text requests count against your ChatGPT plan.|Yêu cầu văn bản được tính vào gói ChatGPT của bạn.
+Usage|Mức sử dụng
+Images through Codex CLI, on your ChatGPT plan. Sign in to Codex first.|Tạo ảnh qua Codex CLI, dùng gói ChatGPT của bạn. Hãy đăng nhập Codex trước.

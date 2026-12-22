@@ -16,6 +16,12 @@
   ],
   "overrides": [
     {
+      "files": ["server/providers/mcp-account.test.ts", "server/providers/chatgpt-plan.test.ts"],
+      "rules": {
+        "od/no-process-env": "off"
+      }
+    },
+    {
       "files": ["web/src/api/client.ts"],
       "rules": {
         "od/no-raw-fetch": "off",

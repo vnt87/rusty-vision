@@ -76,6 +76,7 @@ export function mediaType(req: Request) {
 // Match Hono's registered patterns, never user-supplied project IDs.
 const optionalBodies = new Set([
   '/projects/:id/canvases/:cid/media-health', '/providers/:id/test',
+  '/providers/:id/sign-in', '/providers/:id/sign-out',
   '/projects/:id/export', '/jobs/:jid/cancel', '/templates/refresh', '/account/logout', '/local-h3/stop',
   '/agents/:id/inspect', '/projects/:id/video-orders/:orderId/recover',
   '/projects/:id/canvases/:cid/nodes/:nid/takes/:index',

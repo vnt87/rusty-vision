@@ -10,15 +10,19 @@ use rustyvision::i18n::{self, t, tf};
 use rustyvision::prefs;
 use rustyvision::{
     api::Api,
-    model::{Model, Provider},
+    model::{Account, Model, Provider},
     sidecar::DataDirs,
 };
 use serde_json::{Value, json};
+use std::time::Duration;
 
 use super::theme::{self, ACTIVE, MUTED, TEXT};
 
 /// Providers the server lists by itself; removing one would only confuse.
-const BUILT_IN: [&str; 11] = [
+const BUILT_IN: [&str; 14] = [
+    "codex",
+    "chatgpt",
+    "magnific",
     "atlascloud",
     "runway_upscale",
     "fal",
@@ -55,6 +59,8 @@ struct Row {
     model: Entity<InputState>,
     modality: &'static str,
     status: SharedString,
+    /// Set for providers that are signed in to, once the server has answered.
+    account: Option<Account>,
 }
 
 pub struct Settings {
@@ -68,6 +74,16 @@ pub struct Settings {
     new_url: Entity<InputState>,
     status: SharedString,
 }
+
+/// The kinds of provider that are signed in to instead of given a key.
+const SIGN_IN: [&str; 2] = ["mcp-account", "chatgpt-plan"];
+const CHATGPT: &str = "chatgpt-plan";
+/// Runs through a command-line tool, so it has no key or address.
+const CODEX: &str = "codex-cli";
+const CHATGPT_USAGE: &str = "https://chatgpt.com/settings/usage";
+/// How often and how long to ask whether the browser sign-in has finished.
+const POLL: Duration = Duration::from_secs(2);
+const POLLS: u32 = 150;
 
 /// A choice kept by this app alone.
 fn local(
@@ -160,6 +176,7 @@ impl Settings {
                                         ))
                                     }),
                                     modality: "video",
+                                    account: None,
                                     status: provider
                                         .credential_error
                                         .clone()
@@ -169,6 +186,7 @@ impl Settings {
                                 }
                             })
                             .collect();
+                        this.load_accounts(cx);
                     }
                     Err(error) => this.status = format!("{error:#}").into(),
                 }
@@ -176,6 +194,177 @@ impl Settings {
             })
         })
         .detach();
+    }
+
+    fn load_accounts(&mut self, cx: &mut Context<Self>) {
+        let ids: Vec<String> = self
+            .rows
+            .iter()
+            .filter(|row| SIGN_IN.contains(&row.provider.kind.as_str()))
+            .map(|row| row.provider.id.clone())
+            .collect();
+        for id in ids {
+            let api = self.api.clone();
+            cx.spawn(async move |this, cx| {
+                let asked = id.clone();
+                let answer = cx
+                    .background_spawn(async move { api.account(&asked) })
+                    .await;
+                this.update(cx, |this, cx| this.show_account(&id, answer, cx))
+            })
+            .detach();
+        }
+    }
+
+    fn show_account(&mut self, id: &str, answer: anyhow::Result<Account>, cx: &mut Context<Self>) {
+        let Some(row) = self.rows.iter_mut().find(|row| row.provider.id == id) else {
+            return;
+        };
+        match answer {
+            Ok(account) => {
+                row.status = account.error.clone().unwrap_or_default().into();
+                row.account = Some(account);
+            }
+            Err(error) => row.status = format!("{error:#}").into(),
+        }
+        cx.notify();
+    }
+
+    /// Opens the provider's sign-in page, then waits for the server to hear back.
+    fn sign_in(&mut self, id: String, window: &mut Window, cx: &mut Context<Self>) {
+        let api = self.api.clone();
+        cx.spawn_in(window, async move |this, cx| {
+            let (asking, asked) = (api.clone(), id.clone());
+            let page = cx
+                .background_spawn(async move { asking.sign_in(&asked) })
+                .await;
+            let page = match page {
+                Ok(page) => page,
+                Err(error) => {
+                    return this.update(cx, |this, cx| this.show_account(&id, Err(error), cx));
+                }
+            };
+            this.update(cx, |this, cx| {
+                cx.open_url(&page);
+                let waiting = Account {
+                    pending: true,
+                    ..Default::default()
+                };
+                this.show_account(&id, Ok(waiting), cx);
+            })?;
+            for _ in 0..POLLS {
+                cx.background_executor().timer(POLL).await;
+                let (asking, asked) = (api.clone(), id.clone());
+                let answer = cx
+                    .background_spawn(async move { asking.account(&asked) })
+                    .await;
+                if !matches!(&answer, Ok(account) if account.pending) {
+                    let done = matches!(&answer, Ok(account) if account.signed_in);
+                    return this.update_in(cx, |this, window, cx| {
+                        // Signing in turns the provider on and adds its models.
+                        if done {
+                            this.reload(window, cx);
+                        } else {
+                            this.show_account(&id, answer, cx);
+                        }
+                    });
+                }
+            }
+            Ok(())
+        })
+        .detach();
+    }
+
+    fn account_row(&self, index: usize, row: &Row, cx: &mut Context<Self>) -> Div {
+        let id = row.provider.id.clone();
+        let line = div().flex().gap_2().items_center();
+        let note = |text: SharedString| div().text_sm().text_color(rgb(MUTED)).child(text);
+        let Some(account) = &row.account else {
+            return line.child(note(t("Loading…").into()));
+        };
+        if account.pending {
+            return line
+                .child(note(t("Waiting for the browser…").into()))
+                .child(
+                    Button::new(("sign-in", index))
+                        .label(t("Try again"))
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            this.sign_in(id.clone(), window, cx)
+                        })),
+                );
+        }
+        let chatgpt = row.provider.kind == CHATGPT;
+        if !account.signed_in {
+            let (hint, label) = if chatgpt {
+                (
+                    t("Sign in to use your ChatGPT plan for text."),
+                    tf("Continue with {}", &[&row.provider.name]),
+                )
+            } else {
+                (
+                    t("Sign in to use the credits on your own account."),
+                    tf("Sign in with {}", &[&row.provider.name]),
+                )
+            };
+            return line.child(div().flex_1().child(note(hint.into()))).child(
+                Button::new(("sign-in", index))
+                    .primary()
+                    .label(label)
+                    .on_click(
+                        cx.listener(move |this, _, window, cx| {
+                            this.sign_in(id.clone(), window, cx)
+                        }),
+                    ),
+            );
+        }
+        let sign_out = Button::new(("sign-out", index))
+            .label(t("Sign out"))
+            .on_click(cx.listener({
+                let id = id.clone();
+                move |this, _, window, cx| {
+                    let id = id.clone();
+                    this.run(window, cx, move |api| api.sign_out(&id));
+                }
+            }));
+        if chatgpt {
+            return line
+                .child(div().flex_1().child(note(
+                    t("Text requests count against your ChatGPT plan.").into(),
+                )))
+                .child(
+                    Button::new(("usage", index))
+                        .label(t("Usage"))
+                        .on_click(|_, _, cx| cx.open_url(CHATGPT_USAGE)),
+                )
+                .child(sign_out);
+        }
+        let balance = account.credits.map(|credits| {
+            let credits = format!("{credits:.0}");
+            match &account.plan {
+                Some(plan) => tf("{} · {} credits left", &[plan, &credits]),
+                None => tf("{} credits left", &[&credits]),
+            }
+        });
+        line.child(
+            div()
+                .flex_1()
+                .child(note(balance.unwrap_or_default().into())),
+        )
+        .child(note(t("Show all models").into()))
+        .child(
+            Switch::new(("show-all", index))
+                .checked(row.provider.show_all_models)
+                .on_click(cx.listener(move |this, on: &bool, window, cx| {
+                    let (id, on) = (id.clone(), *on);
+                    this.run(window, cx, move |api| api.set_show_all_models(&id, on));
+                })),
+        )
+        .child(
+            Button::new(("refresh", index))
+                .label(t("Refresh"))
+                .on_click(cx.listener(|this, _, _, cx| this.load_accounts(cx))),
+        )
+        .child(sign_out)
     }
 
     /// Runs one request, then reloads everything.
@@ -345,6 +534,9 @@ impl Settings {
             let id = row.provider.id.clone();
             let delete_id = id.clone();
             let custom = !BUILT_IN.contains(&row.provider.id.as_str());
+            let sign_in = SIGN_IN.contains(&row.provider.kind.as_str());
+            let signed_in = row.account.as_ref().is_some_and(|a| a.signed_in);
+            let codex = row.provider.kind == CODEX;
             out.push(
                 theme::panel()
                     .p_4()
@@ -383,7 +575,7 @@ impl Settings {
                                                 });
                                             }))
                                     }))
-                                    .child(
+                                    .children((!sign_in || signed_in).then(|| {
                                         Switch::new(("enabled", index))
                                             .checked(row.provider.enabled)
                                             .on_click(cx.listener(
@@ -393,11 +585,26 @@ impl Settings {
                                                         api.set_provider_enabled(&id, on)
                                                     });
                                                 },
-                                            )),
-                                    ),
+                                            ))
+                                    })),
                             ),
                     )
-                    .child(
+                    .children(sign_in.then(|| self.account_row(index, row, cx)))
+                    .children(codex.then(|| {
+                        div()
+                            .flex()
+                            .gap_2()
+                            .items_center()
+                            .child(div().flex_1().text_sm().text_color(rgb(MUTED)).child(t(
+                                "Images through Codex CLI, on your ChatGPT plan. Sign in to Codex first.",
+                            )))
+                            .child(Button::new(("test", index)).label(t("Test")).on_click(
+                                cx.listener(move |this, _, window, cx| {
+                                    this.save(index, true, window, cx);
+                                }),
+                            ))
+                    }))
+                    .children((!sign_in && !codex).then(|| {
                         div()
                             .flex()
                             .gap_2()
@@ -415,8 +622,8 @@ impl Settings {
                                 cx.listener(move |this, _, window, cx| {
                                     this.save(index, true, window, cx);
                                 }),
-                            )),
-                    )
+                            ))
+                    }))
                     .children(
                         (custom && row.provider.enabled).then(|| self.model_row(index, row, cx)),
                     )

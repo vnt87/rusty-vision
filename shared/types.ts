@@ -590,7 +590,10 @@ export type ProviderKind =
   | 'fal'
   | 'wavespeed'
   | 'local-video'
-  | 'local-agent';
+  | 'local-agent'
+  | 'mcp-account'
+  | 'chatgpt-plan'
+  | 'codex-cli';
 
 export interface ProviderConfig {
   credentialError?: 'KEYCHAIN_UNAVAILABLE' | 'API_KEY_UNREADABLE';
@@ -609,6 +612,17 @@ export interface ProviderConfig {
   customModels?: ModelDescriptor[];
   notes?: string;
   updatedAt?: string;
+  /** Sign-in providers list recommended models only, unless this is set. */
+  showAllModels?: boolean;
+}
+
+/** A provider the user signs in to instead of pasting a key. */
+export interface ProviderAccountStatus {
+  signedIn: boolean;
+  pending: boolean;
+  error?: string;
+  plan?: string;
+  credits?: number;
 }
 
 export interface ProviderEndpointExpectation {
@@ -657,6 +671,8 @@ import type { CompatibleModelInfo, ModelCapabilities } from './model-types.ts';
 export type { CompatibleModelDeclaration, CompatibleModelInfo, CompatibleProtocol, ModelCapabilities, ModelOutputProfile, VideoAudioCapability } from './model-types.ts';
 
 export interface ModelDescriptor extends ModelPricing {
+  /** New nodes take this model when the user has saved no default of this kind. */
+  preferred?: boolean;
   /** Compatible catalog provenance. Only the resolved top-level modes and capabilities are executable. */
   compatible?: CompatibleModelInfo;
   id: string;
