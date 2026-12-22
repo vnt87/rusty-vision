@@ -20,7 +20,7 @@ Goal: a Windows-only GPUI app that replaces the OpenTV Electron client, then a R
 | Interactive film | templates, blank, script and canvas import, story map, scene inspector, variables, choice conditions and effects, timed events, image and video generation, preview clips, check, player with hotspots, walking, prop dragging, countdowns and quick prompts, video and sound in the window, HTML and ZIP export |
 | Drama adaptation | story, video upload or link; breakdown, script draft with editable shots, canvas build; past breakdowns |
 | Voice input | push to talk in the agent composer: FFmpeg records, your transcription provider writes it out |
-| Connect apps | settings for Claude Code, Codex, Cursor, Claude Desktop, VS Code and others, over a local MCP bridge |
+| Connect apps | finds Claude Code, Claude Desktop, Codex, Cursor, VS Code, Antigravity, OpenCode and Hermes on this PC; installs or uninstalls RustyVision in each, with its skills, over a local MCP bridge; settings to copy for other apps |
 | Plugins | built-in skill cards, way to import projects |
 | Settings | provider keys (encrypted with Windows DPAPI), test, on/off, custom providers, declaring a model's type, default ratio, resolution and models, data folders, language, light, dark or system appearance, steer or queue a working agent, wheel zooms or pans the canvas |
 | Language and artwork | Vietnamese and English (`desktop/lang.txt`), following Windows unless chosen; the original's covers and banner stills on the hub pages and cards |
@@ -39,8 +39,8 @@ Checked against the real server: the tests generate image, text, video and audio
 - 3D director: flat shading without shadows, no drag gizmo handles (dragging the object turns or sizes it), no imported or generated models.
 - Interactive film: the walking character is a plain marker, not the original's drawn figures; no story tree in the player, no debugger, no online sharing. Prop dragging and quick prompts were not tried in the window.
 - `@` mentions are plain `@[name]` text, not the original's inline chips.
-- No online skill catalog sync or installing skills into other agents.
-- Settings lack the original's canvas scrollbar option, and Connect apps shows settings to copy instead of writing them for you.
+- No online skill catalog sync.
+- Settings lack the original's canvas scrollbar option.
 - The run review covers Run all and Run selected, not a single node's Generate button.
 - Agent replies arrive in one-second steps.
 - A fal key alone lists no models (the server's catalog returns none for it).

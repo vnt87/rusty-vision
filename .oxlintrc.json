@@ -43,6 +43,12 @@
       }
     },
     {
+      "files": ["rust/desktop/apps.mjs"],
+      "rules": {
+        "od/no-process-env": "off"
+      }
+    },
+    {
       "files": ["desktop/scripts/licenses.mjs"],
       "rules": {
         "od/no-cjk-literal": "off"

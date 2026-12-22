@@ -1,66 +1,99 @@
-//! What to paste into an outside agent so it can use RustyVision over MCP.
+//! Connects outside agent apps to RustyVision over MCP. `apps.mjs` does the
+//! work on their settings files.
 
-use std::path::Path;
+use std::{
+    path::{Path, PathBuf},
+    process::Command,
+};
 
+use anyhow::{Context as _, Result, anyhow};
+use serde::Deserialize;
 use serde_json::{Value, json};
 
-/// Each app and where its settings live.
-pub const APPS: [(&str, &str); 6] = [
-    ("Claude Code", "~/.claude.json"),
-    ("Codex CLI", "~/.codex/config.toml"),
-    ("Cursor", "~/.cursor/mcp.json"),
-    (
-        "Claude Desktop",
-        "%APPDATA%\\Claude\\claude_desktop_config.json",
-    ),
-    ("VS Code", ".vscode/mcp.json"),
-    ("Other", "any MCP host that runs a local command"),
-];
+use crate::sidecar::DataDirs;
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum Status {
+    NotConnected,
+    Connected,
+    /// Our entry, pointing at an older path.
+    NeedsUpdate,
+    /// Someone else's entry under our name.
+    Conflict,
+    Error,
+}
+
+#[derive(Clone, Debug, Deserialize)]
+pub struct App {
+    pub id: String,
+    pub name: String,
+    /// Its settings file.
+    pub path: String,
+    pub detected: bool,
+    pub status: Status,
+    pub error: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+pub struct Report {
+    pub apps: Vec<App>,
+    /// Skill folders left alone because they are not ours or were edited.
+    #[serde(default)]
+    pub skipped: usize,
+}
+
+fn script(name: &str) -> PathBuf {
+    // Development layout, as for the server itself.
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(name)
+}
 
 pub fn bridge_script() -> String {
-    // Development layout, as for the server itself.
-    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("mcp-bridge.mjs");
-    script.display().to_string()
+    script("mcp-bridge.mjs").display().to_string()
 }
 
-/// The text to add to the settings of `APPS[app]`.
-pub fn config(app: usize, node: &str, script: &str, connection: &Path) -> String {
+fn node() -> String {
+    std::env::var("RUSTYVISION_NODE").unwrap_or_else(|_| "node".to_owned())
+}
+
+/// `list`, or `connect` and `disconnect` with an app's id.
+pub fn command(dirs: &DataDirs, action: &str, app: Option<&str>) -> Command {
+    let mut command = Command::new(node());
+    command
+        .arg("--experimental-strip-types")
+        .arg(script("apps.mjs"))
+        .arg(&dirs.root)
+        .arg(dirs.connection())
+        .arg(action)
+        .args(app);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+    command
+}
+
+pub fn run(mut command: Command) -> Result<Report> {
+    let output = command
+        .output()
+        .context("Could not start Node.js. Install Node 22.19 or later.")?;
+    let body: Value = serde_json::from_slice(&output.stdout)
+        .with_context(|| String::from_utf8_lossy(&output.stderr).into_owned())?;
+    if let Some(error) = body["error"].as_str() {
+        return Err(anyhow!("{error}"));
+    }
+    Ok(serde_json::from_value(body)?)
+}
+
+/// The settings for an app that is not in the list.
+pub fn manual(dirs: &DataDirs) -> String {
     let args = [
         "--experimental-strip-types".to_owned(),
-        script.to_owned(),
-        connection.display().to_string(),
+        bridge_script(),
+        dirs.connection().display().to_string(),
     ];
-    let name = APPS.get(app).map_or("", |a| a.0);
-    if name == "Codex CLI" {
-        // TOML basic strings escape the same way as JSON strings.
-        let text = |value: &str| Value::from(value).to_string();
-        return format!(
-            "[mcp_servers.rustyvision]\ncommand = {}\nargs = [{}]\n",
-            text(node),
-            args.map(|a| text(&a)).join(", ")
-        );
-    }
-    let server = json!({ "type": "stdio", "command": node, "args": args });
-    let key = if name == "VS Code" {
-        "servers"
-    } else {
-        "mcpServers"
-    };
-    format!("{:#}", json!({ key: { "rustyvision": server } }))
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn each_app_gets_its_own_shape() {
-        let file = Path::new(r"C:\me\mcp.json");
-        let codex = config(1, "node", r"C:\bridge.mjs", file);
-        assert!(codex.contains(r#"args = ["--experimental-strip-types", "C:\\bridge.mjs""#));
-        let claude: Value = serde_json::from_str(&config(0, "node", "b.mjs", file)).unwrap();
-        assert_eq!(claude["mcpServers"]["rustyvision"]["command"], "node");
-        let code: Value = serde_json::from_str(&config(4, "node", "b.mjs", file)).unwrap();
-        assert!(code["servers"]["rustyvision"].is_object());
-    }
+    let server = json!({ "type": "stdio", "command": node(), "args": args });
+    format!("{:#}", json!({ "mcpServers": { "rustyvision": server } }))
 }

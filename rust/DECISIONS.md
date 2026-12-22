@@ -58,3 +58,9 @@ Status: accepted (2026-12-22)
 Context: this fork serves Vietnamese and English users and ships only the Rust client.
 Decision: remove the React web UI, the Electron app, their tests, docs, sample projects, the macOS voice companion and every other language. Server messages with no language switch are in English.
 Consequences: merging later upstream changes is hard, and porting a removed feature means reading it in `nexu-io/opentv`.
+
+## ADR-011: Connect apps writes agent settings on request
+Status: accepted (2026-12-22); amends ADR-006
+Context: the user wants installed agent apps found and connected without editing files.
+Decision: `rust/desktop/apps.mjs` runs with the user's real environment and writes a `rustyvision` MCP entry and the bundled skills only when Install is pressed. It reuses the original's detection, config patching and transactions; the original installer is not used, because its launcher bypasses the running app. Entries and skill files that RustyVision did not write are left alone.
+Consequences: OpenTV's installer treats skills installed by RustyVision as someone else's, and the other way round.

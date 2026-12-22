@@ -194,10 +194,8 @@ Drama Adaptation|Chuyển thể phim ngắn
 Turn a story or a reference video into a script and a canvas that shoots it.|Biến một câu chuyện hoặc video tham chiếu thành kịch bản và canvas để quay.
 Check my RustyVision setup and list the current projects.|Kiểm tra thiết lập RustyVision của tôi và liệt kê các dự án hiện có.
 Let an outside coding agent control RustyVision on this PC over MCP. RustyVision has to be open while the agent uses it.|Cho phép trợ lý lập trình bên ngoài điều khiển RustyVision trên máy này qua MCP. RustyVision phải đang mở trong khi trợ lý sử dụng.
-1. Add this to {}|1. Thêm nội dung này vào {}
 Copy settings|Sao chép cấu hình
 Settings copied.|Đã sao chép cấu hình.
-2. Restart {} and ask: {}|2. Khởi động lại {} và hỏi: {}
 Copy question|Sao chép câu hỏi
 Question copied.|Đã sao chép câu hỏi.
 Search assets|Tìm tài nguyên
@@ -513,3 +511,24 @@ down {}%|dọc {}%
 Changes a variable|Thay đổi biến
 Condition route|Rẽ nhánh theo điều kiện
 Timed events|Sự kiện theo thời gian
+Skill folders already there and left unchanged: {}.|Số thư mục kỹ năng đã có sẵn và được giữ nguyên: {}.
+Needs update|Cần cập nhật
+Has its own "rustyvision" entry, so it is left unchanged|Đã có mục "rustyvision" riêng nên được giữ nguyên
+Its settings file cannot be read|Không đọc được tệp cấu hình
+Update|Cập nhật
+Refresh|Làm mới
+No supported app was found on this PC.|Không tìm thấy ứng dụng được hỗ trợ trên máy này.
+Other app|Ứng dụng khác
+Add this to any MCP host that runs a local command.|Thêm nội dung này vào bất kỳ MCP host nào chạy được lệnh cục bộ.
+Installed. Restart {} and ask: {}|Đã cài đặt. Khởi động lại {} và hỏi: {}
+Uninstalled from {}.|Đã gỡ khỏi {}.
+Installed|Đã cài đặt
+Not installed|Chưa cài đặt
+Detected|Đã phát hiện
+Not detected|Không phát hiện
+Install|Cài đặt
+Uninstall|Gỡ cài đặt
+Installing…|Đang cài đặt…
+Updating…|Đang cập nhật…
+Uninstalling…|Đang gỡ cài đặt…
+Install adds RustyVision to the app's settings and copies its skills. Other settings stay as they are.|Cài đặt sẽ thêm RustyVision vào cấu hình của ứng dụng và sao chép các kỹ năng. Các cấu hình khác được giữ nguyên.

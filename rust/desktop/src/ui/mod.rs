@@ -142,12 +142,13 @@ impl Shell {
                     self.start = Some(start);
                 }
             },
-            Tab::Apps => {
-                if self.apps.is_none() {
+            Tab::Apps => match &self.apps {
+                Some(apps) => apps.update(cx, |apps, cx| apps.reload(cx)),
+                None => {
                     let dirs = self.dirs.clone();
-                    self.apps = Some(cx.new(|_| apps::Apps::new(dirs)));
+                    self.apps = Some(cx.new(|cx| apps::Apps::new(dirs, cx)));
                 }
-            }
+            },
             Tab::Plugins => {
                 if self.plugins.is_none() {
                     let plugins = cx.new(|cx| plugins::Plugins::new(api, cx));
