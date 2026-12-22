@@ -1,0 +1,515 @@
+Home|首页|ホーム|홈
+Projects|项目|プロジェクト|프로젝트
+Assets|资产|アセット|에셋
+Interactive|互动影游|インタラクティブ|인터랙티브
+Adaptation|短剧改编|ドラマ翻案|드라마 각색
+Connect apps|连接应用|アプリ連携|앱 연결
+Plugins|插件扩展|プラグイン|플러그인
+Templates|模板库|テンプレート|템플릿
+Skills|技能|スキル|스킬
+Settings|设置|設定|설정
+Current canvas|当前画布|現在のキャンバス|현재 캔버스
+Starting RustyVision…|正在启动 RustyVision…|RustyVision を起動中…|RustyVision 시작 중…
+RustyVision could not start|RustyVision 无法启动|RustyVision を起動できませんでした|RustyVision을 시작할 수 없습니다
+All|全部|すべて|전체
+Image|图片|画像|이미지
+Video|视频|動画|비디오
+Audio|音频|音声|오디오
+Script|脚本|台本|대본
+Text|文本|テキスト|텍스트
+Loading|加载中|読み込み中|불러오는 중
+Loading…|加载中…|読み込み中…|불러오는 중…
+Saving|保存中|保存中|저장 중
+Saved|已保存|保存済み|저장됨
+Saving…|保存中…|保存中…|저장 중…
+Saved.|已保存。|保存しました。|저장했습니다.
+Save|保存|保存|저장
+Saved {}|已保存 {}|{} を保存しました|{} 저장됨
+Not saved|未保存|未保存|저장 안 됨
+Not saved: {}|未保存：{}|保存できません: {}|저장 실패: {}
+Canvas not saved: {}|画布未保存：{}|キャンバスを保存できません: {}|캔버스 저장 실패: {}
+Delete|删除|削除|삭제
+Cancel|取消|キャンセル|취소
+Back|返回|戻る|뒤로
+Run|运行|実行|실행
+Stop|停止|停止|중지
+Open|打开|開く|열기
+Add|添加|追加|추가
+Remove|移除|取り除く|제거
+Dismiss|关闭|閉じる|닫기
+Connect|连接|接続|연결
+Import|导入|インポート|가져오기
+Test|测试|テスト|테스트
+Use|使用|使う|사용
+Allow|允许|許可|허용
+Deny|拒绝|拒否|거부
+Show|显示|表示|표시
+Hide|隐藏|非表示|숨기기
+On|开|オン|켜기
+Off|关|オフ|끄기
+Export film|导出成片|映像を書き出す|영상 내보내기
+Export video|导出视频|動画を書き出す|비디오 내보내기
+Export project|导出项目|プロジェクトを書き出す|프로젝트 내보내기
+Exporting…|导出中…|書き出し中…|내보내는 중…
+Exporting the video…|正在导出视频…|動画を書き出し中…|비디오 내보내는 중…
+Exporting the film…|正在导出成片…|映像を書き出し中…|영상 내보내는 중…
+Agent|智能体|エージェント|에이전트
+Add node|添加节点|ノードを追加|노드 추가
+Nodes|节点|ノード|노드
+Library|素材库|ライブラリ|라이브러리
+Storyboard|分镜|絵コンテ|스토리보드
+Editor|剪辑器|エディター|편집기
+3D scene|3D 场景|3D シーン|3D 장면
+Fit|适应画面|全体表示|화면 맞춤
+Keys|快捷键|ショートカット|단축키
+All projects|全部项目|すべてのプロジェクト|모든 프로젝트
+New canvas|新建画布|新規キャンバス|새 캔버스
+Duplicate canvas|复制画布|キャンバスを複製|캔버스 복제
+Delete canvas|删除画布|キャンバスを削除|캔버스 삭제
+Delete this canvas?|删除此画布？|このキャンバスを削除しますか？|이 캔버스를 삭제할까요?
+Its nodes and connections are removed.|其节点和连线会一并删除。|ノードと接続も削除されます。|노드와 연결도 삭제됩니다.
+Undo (Ctrl+Z)|撤销 (Ctrl+Z)|元に戻す (Ctrl+Z)|실행 취소 (Ctrl+Z)
+Redo (Ctrl+Y)|重做 (Ctrl+Y)|やり直す (Ctrl+Y)|다시 실행 (Ctrl+Y)
+Duplicate (Ctrl+D)|复制 (Ctrl+D)|複製 (Ctrl+D)|복제 (Ctrl+D)
+Delete (Del)|删除 (Del)|削除 (Del)|삭제 (Del)
+Select all|全选|すべて選択|모두 선택
+No files in this project yet.|此项目还没有文件。|このプロジェクトにはまだファイルがありません。|이 프로젝트에는 아직 파일이 없습니다.
+Drag the background to pan, scroll to zoom|拖动背景平移，滚动缩放|背景をドラッグで移動、スクロールで拡大縮小|배경을 끌어 이동, 스크롤로 확대/축소
+Drag from + to another node to connect|从 + 拖到另一个节点即可连接|+ から別のノードへドラッグして接続|+에서 다른 노드로 끌어 연결
+Ctrl+Z undo, Ctrl+Y redo|Ctrl+Z 撤销，Ctrl+Y 重做|Ctrl+Z 元に戻す、Ctrl+Y やり直し|Ctrl+Z 실행 취소, Ctrl+Y 다시 실행
+Ctrl+D duplicate, Delete remove|Ctrl+D 复制，Delete 删除|Ctrl+D 複製、Delete 削除|Ctrl+D 복제, Delete 삭제
+Esc clear the selection|Esc 取消选择|Esc 選択解除|Esc 선택 해제
+Play|播放|再生|재생
+Click another node to connect it.|点击另一个节点以连接。|接続するノードをクリックしてください。|연결할 다른 노드를 클릭하세요.
+Open storyboard|打开分镜|絵コンテを開く|스토리보드 열기
+Open storyboard · {} shots|打开分镜 · {} 个镜头|絵コンテを開く · {} ショット|스토리보드 열기 · {}개 샷
+Open video editor|打开视频剪辑器|動画エディターを開く|비디오 편집기 열기
+Open 3D director|打开 3D 导演台|3D ディレクターを開く|3D 디렉터 열기
+Image from a reference|参考图生成图片|参照画像から生成|참조 이미지로 생성
+From first and last frames|首尾帧生成|最初と最後のフレームから|첫·마지막 프레임으로
+From a first frame|首帧生成|最初のフレームから|첫 프레임으로
+From reference images|参考图生成|参照画像から|참조 이미지로
+{} selected|已选 {} 个|{} 件を選択中|{}개 선택됨
+Run selected|运行所选|選択を実行|선택 실행
+Duplicate selected|复制所选|選択を複製|선택 복제
+Delete selected|删除所选|選択を削除|선택 삭제
+Generate {} nodes? This may cost money.|生成 {} 个节点？可能会产生费用。|{} 個のノードを生成しますか？料金がかかる場合があります。|노드 {}개를 생성할까요? 비용이 발생할 수 있습니다.
+Run all|全部运行|すべて実行|모두 실행
+Zoom out|缩小|縮小|축소
+Zoom in|放大|拡大|확대
+Arrange nodes|整理节点|ノードを整列|노드 정렬
+An empty canvas. Choose Add node on the left to begin.|画布为空。点击左侧的“添加节点”开始。|空のキャンバスです。左の「ノードを追加」から始めてください。|빈 캔버스입니다. 왼쪽의 '노드 추가'로 시작하세요.
+Loading canvas…|正在加载画布…|キャンバスを読み込み中…|캔버스 불러오는 중…
+Describe what to make|描述你想生成的内容|作りたいものを説明してください|만들 내용을 설명하세요
+Every shot already has its nodes.|每个镜头都已有节点。|すべてのショットにノードがあります。|모든 샷에 이미 노드가 있습니다.
+Added pictures and clips for {} shots.|已为 {} 个镜头添加图片和视频节点。|{} ショットの画像と動画を追加しました。|{}개 샷의 그림과 클립을 추가했습니다.
+Write the story or add shots first.|请先编写故事或添加镜头。|先にストーリーを書くかショットを追加してください。|먼저 스토리를 쓰거나 샷을 추가하세요.
+Temporary file left behind: {}|临时文件未删除：{}|一時ファイルが残りました: {}|임시 파일이 남았습니다: {}
+Done. New files are under Assets.|完成。新文件在“资产”中。|完了しました。新しいファイルはアセットにあります。|완료. 새 파일은 에셋에 있습니다.
+Lost track of the job: {}|任务状态丢失：{}|ジョブを追跡できなくなりました: {}|작업 추적 실패: {}
+Pick a model on the selected nodes first.|请先为所选节点选择模型。|先に選択ノードのモデルを選んでください。|먼저 선택한 노드의 모델을 고르세요.
+Still saving. Run again in a moment.|仍在保存，请稍后再运行。|保存中です。少し待ってから実行してください。|저장 중입니다. 잠시 후 다시 실행하세요.
+A {} node cannot feed a {} node.|{} 节点无法连接到 {} 节点。|{} ノードは {} ノードに接続できません。|{} 노드는 {} 노드에 연결할 수 없습니다.
+Upload failed: {}|上传失败：{}|アップロード失敗: {}|업로드 실패: {}
+Connect or upload a first frame, then a last frame.|先连接或上传首帧，再添加尾帧。|最初のフレーム、次に最後のフレームを接続またはアップロードしてください。|첫 프레임과 마지막 프레임을 차례로 연결하거나 업로드하세요.
+Connect an image node, or upload a reference.|连接图片节点或上传参考图。|画像ノードを接続するか参照をアップロードしてください。|이미지 노드를 연결하거나 참조를 업로드하세요.
+Style|风格|スタイル|스타일
+Palette|色调|配色|색감
+Composition|构图|構図|구도
+Camera|镜头|カメラ|카메라
+Character|角色|キャラクター|캐릭터
+Text to image|文生图|テキストから画像|텍스트로 이미지
+Image to image|图生图|画像から画像|이미지로 이미지
+Text to video|文生视频|テキストから動画|텍스트로 비디오
+Image to video|图生视频|画像から動画|이미지로 비디오
+First and last frame|首尾帧|最初と最後のフレーム|첫·마지막 프레임
+Reference to video|参考生视频|参照から動画|참조로 비디오
+Speech|语音|読み上げ|음성
+Sound effect|音效|効果音|효과음
+Music|音乐|音楽|음악
+Disconnect|断开连接|接続を解除|연결 해제
+Take {}/{}|第 {}/{} 版|テイク {}/{}|테이크 {}/{}
+Mention a node or file|引用节点或文件|ノードやファイルを参照|노드나 파일 언급
+Select model|选择模型|モデルを選択|모델 선택
+Auto mode|自动模式|自動モード|자동 모드
+Ratio|比例|比率|비율
+Size|尺寸|サイズ|크기
+Default voice|默认音色|既定の声|기본 음성
+Generate|生成|生成|생성
+Output|输出|出力|출력
+No models for this node. Add a provider key in Settings.|没有可用模型。请在设置中添加服务商密钥。|使えるモデルがありません。設定でプロバイダーのキーを追加してください。|사용할 모델이 없습니다. 설정에서 제공업체 키를 추가하세요.
+Nothing to mention yet.|暂无可引用的内容。|参照できるものがありません。|언급할 항목이 없습니다.
+Aspect ratio|画面比例|アスペクト比|화면 비율
+Resolution|分辨率|解像度|해상도
+Duration|时长|長さ|길이
+Variations|生成数量|バリエーション|변형 수
+Sound|声音|音|소리
+Plan a storyboard from one sentence|一句话规划分镜|一文から絵コンテを作る|한 문장으로 스토리보드 구성
+Design the characters and locations|设计角色与场景|キャラクターと場所を設計|캐릭터와 장소 설계
+Fill in the canvas and prepare every shot|搭好画布并准备每个镜头|キャンバスを埋めて全ショットを準備|캔버스를 채우고 모든 샷 준비
+Read my local scripts and assets|读取我的本地脚本和素材|手元の台本と素材を読む|내 로컬 대본과 에셋 읽기
+Describe what you need|描述你的需求|必要なものを説明してください|필요한 것을 설명하세요
+Attach|添加附件|添付|첨부
+Attach files|添加文件|ファイルを添付|파일 첨부
+Model|模型|モデル|모델
+Speak (sent to your transcription provider)|语音输入（发送给你的转写服务商）|音声入力（文字起こしプロバイダーに送信）|음성 입력(전사 제공업체로 전송)
+Recording…|录音中…|録音中…|녹음 중…
+Use a skill|使用技能|スキルを使う|스킬 사용
+Send (Enter)|发送 (Enter)|送信 (Enter)|보내기 (Enter)
+Runs without asking|无需确认直接运行|確認せずに実行|묻지 않고 실행
+Asks before running|运行前先确认|実行前に確認|실행 전에 확인
+The agent can plan your whole film|智能体可以规划整部影片|エージェントが映像全体を構成します|에이전트가 영상 전체를 기획합니다
+New chat|新对话|新しいチャット|새 대화
+Chat history|对话记录|チャット履歴|대화 기록
+Working…|处理中…|処理中…|작업 중…
+Selected: {}|已选：{}|選択中: {}|선택: {}
+Paste a short story or a plot outline…|粘贴短篇故事或剧情梗概…|短い物語やあらすじを貼り付け…|단편이나 줄거리를 붙여 넣으세요…
+Or describe your own angle (optional)|或描述你自己的改编方向（可选）|独自の切り口を書く（任意）|원하는 각색 방향(선택)
+Give a story, a video file or a link first.|请先提供故事、视频文件或链接。|先に物語、動画ファイル、リンクのいずれかを指定してください。|먼저 스토리, 비디오 파일 또는 링크를 입력하세요.
+Breaking it down. This can take a few minutes…|正在拆解，可能需要几分钟…|分析中です。数分かかることがあります…|분석 중입니다. 몇 분 걸릴 수 있습니다…
+Opening…|打开中…|開いています…|여는 중…
+Writing the script…|正在编写剧本…|台本を作成中…|대본 작성 중…
+Building the canvas…|正在搭建画布…|キャンバスを作成中…|캔버스 만드는 중…
+Choose a video|选择视频|動画を選択|비디오 선택
+No file chosen|未选择文件|ファイル未選択|선택한 파일 없음
+Story|故事|物語|스토리
+Upload|上传|アップロード|업로드
+Video link|视频链接|動画リンク|비디오 링크
+Break it down|开始拆解|分析する|분석하기
+Breakdowns|拆解记录|分析一覧|분석 목록
+No breakdowns yet|暂无拆解记录|分析はまだありません|아직 분석이 없습니다
+Opening hook|开场钩子|冒頭のつかみ|오프닝 훅
+Core conflict|核心冲突|中心の対立|핵심 갈등
+Turning point|转折点|転換点|전환점
+Pacing|节奏|テンポ|전개 속도
+Characters|角色|登場人物|등장인물
+Beats|情节点|展開|비트
+Angles|改编方向|切り口|각색 방향
+Draft the script|生成剧本草稿|台本を下書き|대본 초안 작성
+Dialogue|对白|セリフ|대사
+Picture|画面|画面|화면
+Cast: {}|角色：{}|出演: {}|출연: {}
+Build the canvas|搭建画布|キャンバスを作る|캔버스 만들기
+Drama Adaptation|短剧改编|ドラマ翻案|드라마 각색
+Turn a story or a reference video into a script and a canvas that shoots it.|把故事或参考视频改编成剧本，并生成拍摄画布。|物語や参考動画を台本と撮影用キャンバスにします。|스토리나 참고 영상을 대본과 촬영 캔버스로 만듭니다.
+Check my RustyVision setup and list the current projects.|检查我的 RustyVision 配置并列出当前项目。|RustyVision の設定を確認し、現在のプロジェクトを一覧表示して。|내 RustyVision 설정을 확인하고 현재 프로젝트를 나열해 줘.
+Let an outside coding agent control RustyVision on this PC over MCP. RustyVision has to be open while the agent uses it.|让外部编程智能体通过 MCP 控制本机的 RustyVision。使用期间需保持 RustyVision 打开。|外部のコーディングエージェントが MCP でこの PC の RustyVision を操作できます。使用中は RustyVision を開いておいてください。|외부 코딩 에이전트가 MCP로 이 PC의 RustyVision을 제어합니다. 사용하는 동안 RustyVision이 열려 있어야 합니다.
+1. Add this to {}|1. 将此内容添加到 {}|1. 次の内容を {} に追加|1. 다음을 {}에 추가
+Copy settings|复制配置|設定をコピー|설정 복사
+Settings copied.|配置已复制。|設定をコピーしました。|설정을 복사했습니다.
+2. Restart {} and ask: {}|2. 重启 {} 后提问：{}|2. {} を再起動して質問: {}|2. {}을(를) 다시 시작하고 질문: {}
+Copy question|复制问题|質問をコピー|질문 복사
+Question copied.|问题已复制。|質問をコピーしました。|질문을 복사했습니다.
+Search assets|搜索资产|アセットを検索|에셋 검색
+Create a project first.|请先创建项目。|先にプロジェクトを作成してください。|먼저 프로젝트를 만드세요.
+Import failed: {}|导入失败：{}|インポート失敗: {}|가져오기 실패: {}
+Open project ↗|打开项目 ↗|プロジェクトを開く ↗|프로젝트 열기 ↗
+Show in folder|在文件夹中显示|フォルダーで表示|폴더에서 보기
+No assets here yet.|这里还没有资产。|アセットはまだありません。|아직 에셋이 없습니다.
+Import files|导入文件|ファイルを読み込む|파일 가져오기
+All local images, clips, voiceovers and videos across projects.|所有项目中的本地图片、片段、配音和视频。|全プロジェクトの画像、クリップ、ナレーション、動画。|모든 프로젝트의 이미지, 클립, 음성, 비디오.
+Stage frame|舞台画面|ステージ画像|무대 프레임
+Frame added to the canvas.|画面已添加到画布。|画像をキャンバスに追加しました。|프레임을 캔버스에 추가했습니다.
+Choose a start and an end camera first.|请先选择起始和结束机位。|先に開始と終了のカメラを選んでください。|먼저 시작과 끝 카메라를 고르세요.
+Recording the camera move…|正在录制运镜…|カメラワークを録画中…|카메라 무빙 녹화 중…
+Camera move|运镜|カメラワーク|카메라 무빙
+Camera move added to the canvas.|运镜已添加到画布。|カメラワークをキャンバスに追加しました。|카메라 무빙을 캔버스에 추가했습니다.
+Back to the canvas|返回画布|キャンバスに戻る|캔버스로 돌아가기
+Back to canvas|返回画布|キャンバスに戻る|캔버스로 돌아가기
+3D Director Desk|3D 导演台|3D ディレクターデスク|3D 디렉터 데스크
+Director View|导演视角|ディレクター視点|디렉터 뷰
+Camera View|机位视角|カメラ視点|카메라 뷰
+Record A→B|录制 A→B|A→B を録画|A→B 녹화
+Capture → Canvas|截图 → 画布|撮影 → キャンバス|캡처 → 캔버스
+Scene|场景|シーン|장면
+Actors ({})|演员 ({})|アクター ({})|배우 ({})
++ Actor|+ 演员|+ アクター|+ 배우
+Actor {}|演员 {}|アクター {}|배우 {}
+Props & sets ({})|道具与布景 ({})|小道具とセット ({})|소품·세트 ({})
+Cameras ({})|机位 ({})|カメラ ({})|카메라 ({})
++ Camera from this view|+ 从当前视角添加机位|+ この視点にカメラ|+ 현재 시점에 카메라
+Cam {}|机位 {}|カメラ {}|카메라 {}
+Height|高度|高さ|높이
+{}  {} m|{}  {} 米|{}  {} m|{}  {} m
+Facing  {}°|朝向  {}°|向き  {}°|방향  {}°
+Size  {}×|大小  {}×|サイズ  {}×|크기  {}×
+Pose|姿势|ポーズ|포즈
+Turned  {}°|旋转  {}°|回転  {}°|회전  {}°
+Lens angle  {}°|镜头视角  {}°|画角  {}°|화각  {}°
+Move start (A)|运镜起点 (A)|開始位置 (A)|시작 위치 (A)
+Move end (B)|运镜终点 (B)|終了位置 (B)|끝 위치 (B)
+Set from director view|用导演视角设置|ディレクター視点で設定|디렉터 뷰로 설정
+Switch to Director View first.|请先切换到导演视角。|先にディレクター視点に切り替えてください。|먼저 디렉터 뷰로 전환하세요.
+Select an actor, prop or camera in the list.|在列表中选择演员、道具或机位。|一覧からアクター、小道具、カメラを選んでください。|목록에서 배우, 소품 또는 카메라를 선택하세요.
+Looking through the selected camera.|正在通过所选机位观看。|選択したカメラから見ています。|선택한 카메라로 보는 중입니다.
+Drag an actor or prop to move it, the floor to orbit. Scroll to zoom.|拖动演员或道具移动，拖动地面环绕。滚动缩放。|アクターや小道具をドラッグで移動、床をドラッグで回転。スクロールで拡大縮小。|배우나 소품을 끌어 이동, 바닥을 끌어 회전. 스크롤로 확대/축소.
+Subtitle text|字幕文字|字幕テキスト|자막 텍스트
+Move the playhead inside the selected clip to split it.|将播放头移到所选片段内再分割。|分割するには再生ヘッドを選択クリップ内に移動してください。|분할하려면 재생 헤드를 선택한 클립 안으로 옮기세요.
+Video Editor|视频剪辑器|動画エディター|비디오 편집기
+Generate or import video, images or audio first. They appear here.|请先生成或导入视频、图片或音频，它们会显示在这里。|先に動画、画像、音声を生成か読み込んでください。ここに表示されます。|먼저 비디오, 이미지, 오디오를 생성하거나 가져오세요. 여기에 표시됩니다.
+Media|素材|メディア|미디어
+Add clips from the media list.|从素材列表添加片段。|メディア一覧からクリップを追加してください。|미디어 목록에서 클립을 추가하세요.
+Go to the start|回到开头|先頭へ|처음으로
+Back 0.5 s|后退 0.5 秒|0.5 秒戻る|0.5초 뒤로
+Play clip|播放片段|クリップを再生|클립 재생
+Forward 0.5 s|前进 0.5 秒|0.5 秒進む|0.5초 앞으로
+Subtitle|字幕|字幕|자막
+On screen|屏幕显示|表示中|화면 표시
+Project settings|项目设置|プロジェクト設定|프로젝트 설정
+{} clips, {} s. Click a clip to trim it, change its speed or grade it.|{} 个片段，{} 秒。点击片段可裁剪、变速或调色。|{} クリップ、{} 秒。クリップをクリックしてトリミング、速度、色を調整。|클립 {}개, {}초. 클립을 눌러 자르기, 속도, 색을 조정하세요.
+Starts {} · lasts {} s|开始 {} · 时长 {} 秒|開始 {} · 長さ {} 秒|시작 {} · 길이 {}초
+Trim the start|裁剪开头|先頭をトリム|앞부분 자르기
+Trim the end|裁剪结尾|末尾をトリム|뒷부분 자르기
+Time on screen|显示时长|表示時間|표시 시간
+Speed|速度|速度|속도
+Muted|已静音|ミュート|음소거
+Sound on|声音开启|音声オン|소리 켜짐
+Colour|调色|色調整|색 보정
+Transition in|入场转场|切り替え効果|전환 효과
+Earlier|提前|前へ|앞으로
+Later|延后|後へ|뒤로
+Split|分割|分割|분할
+Duplicate|复制|複製|복제
+Close gaps|消除间隙|すき間を詰める|빈틈 없애기
+Time|时间|時間|시간
+T1 Subtitles|T1 字幕|T1 字幕|T1 자막
+Short drama|短剧|ショートドラマ|숏드라마
+Comic drama|漫剧|コミックドラマ|코믹 드라마
+Search projects|搜索项目|プロジェクトを検索|프로젝트 검색
+Project name|项目名称|プロジェクト名|프로젝트 이름
+{} failed: {}|{}失败：{}|{}に失敗: {}|{} 실패: {}
+Untitled {}|未命名 {}|無題 {}|제목 없음 {}
+Untitled|未命名|無題|제목 없음
+Connecting|正在连接|接続中|연결 중
+Importing|正在导入|読み込み中|가져오는 중
+Exporting|正在导出|書き出し中|내보내는 중
+Renaming|正在重命名|名前を変更中|이름 바꾸는 중
+Creating|正在创建|作成中|만드는 중
+Deleting|正在删除|削除中|삭제 중
+Removing|正在移除|解除中|제거 중
+Rename|重命名|名前を変更|이름 바꾸기
+Rename project|重命名项目|プロジェクト名を変更|프로젝트 이름 바꾸기
+Delete “{}”?|删除“{}”？|「{}」を削除しますか？|"{}"을(를) 삭제할까요?
+Remove “{}”?|移除“{}”？|「{}」の連携を解除しますか？|"{}" 연결을 제거할까요?
+Its canvases and files are deleted.|其画布和文件将被删除。|キャンバスとファイルは削除されます。|캔버스와 파일이 삭제됩니다.
+The folder and its files stay where they are.|文件夹及其文件保留原处。|フォルダーとファイルはそのまま残ります。|폴더와 파일은 그대로 남습니다.
+No projects here yet.|这里还没有项目。|プロジェクトはまだありません。|아직 프로젝트가 없습니다.
+Export|导出|書き出し|내보내기
+Connect folder|连接文件夹|フォルダーを接続|폴더 연결
+Import project|导入项目|プロジェクトを読み込む|프로젝트 가져오기
+New project|新建项目|新規プロジェクト|새 프로젝트
+is not|不等于|と異なる|다름
+set to|设为|に設定|설정
+take away|减少|減らす|빼기
+Hidden when not met|条件不满足时隐藏|条件未達なら非表示|조건 미충족 시 숨김
+Greyed out when not met|条件不满足时置灰|条件未達ならグレー表示|조건 미충족 시 비활성
++ Condition|+ 条件|+ 条件|+ 조건
++ Effect|+ 效果|+ 効果|+ 효과
+Remove variable|删除变量|変数を削除|변수 삭제
+starts at|初始值|初期値|초깃값
+Story variables|故事变量|ストーリー変数|스토리 변수
++ Variable|+ 变量|+ 変数|+ 변수
+{} scenes · {} endings · {}|{} 场 · {} 个结局 · {}|{} シーン · {} エンディング · {}|장면 {}개 · 엔딩 {}개 · {}
+Scene title|场景标题|シーン名|장면 제목
+What is said|台词内容|セリフ|대사 내용
+What the shot looks like|画面描述|ショットの見た目|샷의 모습
+Paste a script to turn it into a branching story|粘贴剧本，转成分支故事|台本を貼り付けて分岐ストーリーにする|대본을 붙여 넣어 분기 스토리로 만들기
+Creating the story…|正在创建故事…|ストーリーを作成中…|스토리 만드는 중…
+Checking the story…|正在检查故事…|ストーリーを確認中…|스토리 검사 중…
+No problems found.|未发现问题。|問題はありません。|문제가 없습니다.
+Add a provider key in Settings to generate media.|请在设置中添加服务商密钥以生成素材。|素材を生成するには設定でプロバイダーのキーを追加してください。|미디어를 생성하려면 설정에서 제공업체 키를 추가하세요.
+Generating. This can take a few minutes…|生成中，可能需要几分钟…|生成中です。数分かかることがあります…|생성 중입니다. 몇 분 걸릴 수 있습니다…
+Rendering preview clips…|正在渲染预览片段…|プレビュー動画を作成中…|미리보기 클립 렌더링 중…
+New blank|新建空白|空から作成|빈 프로젝트
+Interactive film|互动影片|インタラクティブ映像|인터랙티브 영상
+Interactive Film|互动影游|インタラクティブ映像|인터랙티브 영상
+Importing the canvas…|正在导入画布…|キャンバスを読み込み中…|캔버스 가져오는 중…
+Delete story|删除故事|ストーリーを削除|스토리 삭제
+Deleting…|删除中…|削除中…|삭제 중…
+Try it|试用|試す|사용해 보기
+Branching stories with choices, variables and endings, played here or exported as a web page.|带选项、变量和多结局的分支故事，可在此试玩或导出为网页。|選択肢、変数、結末を持つ分岐ストーリー。ここで再生するか Web ページに書き出せます。|선택지, 변수, 엔딩이 있는 분기 스토리. 여기서 플레이하거나 웹 페이지로 내보냅니다.
+Import script|导入剧本|台本を読み込む|대본 가져오기
+Paste a script first.|请先粘贴剧本。|先に台本を貼り付けてください。|먼저 대본을 붙여 넣으세요.
+Scripted story|剧本故事|台本ストーリー|대본 스토리
+Import from a canvas|从画布导入|キャンバスから読み込む|캔버스에서 가져오기
+Your stories|我的故事|マイストーリー|내 스토리
+Remove choice|删除选项|選択肢を削除|선택지 삭제
+no model|未选模型|モデルなし|모델 없음
+Open media|打开素材|素材を開く|미디어 열기
+Title|标题|タイトル|제목
+Role|类型|役割|역할
+Visual prompt|画面提示词|ビジュアルプロンプト|비주얼 프롬프트
+Generate media|生成素材|素材を生成|미디어 생성
+Choices|选项|選択肢|선택지
++ Choice|+ 选项|+ 選択肢|+ 선택지
+Choice {}|选项 {}|選択肢 {}|선택지 {}
+Without choices, continue to|无选项时跳转到|選択肢がなければ次へ|선택지가 없으면 다음으로
+Start here|设为开头|ここから開始|여기서 시작
+Delete scene|删除场景|シーンを削除|장면 삭제
+All stories|全部故事|すべてのストーリー|모든 스토리
+Check|检查|確認|검사
+Preview clips|预览片段|プレビュー動画|미리보기 클립
+Continue|继续|続ける|계속
+Quick!|快选！|急いで！|서두르세요!
+Too slow|超时了|時間切れ|시간 초과
+The end|完|終わり|끝
+Ending: {}|结局：{}|エンディング: {}|엔딩: {}
+Back to the studio|返回制作台|スタジオに戻る|스튜디오로 돌아가기
+Back one scene|返回上一场|前のシーンへ|이전 장면
+Restart|重新开始|最初から|다시 시작
+This scene has no picture yet.|此场景还没有画面。|このシーンにはまだ画像がありません。|이 장면에는 아직 그림이 없습니다.
+Canvas Director|画布导演|キャンバスディレクター|캔버스 디렉터
+9:16 Vertical Short Drama|9:16 竖屏短剧|9:16 縦型ショートドラマ|9:16 세로 숏드라마
+Motion Comic Playbook|动态漫画指南|モーションコミック指南|모션 코믹 가이드
+3D Scene Blocking (Sculta)|3D 场景搭建 (Sculta)|3D シーン配置 (Sculta)|3D 장면 배치 (Sculta)
+Copy prompt|复制提示词|プロンプトをコピー|프롬프트 복사
+Prompt copied.|提示词已复制。|プロンプトをコピーしました。|프롬프트를 복사했습니다.
+Open Projects|打开项目页|プロジェクトを開く|프로젝트 열기
+Browse skills  →|浏览技能  →|スキルを見る  →|스킬 둘러보기  →
+Plugins & built-in skills|插件与内置技能|プラグインと内蔵スキル|플러그인과 내장 스킬
+Built-in skills|内置技能|内蔵スキル|내장 스킬
+Workspace & importers|工作区与导入|ワークスペースと読み込み|작업 공간과 가져오기
+Local folders and project bundles|本地文件夹与项目包|ローカルフォルダーとプロジェクト一式|로컬 폴더와 프로젝트 번들
+Connect a folder of your own, or import a project zip. Both are on the Projects screen.|连接你自己的文件夹，或导入项目压缩包。两者都在“项目”页面。|自分のフォルダーを接続するか、プロジェクトの zip を読み込めます。どちらもプロジェクト画面にあります。|내 폴더를 연결하거나 프로젝트 zip을 가져오세요. 둘 다 프로젝트 화면에 있습니다.
+Name|名称|名前|이름
+Base URL, such as https://host/v1|接口地址，如 https://host/v1|ベース URL（例: https://host/v1）|기본 URL (예: https://host/v1)
+Key saved. Type to replace it.|密钥已保存。输入可替换。|キー保存済み。入力すると置き換えます。|키 저장됨. 입력하면 교체됩니다.
+API key|API 密钥|API キー|API 키
+Base URL|接口地址|ベース URL|기본 URL
+Model id the server does not recognise|服务器未识别的模型 ID|サーバーが認識しないモデル ID|서버가 인식하지 못하는 모델 ID
+Testing…|测试中…|テスト中…|테스트 중…
+Add model|添加模型|モデルを追加|모델 추가
+Declared: {}|已声明：{}|登録済み: {}|등록됨: {}
+A custom provider needs a name and a base URL.|自定义服务商需要名称和接口地址。|カスタムプロバイダーには名前とベース URL が必要です。|사용자 제공업체에는 이름과 기본 URL이 필요합니다.
+Keys are encrypted for your Windows account. Keys set in your environment variables, such as GEMINI_API_KEY, are used too. Using a provider may cost money on your account with them.|密钥以你的 Windows 账户加密保存。环境变量中的密钥（如 GEMINI_API_KEY）也会被使用。使用服务商可能从你在其处的账户扣费。|キーは Windows アカウントで暗号化されます。GEMINI_API_KEY などの環境変数のキーも使われます。プロバイダーの利用には料金がかかる場合があります。|키는 Windows 계정으로 암호화됩니다. GEMINI_API_KEY 같은 환경 변수의 키도 사용됩니다. 제공업체 사용 시 비용이 발생할 수 있습니다.
+● Key saved|● 密钥已保存|● キー保存済み|● 키 저장됨
+Add an OpenAI-compatible provider|添加 OpenAI 兼容服务商|OpenAI 互換プロバイダーを追加|OpenAI 호환 제공업체 추가
+Video resolution|视频分辨率|動画の解像度|비디오 해상도
+Add a provider key to choose a model.|添加服务商密钥后可选择模型。|モデルを選ぶにはプロバイダーのキーを追加してください。|모델을 고르려면 제공업체 키를 추가하세요.
+Default {} model|默认{}模型|既定の{}モデル|기본 {} 모델
+A Windows client built with GPUI on the Apache-2.0 licensed OpenTV server. See LICENSE and NOTICE in the source folder. No accounts, telemetry, ads or automatic updates.|基于 Apache-2.0 许可的 OpenTV 服务端、用 GPUI 构建的 Windows 客户端。参见源码目录中的 LICENSE 和 NOTICE。无账号、无遥测、无广告、无自动更新。|Apache-2.0 ライセンスの OpenTV サーバー上に GPUI で構築した Windows クライアントです。ソースの LICENSE と NOTICE を参照してください。アカウント、テレメトリ、広告、自動更新はありません。|Apache-2.0 라이선스의 OpenTV 서버를 기반으로 GPUI로 만든 Windows 클라이언트입니다. 소스 폴더의 LICENSE와 NOTICE를 참고하세요. 계정, 원격 측정, 광고, 자동 업데이트가 없습니다.
+Settings and logs|设置与日志|設定とログ|설정 및 로그
+Model providers|模型服务商|モデルプロバイダー|모델 제공업체
+Defaults|默认值|既定値|기본값
+About|关于|このアプリについて|정보
+Language|语言|言語|언어
+System|跟随系统|システム設定|시스템 설정
+Text boxes update after a restart.|输入框提示文字重启后更新。|入力欄の表示は再起動後に切り替わります。|입력란 안내 문구는 다시 시작하면 바뀝니다.
+Search skills|搜索技能|スキルを検索|스킬 검색
+Import skill|导入技能|スキルを読み込む|스킬 가져오기
+Skill imported.|技能已导入。|スキルを読み込みました。|스킬을 가져왔습니다.
+Creating the project…|正在创建项目…|プロジェクトを作成中…|프로젝트 만드는 중…
+City mystery short|都市悬疑短剧|都会ミステリー短編|도시 미스터리 단편
+Plan a six-shot vertical short drama: a late-night mystery in a rain-soaked city.|规划一部六镜头竖屏短剧：雨夜都市的深夜悬疑。|6 ショットの縦型ショートドラマを構成: 雨の街の深夜ミステリー。|6컷 세로 숏드라마 기획: 비 내리는 도시의 심야 미스터리.
+Fantasy comic|国风漫剧|ファンタジー漫画劇|판타지 코믹
+Turn a mountain sword-master legend into a motion comic with consistent characters.|把山中剑客传说做成角色一致的漫剧。|山の剣豪の伝説を、人物が一貫したモーションコミックに。|산속 검객 전설을 캐릭터가 일관된 모션 코믹으로.
+Product film|产品短片|製品映像|제품 영상
+Storyboard a 20-second product film for a ceramic coffee mug, warm morning light.|为陶瓷咖啡杯做 20 秒产品片分镜，温暖晨光。|陶器のマグの 20 秒製品映像の絵コンテ、暖かい朝の光。|도자기 머그의 20초 제품 영상 스토리보드, 따뜻한 아침 햇살.
+Epic opening|仙侠开场|壮大なオープニング|장대한 오프닝
+Design a cinematic opening sequence for a fantasy series, four shots.|为奇幻剧设计四镜头电影感开场。|ファンタジー作品の映画的な冒頭を 4 ショットで設計。|판타지 시리즈의 영화 같은 오프닝 4컷 설계.
+Shot comparison|镜头对比|ショット比較|샷 비교
+Make one keyframe and animate it three different ways so I can compare the motion.|生成一张关键帧，并用三种方式做动画以便对比运动效果。|キーフレームを 1 枚作り、3 通りに動かして比較できるように。|키프레임 하나를 만들고 세 가지 방식으로 움직여 비교할 수 있게 해 줘.
+Say what you want to make, and the agent will build the canvas…|说出你的创意，智能体帮你搭画布…|作りたいものを伝えると、エージェントがキャンバスを組み立てます…|만들고 싶은 것을 말하면 에이전트가 캔버스를 구성합니다…
+Start from local files|导入本地文件创作|ローカルファイルから始める|로컬 파일로 시작
+The agent asks before it generates anything.|智能体在生成前会先征求同意。|エージェントは生成前に必ず確認します。|에이전트는 생성하기 전에 먼저 묻습니다.
+Start (Enter)|开始 (Enter)|開始 (Enter)|시작 (Enter)
+Recommended|推荐|おすすめ|추천
+Featured templates|精选模板|注目のテンプレート|추천 템플릿
+All templates  →|全部模板  →|すべてのテンプレート  →|전체 템플릿  →
+Picture prompt|画面提示词|画像プロンプト|그림 프롬프트
+Motion prompt|运动提示词|動きのプロンプト|모션 프롬프트
+Seconds|秒数|秒数|초
+Shot {}|镜头 {}|ショット {}|샷 {}
+No shots yet. Generate the script node to write them, or add one by hand.|暂无镜头。生成脚本节点自动编写，或手动添加。|ショットはまだありません。台本ノードを生成するか、手で追加してください。|아직 샷이 없습니다. 대본 노드를 생성하거나 직접 추가하세요.
+Show picture node|定位图片节点|画像ノードを表示|그림 노드 보기
+Show clip node|定位视频节点|動画ノードを表示|클립 노드 보기
+Move earlier|上移|前へ移動|앞으로 이동
+Move later|下移|後へ移動|뒤로 이동
+Delete shot|删除镜头|ショットを削除|샷 삭제
+Show on canvas|在画布中定位|キャンバスで表示|캔버스에서 보기
+No files on this canvas yet.|此画布还没有文件。|このキャンバスにはまだファイルがありません。|이 캔버스에는 아직 파일이 없습니다.
+Shots|镜头|ショット|샷
+Add shot|添加镜头|ショットを追加|샷 추가
+Extract characters|提取角色|登場人物を抽出|캐릭터 추출
+Create nodes|生成节点|ノードを作成|노드 만들기
+{} · {} · {} nodes|{} · {} · {} 个节点|{} · {} · {} ノード|{} · {} · 노드 {}개
+Project exported.|项目已导出。|プロジェクトを書き出しました。|프로젝트를 내보냈습니다.
+Export failed: {}|导出失败：{}|書き出し失敗: {}|내보내기 실패: {}
+No canvas is left|没有剩余画布|キャンバスが残っていません|남은 캔버스가 없습니다
+Updated {} UTC|更新于 {} UTC|更新 {} UTC|{} UTC 업데이트
+It leaves the list. The folder and its files stay where they are.|仅从列表移除，文件夹及其文件保留原处。|一覧から外れるだけで、フォルダーとファイルは残ります。|목록에서만 빠지며 폴더와 파일은 그대로 남습니다.
+Its folder and every file in it are removed. This cannot be undone.|其文件夹及所有文件将被删除，无法撤销。|フォルダーと中のファイルがすべて削除されます。元に戻せません。|폴더와 모든 파일이 삭제됩니다. 되돌릴 수 없습니다.
+No projects here yet. Create one with New.|还没有项目。点击“新建”创建。|プロジェクトがありません。「新規」で作成してください。|아직 프로젝트가 없습니다. '새로 만들기'로 시작하세요.
+New|新建|新規|새로 만들기
+Other|其他|その他|기타
+Lipsync|口型同步|リップシンク|립싱크
+Comic anime|动漫漫剧|コミック・アニメ|코믹·애니
+Commercial|广告带货|広告|광고
+Film directing|影视导演|映像演出|영상 연출
+Gaming pv|游戏 PV|ゲーム PV|게임 PV
+Music mv|音乐 MV|ミュージック MV|뮤직비디오
+Workflow ops|工作流|ワークフロー|워크플로
+Skipped: no model|跳过：未选模型|スキップ: モデルなし|건너뜀: 모델 없음
+Blocked|待处理|要対応|확인 필요
+Will run|将运行|実行予定|실행 예정
+Unsupported setting: {}|当前模型不支持：{}|未対応の設定: {}|지원하지 않는 설정: {}
+Run ({})|运行 ({})|実行 ({})|실행 ({})
+Review before running|运行前检查|実行前の確認|실행 전 검토
+Generating may cost money. Choices made here apply to this run only.|生成可能产生费用。此处的选择仅对本次运行生效。|生成には料金がかかる場合があります。ここでの選択は今回の実行にのみ適用されます。|생성에는 비용이 들 수 있습니다. 여기서 고른 값은 이번 실행에만 적용됩니다.
+Appearance|外观|外観|화면 테마
+Light|浅色|ライト|라이트
+Dark|深色|ダーク|다크
+Burn subtitles into the video|将字幕烧录到视频|字幕を動画に焼き込む|자막을 영상에 입히기
+Import subtitles|导入字幕|字幕を読み込む|자막 가져오기
+Export subtitles|导出字幕|字幕を書き出す|자막 내보내기
+Subtitles added: {}|已添加字幕：{}|追加した字幕: {}|추가한 자막: {}
+Subtitles saved.|字幕已保存。|字幕を保存しました。|자막을 저장했습니다.
+Snap|吸附|スナップ|스냅
+Keep clip sound|保留片段原声|クリップの音声を残す|클립 소리 유지
+Describe a 3D set, e.g. neon street standoff, low angle|描述一个 3D 场景，例如：霓虹街头对峙，低机位|3Dセットを説明（例: ネオン街の対峙、ローアングル）|3D 세트를 설명하세요 (예: 네온 거리 대치, 로우 앵글)
+Set built. Undo brings the old one back.|场景已搭建。撤销可恢复原场景。|セットを作成しました。元に戻すと前のセットに戻ります。|세트를 만들었습니다. 실행 취소하면 이전 세트로 돌아갑니다.
+Drag an actor or prop sideways to turn it.|左右拖动角色或道具来旋转。|俳優や小道具を左右にドラッグして回転。|배우나 소품을 좌우로 끌어 회전합니다.
+Drag an actor or prop sideways to size it.|左右拖动角色或道具来缩放。|俳優や小道具を左右にドラッグして拡大縮小。|배우나 소품을 좌우로 끌어 크기를 바꿉니다.
+Move (W)|移动 (W)|移動 (W)|이동 (W)
+Rotate (E)|旋转 (E)|回転 (E)|회전 (E)
+Scale (R)|缩放 (R)|拡大縮小 (R)|크기 (R)
+Grid|网格|グリッド|격자
+Thirds|三分线|三分割|삼분할
+Reset|重置|リセット|초기화
+Build|搭建|作成|만들기
+studio|棚拍|スタジオ|스튜디오
+cyber|赛博|サイバー|사이버
+golden|暖金|ゴールデン|골든
+Buttons|按钮|ボタン|버튼
+Walk|行走|歩く|걷기
+Drag a prop|拖动道具|小道具をドラッグ|소품 끌기
+Hotspots|热点|ホットスポット|핫스팟
+Staged as|呈现方式|見せ方|표시 방식
+You|你|あなた|당신
+Drop here|拖到这里|ここにドロップ|여기에 놓기
+Walk with WASD, the arrows or a click.|用 WASD、方向键或点击来行走。|WASD・矢印キー・クリックで歩きます。|WASD, 방향키 또는 클릭으로 걸어가세요.
+Drag a card onto the target.|将卡片拖到目标上。|カードを目標へドラッグします。|카드를 목표로 끌어다 놓으세요.
+Click a spot on the picture.|点击画面中的位置。|画面の場所をクリックします。|화면의 지점을 클릭하세요.
+Choose.|请做出选择。|選んでください。|선택하세요.
+Send now|立即发送|今すぐ送信|지금 보내기
+While the agent is working, a new message|智能体工作时，新消息|エージェント作業中の新しいメッセージは|에이전트 작업 중 새 메시지는
+Steers it|引导当前任务|作業を誘導する|작업 방향 조정
+Waits its turn|排队等待|順番を待つ|순서를 기다림
+The wheel on the canvas|画布上的滚轮|キャンバスのホイール操作|캔버스의 휠 동작
+Zooms (mouse)|缩放（鼠标）|ズーム（マウス）|확대/축소(마우스)
+Moves (trackpad)|平移（触控板）|移動（トラックパッド）|이동(트랙패드)
+Minimap|小地图|ミニマップ|미니맵
++ Spot|+ 热点|+ スポット|+ 핫스팟
++ Quick prompt|+ 快速反应|+ クイック入力|+ 순발력 입력
++ Change|+ 变量变化|+ 変数の変更|+ 변수 변경
+Look|查看|調べる|살펴보기
+nowhere|无|なし|없음
+at {} s  +|第 {} 秒  +|{} 秒  +|{}초  +
+Holds the clip|暂停画面|映像を止める|영상 멈춤
+Clip runs on|继续播放|再生を続ける|계속 재생
+across {}%|横向 {}%|横 {}%|가로 {}%
+down {}%|纵向 {}%|縦 {}%|세로 {}%
+{} taps|按 {} 次|{} 回|{}번
+Changes a variable|修改变量|変数を変更|변수 변경
+Condition route|条件分支|条件分岐|조건 분기
+Timed events|定时事件|時間イベント|시간 이벤트

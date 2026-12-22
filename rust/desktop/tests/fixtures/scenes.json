@@ -1,0 +1,1915 @@
+[
+ {
+  "prompt": "cyber neon street standoff low-angle",
+  "lighting": "cyber",
+  "preset": "cyber-street-lamp",
+  "props": [
+   {
+    "label": "Street Floor",
+    "kind": "floor",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.3,
+     1,
+     1.1
+    ],
+    "color": "#1e293b"
+   },
+   {
+    "label": "Neon Pillar A",
+    "kind": "pillar",
+    "position": [
+     -2.6,
+     0,
+     -2
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     0.8,
+     1.2,
+     0.8
+    ],
+    "color": "#0ea5e9"
+   },
+   {
+    "label": "Neon Pillar B",
+    "kind": "pillar",
+    "position": [
+     2.6,
+     0,
+     -2
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     0.8,
+     1.2,
+     0.8
+    ],
+    "color": "#fb7185"
+   },
+   {
+    "label": "Alley Wall",
+    "kind": "wall",
+    "position": [
+     0,
+     0,
+     -3.2
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.5,
+     1.1,
+     1
+    ],
+    "color": "#334155"
+   }
+  ],
+  "actors": [
+   {
+    "label": "Actor A",
+    "color": "#22d3ee",
+    "position": [
+     -1.55,
+     0,
+     0
+    ],
+    "rotationY": 0,
+    "height": 1.74,
+    "posePreset": "action",
+    "rotation": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "label": "Actor B",
+    "color": "#fb7185",
+    "position": [
+     1.55,
+     0,
+     0
+    ],
+    "rotationY": 3.141592653589793,
+    "height": 1.7,
+    "posePreset": "action",
+    "rotation": [
+     0,
+     3.141592653589793,
+     0
+    ]
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam-1",
+    "label": "Cam 1 Wide",
+    "position": [
+     3.8,
+     2.2,
+     4.2
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ],
+    "fov": 53.1,
+    "focalLengthMm": 24,
+    "aspectRatio": "16:9",
+    "shotPreset": "ws"
+   },
+   {
+    "id": "cam-2",
+    "label": "Cam 2 OTS",
+    "position": [
+     -1.8,
+     1.55,
+     2.1
+    ],
+    "target": [
+     0.6,
+     1.25,
+     -0.2
+    ],
+    "fov": 27,
+    "focalLengthMm": 50,
+    "aspectRatio": "16:9",
+    "shotPreset": "std"
+   },
+   {
+    "id": "cam-3",
+    "label": "Cam 3 Low",
+    "position": [
+     1.5,
+     0.45,
+     2.4
+    ],
+    "target": [
+     0,
+     1.45,
+     0
+    ],
+    "fov": 37.8,
+    "focalLengthMm": 35,
+    "aspectRatio": "16:9",
+    "shotPreset": "ms"
+   },
+   {
+    "id": "cam-4",
+    "label": "Cam 4 Close",
+    "position": [
+     -0.2,
+     1.5,
+     1.85
+    ],
+    "target": [
+     -0.65,
+     1.38,
+     0.25
+    ],
+    "fov": 16.1,
+    "focalLengthMm": 85,
+    "aspectRatio": "16:9",
+    "shotPreset": "cu"
+   }
+  ]
+ },
+ {
+  "prompt": "interior desk dialogue",
+  "lighting": "studio",
+  "preset": "interior-stage-room",
+  "props": [
+   {
+    "label": "Stage Floor",
+    "kind": "floor",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.1,
+     1,
+     1.1
+    ],
+    "color": "#475569"
+   },
+   {
+    "label": "Back Wall",
+    "kind": "wall",
+    "position": [
+     0,
+     0,
+     -2.8
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.35,
+     1,
+     1
+    ],
+    "color": "#64748b"
+   },
+   {
+    "label": "Studio Desk",
+    "kind": "desk",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.1,
+     1,
+     1
+    ],
+    "color": "#78716c"
+   },
+   {
+    "label": "Chair A",
+    "kind": "chair",
+    "position": [
+     -0.95,
+     0,
+     0.25
+    ],
+    "rotation": [
+     0,
+     1.5707963267948966,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "color": "#57534e"
+   },
+   {
+    "label": "Chair B",
+    "kind": "chair",
+    "position": [
+     0.95,
+     0,
+     -0.25
+    ],
+    "rotation": [
+     0,
+     -1.5707963267948966,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "color": "#57534e"
+   }
+  ],
+  "actors": [
+   {
+    "label": "Actor A",
+    "color": "#22d3ee",
+    "position": [
+     -0.9,
+     0,
+     0.25
+    ],
+    "rotationY": 0.35,
+    "height": 1.74,
+    "posePreset": "sit",
+    "rotation": [
+     0,
+     0.35,
+     0
+    ]
+   },
+   {
+    "label": "Actor B",
+    "color": "#fb7185",
+    "position": [
+     0.9,
+     0,
+     -0.25
+    ],
+    "rotationY": -2.75,
+    "height": 1.7,
+    "posePreset": "sit",
+    "rotation": [
+     0,
+     -2.75,
+     0
+    ]
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam-1",
+    "label": "Cam 1 Wide",
+    "position": [
+     3.8,
+     2.2,
+     4.2
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ],
+    "fov": 53.1,
+    "focalLengthMm": 24,
+    "aspectRatio": "16:9",
+    "shotPreset": "ws"
+   },
+   {
+    "id": "cam-2",
+    "label": "Cam 2 OTS",
+    "position": [
+     -1.8,
+     1.55,
+     2.1
+    ],
+    "target": [
+     0.6,
+     1.25,
+     -0.2
+    ],
+    "fov": 27,
+    "focalLengthMm": 50,
+    "aspectRatio": "16:9",
+    "shotPreset": "std"
+   },
+   {
+    "id": "cam-3",
+    "label": "Cam 3 Low",
+    "position": [
+     1.5,
+     0.45,
+     2.4
+    ],
+    "target": [
+     0,
+     1.45,
+     0
+    ],
+    "fov": 37.8,
+    "focalLengthMm": 35,
+    "aspectRatio": "16:9",
+    "shotPreset": "ms"
+   },
+   {
+    "id": "cam-4",
+    "label": "Cam 4 Close",
+    "position": [
+     -0.2,
+     1.5,
+     1.85
+    ],
+    "target": [
+     -0.65,
+     1.38,
+     0.25
+    ],
+    "fov": 16.1,
+    "focalLengthMm": 85,
+    "aspectRatio": "16:9",
+    "shotPreset": "cu"
+   }
+  ]
+ },
+ {
+  "prompt": "ancient pavilion at sunset, three characters",
+  "lighting": "golden",
+  "preset": "tang-pavilion-base",
+  "props": [
+   {
+    "label": "Stone Terrace",
+    "kind": "floor",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.2,
+     1,
+     1.2
+    ],
+    "color": "#78716c"
+   },
+   {
+    "label": "Pavilion Pillar L",
+    "kind": "pillar",
+    "position": [
+     -1.8,
+     0,
+     -1.6
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     0.9,
+     1,
+     0.9
+    ],
+    "color": "#991b1b"
+   },
+   {
+    "label": "Pavilion Pillar R",
+    "kind": "pillar",
+    "position": [
+     1.8,
+     0,
+     -1.6
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     0.9,
+     1,
+     0.9
+    ],
+    "color": "#991b1b"
+   },
+   {
+    "label": "Stone Stairs",
+    "kind": "stairs",
+    "position": [
+     0,
+     0,
+     -2.6
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.3,
+     0.8,
+     0.8
+    ],
+    "color": "#a8a29e"
+   },
+   {
+    "label": "Pavilion Arch",
+    "kind": "arch",
+    "position": [
+     0,
+     0,
+     -1.8
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.25,
+     1,
+     1
+    ],
+    "color": "#78716c"
+   }
+  ],
+  "actors": [
+   {
+    "label": "Actor A",
+    "color": "#22d3ee",
+    "position": [
+     -1.1,
+     0,
+     0.65
+    ],
+    "rotationY": 0.55,
+    "height": 1.74,
+    "posePreset": "dialogue",
+    "rotation": [
+     0,
+     0.55,
+     0
+    ]
+   },
+   {
+    "label": "Actor B",
+    "color": "#fb7185",
+    "position": [
+     1.1,
+     0,
+     0.65
+    ],
+    "rotationY": 2.5915926535897933,
+    "height": 1.7,
+    "posePreset": "dialogue",
+    "rotation": [
+     0,
+     2.5915926535897933,
+     0
+    ]
+   },
+   {
+    "label": "Actor C",
+    "color": "#f5b942",
+    "position": [
+     0,
+     0,
+     -1.1
+    ],
+    "rotationY": -1.5707963267948966,
+    "height": 1.7,
+    "posePreset": "point",
+    "rotation": [
+     0,
+     -1.5707963267948966,
+     0
+    ]
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam-1",
+    "label": "Cam 1 Wide",
+    "position": [
+     3.8,
+     2.2,
+     4.2
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ],
+    "fov": 53.1,
+    "focalLengthMm": 24,
+    "aspectRatio": "16:9",
+    "shotPreset": "ws"
+   },
+   {
+    "id": "cam-2",
+    "label": "Cam 2 OTS",
+    "position": [
+     -1.8,
+     1.55,
+     2.1
+    ],
+    "target": [
+     0.6,
+     1.25,
+     -0.2
+    ],
+    "fov": 27,
+    "focalLengthMm": 50,
+    "aspectRatio": "16:9",
+    "shotPreset": "std"
+   },
+   {
+    "id": "cam-3",
+    "label": "Cam 3 Low",
+    "position": [
+     1.5,
+     0.45,
+     2.4
+    ],
+    "target": [
+     0,
+     1.45,
+     0
+    ],
+    "fov": 37.8,
+    "focalLengthMm": 35,
+    "aspectRatio": "16:9",
+    "shotPreset": "ms"
+   },
+   {
+    "id": "cam-4",
+    "label": "Cam 4 Close",
+    "position": [
+     -0.2,
+     1.5,
+     1.85
+    ],
+    "target": [
+     -0.65,
+     1.38,
+     0.25
+    ],
+    "fov": 16.1,
+    "focalLengthMm": 85,
+    "aspectRatio": "16:9",
+    "shotPreset": "cu"
+   }
+  ]
+ },
+ {
+  "prompt": "科幻飞船实验舱，单人，蹲伏潜伏",
+  "lighting": "cyber",
+  "preset": "scifi-airlock-door",
+  "props": [
+   {
+    "label": "Deck Floor",
+    "kind": "floor",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.2,
+     1,
+     1.2
+    ],
+    "color": "#334155"
+   },
+   {
+    "label": "Airlock Arch",
+    "kind": "arch",
+    "position": [
+     0,
+     0,
+     -2.1
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.2,
+     1,
+     1.2
+    ],
+    "color": "#64748b"
+   },
+   {
+    "label": "Control Console",
+    "kind": "desk",
+    "position": [
+     -1.6,
+     0,
+     -0.8
+    ],
+    "rotation": [
+     0,
+     0.4,
+     0
+    ],
+    "scale": [
+     0.85,
+     1.15,
+     0.8
+    ],
+    "color": "#475569"
+   },
+   {
+    "label": "Bulkhead Wall",
+    "kind": "wall",
+    "position": [
+     0,
+     0,
+     -3.1
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.4,
+     1.05,
+     1
+    ],
+    "color": "#475569"
+   }
+  ],
+  "actors": [
+   {
+    "label": "Actor A",
+    "color": "#22d3ee",
+    "position": [
+     -0.85,
+     0,
+     0.28
+    ],
+    "rotationY": 0.35,
+    "height": 1.74,
+    "posePreset": "crouch",
+    "rotation": [
+     0,
+     0.35,
+     0
+    ]
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam-1",
+    "label": "Cam 1 Wide",
+    "position": [
+     3.8,
+     2.2,
+     4.2
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ],
+    "fov": 53.1,
+    "focalLengthMm": 24,
+    "aspectRatio": "16:9",
+    "shotPreset": "ws"
+   },
+   {
+    "id": "cam-2",
+    "label": "Cam 2 OTS",
+    "position": [
+     -1.8,
+     1.55,
+     2.1
+    ],
+    "target": [
+     0.6,
+     1.25,
+     -0.2
+    ],
+    "fov": 27,
+    "focalLengthMm": 50,
+    "aspectRatio": "16:9",
+    "shotPreset": "std"
+   },
+   {
+    "id": "cam-3",
+    "label": "Cam 3 Low",
+    "position": [
+     1.5,
+     0.45,
+     2.4
+    ],
+    "target": [
+     0,
+     1.45,
+     0
+    ],
+    "fov": 37.8,
+    "focalLengthMm": 35,
+    "aspectRatio": "16:9",
+    "shotPreset": "ms"
+   },
+   {
+    "id": "cam-4",
+    "label": "Cam 4 Close",
+    "position": [
+     -0.2,
+     1.5,
+     1.85
+    ],
+    "target": [
+     -0.65,
+     1.38,
+     0.25
+    ],
+    "fov": 16.1,
+    "focalLengthMm": 85,
+    "aspectRatio": "16:9",
+    "shotPreset": "cu"
+   }
+  ]
+ },
+ {
+  "prompt": "古风亭台对峙 俯拍",
+  "lighting": "golden",
+  "preset": "tang-pavilion-base",
+  "props": [
+   {
+    "label": "Stone Terrace",
+    "kind": "floor",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.2,
+     1,
+     1.2
+    ],
+    "color": "#78716c"
+   },
+   {
+    "label": "Pavilion Pillar L",
+    "kind": "pillar",
+    "position": [
+     -1.8,
+     0,
+     -1.6
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     0.9,
+     1,
+     0.9
+    ],
+    "color": "#991b1b"
+   },
+   {
+    "label": "Pavilion Pillar R",
+    "kind": "pillar",
+    "position": [
+     1.8,
+     0,
+     -1.6
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     0.9,
+     1,
+     0.9
+    ],
+    "color": "#991b1b"
+   },
+   {
+    "label": "Stone Stairs",
+    "kind": "stairs",
+    "position": [
+     0,
+     0,
+     -2.6
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.3,
+     0.8,
+     0.8
+    ],
+    "color": "#a8a29e"
+   },
+   {
+    "label": "Pavilion Arch",
+    "kind": "arch",
+    "position": [
+     0,
+     0,
+     -1.8
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.25,
+     1,
+     1
+    ],
+    "color": "#78716c"
+   }
+  ],
+  "actors": [
+   {
+    "label": "Actor A",
+    "color": "#22d3ee",
+    "position": [
+     -1.55,
+     0,
+     0
+    ],
+    "rotationY": 0,
+    "height": 1.74,
+    "posePreset": "action",
+    "rotation": [
+     0,
+     0,
+     0
+    ]
+   },
+   {
+    "label": "Actor B",
+    "color": "#fb7185",
+    "position": [
+     1.55,
+     0,
+     0
+    ],
+    "rotationY": 3.141592653589793,
+    "height": 1.7,
+    "posePreset": "action",
+    "rotation": [
+     0,
+     3.141592653589793,
+     0
+    ]
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam-1",
+    "label": "Cam 1 Wide",
+    "position": [
+     3.8,
+     2.2,
+     4.2
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ],
+    "fov": 53.1,
+    "focalLengthMm": 24,
+    "aspectRatio": "16:9",
+    "shotPreset": "ws"
+   },
+   {
+    "id": "cam-2",
+    "label": "Cam 2 OTS",
+    "position": [
+     -1.8,
+     1.55,
+     2.1
+    ],
+    "target": [
+     0.6,
+     1.25,
+     -0.2
+    ],
+    "fov": 27,
+    "focalLengthMm": 50,
+    "aspectRatio": "16:9",
+    "shotPreset": "std"
+   },
+   {
+    "id": "cam-3",
+    "label": "Cam 3 Top",
+    "position": [
+     0.1,
+     5.4,
+     1.4
+    ],
+    "target": [
+     0,
+     0.4,
+     0
+    ],
+    "fov": 53.1,
+    "focalLengthMm": 24,
+    "aspectRatio": "16:9",
+    "shotPreset": "ws"
+   },
+   {
+    "id": "cam-4",
+    "label": "Cam 4 Close",
+    "position": [
+     -0.2,
+     1.5,
+     1.85
+    ],
+    "target": [
+     -0.65,
+     1.38,
+     0.25
+    ],
+    "fov": 16.1,
+    "focalLengthMm": 85,
+    "aspectRatio": "16:9",
+    "shotPreset": "cu"
+   }
+  ]
+ },
+ {
+  "prompt": "a rooftop chase at night",
+  "lighting": "cyber",
+  "preset": "hero-prop-pedestal",
+  "props": [
+   {
+    "label": "Stage Floor",
+    "kind": "floor",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.1,
+     1,
+     1.1
+    ],
+    "color": "#475569"
+   },
+   {
+    "label": "Back Wall",
+    "kind": "wall",
+    "position": [
+     0,
+     0,
+     -2.8
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.35,
+     1,
+     1
+    ],
+    "color": "#64748b"
+   },
+   {
+    "label": "Studio Desk",
+    "kind": "desk",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.1,
+     1,
+     1
+    ],
+    "color": "#78716c"
+   },
+   {
+    "label": "Chair A",
+    "kind": "chair",
+    "position": [
+     -0.95,
+     0,
+     0.25
+    ],
+    "rotation": [
+     0,
+     1.5707963267948966,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "color": "#57534e"
+   },
+   {
+    "label": "Chair B",
+    "kind": "chair",
+    "position": [
+     0.95,
+     0,
+     -0.25
+    ],
+    "rotation": [
+     0,
+     -1.5707963267948966,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "color": "#57534e"
+   }
+  ],
+  "actors": [
+   {
+    "label": "Actor A",
+    "color": "#22d3ee",
+    "position": [
+     -1.45,
+     0,
+     0.4
+    ],
+    "rotationY": 0.22,
+    "height": 1.74,
+    "posePreset": "run",
+    "rotation": [
+     0,
+     0.22,
+     0
+    ]
+   },
+   {
+    "label": "Actor B",
+    "color": "#fb7185",
+    "position": [
+     0.95,
+     0,
+     -0.15
+    ],
+    "rotationY": 0.22,
+    "height": 1.7,
+    "posePreset": "run",
+    "rotation": [
+     0,
+     0.22,
+     0
+    ]
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam-1",
+    "label": "Cam 1 Wide",
+    "position": [
+     3.8,
+     2.2,
+     4.2
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ],
+    "fov": 53.1,
+    "focalLengthMm": 24,
+    "aspectRatio": "16:9",
+    "shotPreset": "ws"
+   },
+   {
+    "id": "cam-2",
+    "label": "Cam 2 OTS",
+    "position": [
+     -1.8,
+     1.55,
+     2.1
+    ],
+    "target": [
+     0.6,
+     1.25,
+     -0.2
+    ],
+    "fov": 27,
+    "focalLengthMm": 50,
+    "aspectRatio": "16:9",
+    "shotPreset": "std"
+   },
+   {
+    "id": "cam-3",
+    "label": "Cam 3 Low",
+    "position": [
+     1.5,
+     0.45,
+     2.4
+    ],
+    "target": [
+     0,
+     1.45,
+     0
+    ],
+    "fov": 37.8,
+    "focalLengthMm": 35,
+    "aspectRatio": "16:9",
+    "shotPreset": "ms"
+   },
+   {
+    "id": "cam-4",
+    "label": "Cam 4 Close",
+    "position": [
+     -0.2,
+     1.5,
+     1.85
+    ],
+    "target": [
+     -0.65,
+     1.38,
+     0.25
+    ],
+    "fov": 16.1,
+    "focalLengthMm": 85,
+    "aspectRatio": "16:9",
+    "shotPreset": "cu"
+   }
+  ]
+ },
+ {
+  "prompt": "bright studio, one person pointing",
+  "lighting": "studio",
+  "preset": "hero-prop-pedestal",
+  "props": [
+   {
+    "label": "Stage Floor",
+    "kind": "floor",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.1,
+     1,
+     1.1
+    ],
+    "color": "#475569"
+   },
+   {
+    "label": "Back Wall",
+    "kind": "wall",
+    "position": [
+     0,
+     0,
+     -2.8
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.35,
+     1,
+     1
+    ],
+    "color": "#64748b"
+   },
+   {
+    "label": "Studio Desk",
+    "kind": "desk",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.1,
+     1,
+     1
+    ],
+    "color": "#78716c"
+   },
+   {
+    "label": "Chair A",
+    "kind": "chair",
+    "position": [
+     -0.95,
+     0,
+     0.25
+    ],
+    "rotation": [
+     0,
+     1.5707963267948966,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "color": "#57534e"
+   },
+   {
+    "label": "Chair B",
+    "kind": "chair",
+    "position": [
+     0.95,
+     0,
+     -0.25
+    ],
+    "rotation": [
+     0,
+     -1.5707963267948966,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "color": "#57534e"
+   }
+  ],
+  "actors": [
+   {
+    "label": "Actor A",
+    "color": "#22d3ee",
+    "position": [
+     -0.85,
+     0,
+     0.28
+    ],
+    "rotationY": 0.35,
+    "height": 1.74,
+    "posePreset": "dialogue",
+    "rotation": [
+     0,
+     0.35,
+     0
+    ]
+   },
+   {
+    "label": "Actor B",
+    "color": "#fb7185",
+    "position": [
+     0.85,
+     0,
+     -0.28
+    ],
+    "rotationY": -2.75,
+    "height": 1.7,
+    "posePreset": "dialogue",
+    "rotation": [
+     0,
+     -2.75,
+     0
+    ]
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam-1",
+    "label": "Cam 1 Wide",
+    "position": [
+     3.8,
+     2.2,
+     4.2
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ],
+    "fov": 53.1,
+    "focalLengthMm": 24,
+    "aspectRatio": "16:9",
+    "shotPreset": "ws"
+   },
+   {
+    "id": "cam-2",
+    "label": "Cam 2 OTS",
+    "position": [
+     -1.8,
+     1.55,
+     2.1
+    ],
+    "target": [
+     0.6,
+     1.25,
+     -0.2
+    ],
+    "fov": 27,
+    "focalLengthMm": 50,
+    "aspectRatio": "16:9",
+    "shotPreset": "std"
+   },
+   {
+    "id": "cam-3",
+    "label": "Cam 3 Low",
+    "position": [
+     1.5,
+     0.45,
+     2.4
+    ],
+    "target": [
+     0,
+     1.45,
+     0
+    ],
+    "fov": 37.8,
+    "focalLengthMm": 35,
+    "aspectRatio": "16:9",
+    "shotPreset": "ms"
+   },
+   {
+    "id": "cam-4",
+    "label": "Cam 4 Close",
+    "position": [
+     -0.2,
+     1.5,
+     1.85
+    ],
+    "target": [
+     -0.65,
+     1.38,
+     0.25
+    ],
+    "fov": 16.1,
+    "focalLengthMm": 85,
+    "aspectRatio": "16:9",
+    "shotPreset": "cu"
+   }
+  ]
+ },
+ {
+  "prompt": "咖啡馆里两人坐下谈判",
+  "lighting": "studio",
+  "preset": "interior-stage-room",
+  "props": [
+   {
+    "label": "Stage Floor",
+    "kind": "floor",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.1,
+     1,
+     1.1
+    ],
+    "color": "#475569"
+   },
+   {
+    "label": "Back Wall",
+    "kind": "wall",
+    "position": [
+     0,
+     0,
+     -2.8
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.35,
+     1,
+     1
+    ],
+    "color": "#64748b"
+   },
+   {
+    "label": "Studio Desk",
+    "kind": "desk",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.1,
+     1,
+     1
+    ],
+    "color": "#78716c"
+   },
+   {
+    "label": "Chair A",
+    "kind": "chair",
+    "position": [
+     -0.95,
+     0,
+     0.25
+    ],
+    "rotation": [
+     0,
+     1.5707963267948966,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "color": "#57534e"
+   },
+   {
+    "label": "Chair B",
+    "kind": "chair",
+    "position": [
+     0.95,
+     0,
+     -0.25
+    ],
+    "rotation": [
+     0,
+     -1.5707963267948966,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "color": "#57534e"
+   }
+  ],
+  "actors": [
+   {
+    "label": "Actor A",
+    "color": "#22d3ee",
+    "position": [
+     -0.9,
+     0,
+     0.25
+    ],
+    "rotationY": 0.35,
+    "height": 1.74,
+    "posePreset": "sit",
+    "rotation": [
+     0,
+     0.35,
+     0
+    ]
+   },
+   {
+    "label": "Actor B",
+    "color": "#fb7185",
+    "position": [
+     0.9,
+     0,
+     -0.25
+    ],
+    "rotationY": -2.75,
+    "height": 1.7,
+    "posePreset": "sit",
+    "rotation": [
+     0,
+     -2.75,
+     0
+    ]
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam-1",
+    "label": "Cam 1 Wide",
+    "position": [
+     3.8,
+     2.2,
+     4.2
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ],
+    "fov": 53.1,
+    "focalLengthMm": 24,
+    "aspectRatio": "16:9",
+    "shotPreset": "ws"
+   },
+   {
+    "id": "cam-2",
+    "label": "Cam 2 OTS",
+    "position": [
+     -1.8,
+     1.55,
+     2.1
+    ],
+    "target": [
+     0.6,
+     1.25,
+     -0.2
+    ],
+    "fov": 27,
+    "focalLengthMm": 50,
+    "aspectRatio": "16:9",
+    "shotPreset": "std"
+   },
+   {
+    "id": "cam-3",
+    "label": "Cam 3 Low",
+    "position": [
+     1.5,
+     0.45,
+     2.4
+    ],
+    "target": [
+     0,
+     1.45,
+     0
+    ],
+    "fov": 37.8,
+    "focalLengthMm": 35,
+    "aspectRatio": "16:9",
+    "shotPreset": "ms"
+   },
+   {
+    "id": "cam-4",
+    "label": "Cam 4 Close",
+    "position": [
+     -0.2,
+     1.5,
+     1.85
+    ],
+    "target": [
+     -0.65,
+     1.38,
+     0.25
+    ],
+    "fov": 16.1,
+    "focalLengthMm": 85,
+    "aspectRatio": "16:9",
+    "shotPreset": "cu"
+   }
+  ]
+ },
+ {
+  "prompt": "hello",
+  "lighting": "studio",
+  "preset": "hero-prop-pedestal",
+  "props": [
+   {
+    "label": "Stage Floor",
+    "kind": "floor",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.1,
+     1,
+     1.1
+    ],
+    "color": "#475569"
+   },
+   {
+    "label": "Back Wall",
+    "kind": "wall",
+    "position": [
+     0,
+     0,
+     -2.8
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.35,
+     1,
+     1
+    ],
+    "color": "#64748b"
+   },
+   {
+    "label": "Studio Desk",
+    "kind": "desk",
+    "position": [
+     0,
+     0,
+     0
+    ],
+    "rotation": [
+     0,
+     0,
+     0
+    ],
+    "scale": [
+     1.1,
+     1,
+     1
+    ],
+    "color": "#78716c"
+   },
+   {
+    "label": "Chair A",
+    "kind": "chair",
+    "position": [
+     -0.95,
+     0,
+     0.25
+    ],
+    "rotation": [
+     0,
+     1.5707963267948966,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "color": "#57534e"
+   },
+   {
+    "label": "Chair B",
+    "kind": "chair",
+    "position": [
+     0.95,
+     0,
+     -0.25
+    ],
+    "rotation": [
+     0,
+     -1.5707963267948966,
+     0
+    ],
+    "scale": [
+     1,
+     1,
+     1
+    ],
+    "color": "#57534e"
+   }
+  ],
+  "actors": [
+   {
+    "label": "Actor A",
+    "color": "#22d3ee",
+    "position": [
+     -0.85,
+     0,
+     0.28
+    ],
+    "rotationY": 0.35,
+    "height": 1.74,
+    "posePreset": "dialogue",
+    "rotation": [
+     0,
+     0.35,
+     0
+    ]
+   },
+   {
+    "label": "Actor B",
+    "color": "#fb7185",
+    "position": [
+     0.85,
+     0,
+     -0.28
+    ],
+    "rotationY": -2.75,
+    "height": 1.7,
+    "posePreset": "dialogue",
+    "rotation": [
+     0,
+     -2.75,
+     0
+    ]
+   }
+  ],
+  "cameras": [
+   {
+    "id": "cam-1",
+    "label": "Cam 1 Wide",
+    "position": [
+     3.8,
+     2.2,
+     4.2
+    ],
+    "target": [
+     0,
+     1,
+     0
+    ],
+    "fov": 53.1,
+    "focalLengthMm": 24,
+    "aspectRatio": "16:9",
+    "shotPreset": "ws"
+   },
+   {
+    "id": "cam-2",
+    "label": "Cam 2 OTS",
+    "position": [
+     -1.8,
+     1.55,
+     2.1
+    ],
+    "target": [
+     0.6,
+     1.25,
+     -0.2
+    ],
+    "fov": 27,
+    "focalLengthMm": 50,
+    "aspectRatio": "16:9",
+    "shotPreset": "std"
+   },
+   {
+    "id": "cam-3",
+    "label": "Cam 3 Low",
+    "position": [
+     1.5,
+     0.45,
+     2.4
+    ],
+    "target": [
+     0,
+     1.45,
+     0
+    ],
+    "fov": 37.8,
+    "focalLengthMm": 35,
+    "aspectRatio": "16:9",
+    "shotPreset": "ms"
+   },
+   {
+    "id": "cam-4",
+    "label": "Cam 4 Close",
+    "position": [
+     -0.2,
+     1.5,
+     1.85
+    ],
+    "target": [
+     -0.65,
+     1.38,
+     0.25
+    ],
+    "fov": 16.1,
+    "focalLengthMm": 85,
+    "aspectRatio": "16:9",
+    "shotPreset": "cu"
+   }
+  ]
+ }
+]
