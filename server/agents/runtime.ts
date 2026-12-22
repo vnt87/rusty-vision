@@ -102,18 +102,12 @@ import {
 } from '../providers/store.ts';
 import { NodeValidationError, WorkflowExecutor } from '../workflows/executor.ts';
 import { singleProjectInputs } from '../projects/source-access.ts';
-import {
-  AcpBootstrapError,
-  runAcpAdapter,
-  runAgyStreamJsonAdapter,
-  runClaudeStreamAdapter,
-  runCliFallbackAdapter,
-  runCodexTurnAdapter,
-  runPiRpcAdapter,
-  type AcpMcpServerEntry,
-  type AdapterLiveHandle,
-  type ProviderAdapterCallbacks,
+import type {
+  AcpMcpServerEntry,
+  AdapterLiveHandle,
+  ProviderAdapterCallbacks,
 } from './adapters.ts';
+import { loadAgentAdapters } from './load-adapters.ts';
 import {
   agentInvocation, discoverLocalAgents, getBuiltinAgentDef, resolveAgentIdAlias, resolveDiscoveredAgentBinary,
 } from './discovery.ts';
@@ -3952,6 +3946,10 @@ After the steps, report the actual output by shot or node name, with a suggested
     const effectiveNonDefaultModel =
       !switchedModel && modelId && modelId !== 'default' && modelId !== DEFAULT_MODEL_BY_MODALITY.text ? modelId : undefined;
 
+    const {
+      AcpBootstrapError, runAcpAdapter, runAgyStreamJsonAdapter, runClaudeStreamAdapter,
+      runCliFallbackAdapter, runCodexTurnAdapter, runPiRpcAdapter,
+    } = await loadAgentAdapters();
     if (canonicalAgentId === 'codex') {
       await runCodexTurnAdapter({
         bin,

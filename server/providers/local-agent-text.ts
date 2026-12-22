@@ -8,17 +8,8 @@ import {
   isLocalCodingAgentIdSupportedForNodeText,
   LOCAL_CODING_AGENT_PROVIDER_ID,
 } from '../../shared/local-agent-models.ts';
-import {
-  AcpBootstrapError,
-  runAcpAdapter,
-  runAgyStreamJsonAdapter,
-  runClaudeStreamAdapter,
-  runCodexTurnAdapter,
-  runDshHeadlessAdapter,
-  runHermesOneShotAdapter,
-  runPiRpcAdapter,
-  type ProviderAdapterCallbacks,
-} from '../agents/adapters.ts';
+import type { ProviderAdapterCallbacks } from '../agents/adapters.ts';
+import { loadAgentAdapters } from '../agents/load-adapters.ts';
 import {
   getBuiltinAgentDef,
   resolveAgentIdAlias,
@@ -139,6 +130,10 @@ export async function generateLocalAgentText(
     throw new Error('Local Coding Agent text request is missing a prompt.');
   }
 
+  const {
+    AcpBootstrapError, runAcpAdapter, runAgyStreamJsonAdapter, runClaudeStreamAdapter,
+    runCodexTurnAdapter, runDshHeadlessAdapter, runHermesOneShotAdapter, runPiRpcAdapter,
+  } = await loadAgentAdapters();
   const controller = new AbortController();
   const externalSignal = req.signal;
   const onExternalAbort = () => controller.abort(externalSignal?.reason);
