@@ -40,7 +40,7 @@ export async function captureRunInputs(store: ProjectStore, project: ProjectMeta
     try {
       files.push(await fileDigest(store, ref.sourceProjectId || project.id, ref.relativePath, canAccessProject));
     } catch {
-      throw new NodeValidationError('无法读取输入素材，请检查原文件。 Check the source file before running.', 'media_input_missing');
+      throw new NodeValidationError('Cannot read an input file. Check the source file before running.', 'media_input_missing');
     }
   }
   // Keep the inputs observed before dispatch. The gateway may resolve a
@@ -188,7 +188,7 @@ export async function reviewRun(store: ProjectStore, projectId: string, canvasId
 
 export function confirmRun(review: RunReview, confirmation: RunConfirmation, canvas: CanvasDocument,
   models: readonly ModelDescriptor[], project: ProjectMetadata) {
-  const invalid = () => new NodeValidationError('画布、输入或可用规格已变化，请重新检查。 Recheck the canvas, inputs and available settings.');
+  const invalid = () => new NodeValidationError('The canvas, inputs or available settings changed. Check them again.');
   if (!confirmation || review.signature !== confirmation.signature || !confirmation.selections ||
       typeof confirmation.selections !== 'object' || Array.isArray(confirmation.selections)) throw invalid();
   const referenceReviews = new Map<string, ReferenceReview>();
@@ -212,7 +212,7 @@ export function confirmRun(review: RunReview, confirmation: RunConfirmation, can
   }
   if (!nodeIds.length || (!referenceReviews.size && !upscales.size && !overrides.size && !review.rows.some(row => row.reusedUpscale)) || Object.keys(confirmation.selections).length !== overrides.size) throw invalid();
   const snapshot = { ...canvas, nodes: canvas.nodes.map(n => applyNodeOverrides(n, { ...overrides.get(n.id) })) };
-  const issue = validateCanvasWorkflowInputs(snapshot, nodeIds, 'zh-CN', project.entities, models);
+  const issue = validateCanvasWorkflowInputs(snapshot, nodeIds, 'en-US', project.entities, models);
   if (issue) throw new NodeValidationError(issue.message, issue.code);
   return { nodeIds, overrides, snapshot, upscales, referenceReviews };
 }

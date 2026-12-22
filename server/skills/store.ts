@@ -495,14 +495,14 @@ export class SkillStore {
     return [
       {
         id: 'agents',
-        labelZh: '通用 Agent 技能目录 (~/.agents/skills)',
+        labelVi: 'Thư mục kỹ năng agent chung (~/.agents/skills)',
         labelEn: 'Shared Agent Skills (~/.agents/skills)',
         skillsDirectory: agentsDir,
         hostsLabel: 'Codex · Antigravity · Cursor · OpenCode',
       },
       {
         id: 'claude',
-        labelZh: 'Claude Code 技能目录 (~/.claude/skills)',
+        labelVi: 'Thư mục kỹ năng Claude Code (~/.claude/skills)',
         labelEn: 'Claude Code Skills (~/.claude/skills)',
         skillsDirectory: claudeDir,
         hostsLabel: 'Claude Code',
@@ -865,9 +865,9 @@ export class SkillStore {
       return (
         skill.id.toLowerCase().includes(q) ||
         skill.slashCommand.toLowerCase().includes(q) ||
-        skill.titleZh.toLowerCase().includes(q) ||
+        skill.titleVi.toLowerCase().includes(q) ||
         skill.titleEn.toLowerCase().includes(q) ||
-        skill.summaryZh.toLowerCase().includes(q) ||
+        skill.summaryVi.toLowerCase().includes(q) ||
         skill.summaryEn.toLowerCase().includes(q) ||
         skill.tags.some((t) => t.toLowerCase().includes(q)) ||
         skill.mcpTools.some((t) => t.toLowerCase().includes(q)) ||
@@ -1390,22 +1390,22 @@ export class SkillStore {
         executionBoundary,
         triggersGenerationCost: executionBoundary !== 'plan-only',
         ...(detectedCover ? { coverImage: detectedCover } : {}),
-        titleZh: title,
+        titleVi: title,
         titleEn: title,
-        summaryZh: summary.slice(0, 180),
+        summaryVi: summary.slice(0, 180),
         summaryEn: summary.slice(0, 180),
-        applicableScenariosZh: ['本地导入的自定义创作技能包'],
+        applicableScenariosVi: ['Gói kỹ năng sáng tác tự chọn nhập từ máy'],
         applicableScenariosEn: [`Locally imported custom ${BRAND.displayName} skill package`],
-        requiredInputsZh: ['按该技能 SKILL.md 说明提供输入'],
+        requiredInputsVi: ['Cung cấp đầu vào theo SKILL.md của kỹ năng'],
         requiredInputsEn: ['Provide inputs as specified in SKILL.md'],
-        expectedDeliverablesZh: ['按该技能 SKILL.md 输出结果（生成前等待确认）'],
+        expectedDeliverablesVi: ['Xuất kết quả theo SKILL.md của kỹ năng (chờ xác nhận trước khi tạo)'],
         expectedDeliverablesEn: ['Deliver outputs defined in SKILL.md (confirm before paid runs)'],
-        starterPromptZh: `请加载并使用技能 ${slug}（${slashCommand}）协助我完成以下任务：`,
+        starterPromptVi: `Hãy nạp và dùng kỹ năng ${slug} (${slashCommand}) để giúp tôi việc sau:`,
         starterPromptEn: `Follow skill ${slug} (${slashCommand}) for the following request:`,
         mcpTools: mentionedTools,
         recommendedModels: [],
         aspectRatios: ['9:16', '16:9'],
-        tags: ['自定义', 'local-import'],
+        tags: ['custom', 'local-import'],
         author: { name: 'Local Import', official: false },
         featured: false,
         entryFile: 'SKILL.md',
@@ -1457,7 +1457,7 @@ export class SkillStore {
 
     // Match standalone `/slash-command` tokens only (avoid matching Unix paths like `/director/notes.md`).
     // Parse candidates before loading the catalog so ordinary messages with no skill never stall on network/disk.
-    const slashRe = /(?:^|\s)(\/[a-z0-9][a-z0-9-]{1,38})(?=$|[\s,，。；;:!?)\]}])/gi;
+    const slashRe = /(?:^|\s)(\/[a-z0-9][a-z0-9-]{1,38})(?=$|[\s,;:!?)\]}])/gi;
     const candidateSlashTokens = new Set<string>();
     let m: RegExpExecArray | null;
     while ((m = slashRe.exec(messageText)) !== null) {

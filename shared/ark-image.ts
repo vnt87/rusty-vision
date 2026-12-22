@@ -104,30 +104,30 @@ export function compatibleImageSpec(
     };
   }
   if (required !== 'text-to-image' && !features?.supportedModes.includes(required)) {
-    return { error: `${model} does not support image editing or upscale on this endpoint. 此渠道不支持参考编辑或高清放大。` };
+    return { error: `${model} does not support image editing or upscale on this endpoint.` };
   }
   if (required === 'text-to-image' && features && !features.supportedModes.includes(required)) {
-    return { error: `${model} does not support text-to-image. 当前模型不支持文生图。` };
+    return { error: `${model} does not support text-to-image.` };
   }
   if (params.mode?.trim() && !canonicalizeImageMode(params.mode)) {
     return { error: `Ark does not support image mode ${params.mode}.` };
   }
   if (mode === 'upscale' && count !== undefined && count > 1) {
-    return { error: 'Ark upscale requires exactly one source image. 高清放大仅支持一张原图。' };
+    return { error: 'Ark upscale requires exactly one source image.' };
   }
   if (profile && count && count > profile.maxInputImages) {
     return { error: `Ark ${model} supports at most ${profile.maxInputImages} images.` };
   }
   if (!profile) {
-    if (params.resolution || ratio !== 'auto') return { error: `Ark ${model} does not support a verified output size. 请选择支持指定尺寸的 Seedream 模型。` };
+    if (params.resolution || ratio !== 'auto') return { error: `Ark ${model} does not support a verified output size. Choose a Seedream model that accepts an explicit size.` };
     return {};
   }
   const resolution = params.resolution?.trim().toUpperCase() || profile.defaultResolution;
   const size = ratio === 'auto' ? (profile.defaultResolution === '1K' ? '1024x1024' : resolution)
     : profile.aspectRatios.includes(ratio) && fixedImageSize(ratio, resolution, false);
   if (!profile.resolutions.includes(resolution) || typeof size !== 'string') {
-    return { error: `Ark ${model} does not support ${ratio} ${resolution}. 请选择支持的画幅和分辨率（${profile.resolutions.join(' / ')}）。` };
+    return { error: `Ark ${model} does not support ${ratio} ${resolution}. Choose a supported aspect ratio and resolution (${profile.resolutions.join(' / ')}).` };
   }
-  if (mode !== 'text-to-image' && count === 0) return { inputError: `Ark ${mode} requires a source image. 请连接原图。` };
+  if (mode !== 'text-to-image' && count === 0) return { inputError: `Ark ${mode} requires a source image. Connect the original image.` };
   return { size };
 }

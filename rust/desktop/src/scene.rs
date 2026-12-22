@@ -39,7 +39,14 @@ fn place(text: &str) -> Place {
     if has(
         text,
         &[
-            "cyber", "赛博", "neon", "霓虹", "street", "街", "雨夜", "alley", "巷", "rain",
+            "cyber",
+            "neon",
+            "street",
+            "đường phố",
+            "hẻm",
+            "đêm mưa",
+            "alley",
+            "rain",
         ],
     ) {
         let pillar = [0.8, 1.2, 0.8];
@@ -85,8 +92,17 @@ fn place(text: &str) -> Place {
     if has(
         text,
         &[
-            "pavilion", "ancient", "古风", "亭", "武侠", "仙侠", "palace", "宫", "temple", "寺",
-            "江湖",
+            "pavilion",
+            "ancient",
+            "cổ trang",
+            "đình đài",
+            "võ hiệp",
+            "tiên hiệp",
+            "palace",
+            "cung điện",
+            "temple",
+            "ngôi chùa",
+            "giang hồ",
         ],
     ) {
         let pillar = [0.9, 1., 0.9];
@@ -142,14 +158,14 @@ fn place(text: &str) -> Place {
         &[
             "scifi",
             "sci-fi",
-            "科幻",
+            "khoa học viễn tưởng",
             "airlock",
-            "舱门",
+            "cửa khoang",
             "spaceship",
-            "飞船",
+            "phi thuyền",
             "lab",
-            "实验",
-            "机舱",
+            "thí nghiệm",
+            "khoang máy",
             "corridor",
         ],
     ) {
@@ -195,8 +211,20 @@ fn place(text: &str) -> Place {
     let interior = has(
         text,
         &[
-            "interior", "room", "室内", "房间", "office", "办公", "desk", "桌", "sofa", "沙发",
-            "cafe", "咖啡", "书房", "会议",
+            "interior",
+            "room",
+            "trong nhà",
+            "căn phòng",
+            "office",
+            "văn phòng",
+            "desk",
+            "bàn làm việc",
+            "sofa",
+            "ghế sô pha",
+            "cafe",
+            "cà phê",
+            "phòng sách",
+            "phòng họp",
         ],
     );
     Place {
@@ -283,10 +311,9 @@ fn actors(text: &str) -> Vec<Actor> {
             "1person",
             "1 character",
             "1character",
-            "单人",
-            "独角",
-            "1人",
-            "一人",
+            "một người",
+            "đơn độc",
+            "1 người",
         ],
     );
     let three = has(
@@ -298,9 +325,9 @@ fn actors(text: &str) -> Vec<Actor> {
             "3person",
             "3 character",
             "3character",
-            "三人",
-            "3人",
-            "围合",
+            "ba người",
+            "3 người",
+            "vây quanh",
         ],
     );
     let count = if three {
@@ -312,16 +339,30 @@ fn actors(text: &str) -> Vec<Actor> {
     };
     let sit = has(
         text,
-        &["sit", "坐", "谈判", "桌", "咖啡", "office", "desk", "餐"],
+        &[
+            "sit",
+            "ngồi",
+            "đàm phán",
+            "bàn ăn",
+            "cà phê",
+            "office",
+            "desk",
+        ],
     );
-    let chase = has(text, &["chase", "追逐", "奔跑", "run", "逃"]);
+    let chase = has(text, &["chase", "rượt đuổi", "đuổi theo", "run", "bỏ chạy"]);
     let standoff = has(
         text,
         &[
-            "standoff", "对峙", "决斗", "fight", "打斗", "action", "交锋",
+            "standoff",
+            "đối đầu",
+            "quyết đấu",
+            "fight",
+            "đánh nhau",
+            "action",
+            "giao đấu",
         ],
     );
-    let crouch = has(text, &["crouch", "蹲", "潜伏", "隐蔽"]);
+    let crouch = has(text, &["crouch", "khom người", "mai phục", "ẩn nấp"]);
     let shot = if three {
         "trio"
     } else if chase {
@@ -383,7 +424,10 @@ fn cameras(text: &str) -> Vec<Camera> {
             .extend(extra.map(|(key, value)| (key.to_owned(), value)));
         camera
     };
-    let top = has(text, &["topdown", "top-down", "俯拍", "上帝视角", "bird"]);
+    let top = has(
+        text,
+        &["topdown", "top-down", "từ trên cao", "nhìn từ trên", "bird"],
+    );
     vec![
         shot(
             "cam-1",
@@ -436,14 +480,25 @@ pub fn build(stage: &mut Stage, prompt: &str) {
     let text = prompt.trim().to_lowercase();
     let mut set = place(&text);
     // Words about the time of day override the place's own light.
-    if has(&text, &["sunset", "golden", "落日", "黄昏", "夕阳", "暖光"]) {
+    if has(
+        &text,
+        &["sunset", "golden", "hoàng hôn", "chiều tà", "nắng ấm"],
+    ) {
         set.lighting = "golden";
     } else if has(
         &text,
-        &["night", "moon", "月夜", "夜晚", "暗", "neon", "赛博"],
+        &[
+            "night",
+            "moon",
+            "đêm trăng",
+            "ban đêm",
+            "tối tăm",
+            "neon",
+            "cyber",
+        ],
     ) {
         set.lighting = "cyber";
-    } else if has(&text, &["studio", "棚拍", "明亮", "白天"]) {
+    } else if has(&text, &["studio", "phim trường", "sáng sủa", "ban ngày"]) {
         set.lighting = "studio";
     }
     stage.props = set.props;

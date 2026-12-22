@@ -23,7 +23,7 @@ Goal: a Windows-only GPUI app that replaces the OpenTV Electron client, then a R
 | Connect apps | settings for Claude Code, Codex, Cursor, Claude Desktop, VS Code and others, over a local MCP bridge |
 | Plugins | built-in skill cards, way to import projects |
 | Settings | provider keys (encrypted with Windows DPAPI), test, on/off, custom providers, declaring a model's type, default ratio, resolution and models, data folders, language, light, dark or system appearance, steer or queue a working agent, wheel zooms or pans the canvas |
-| Language and artwork | English, Chinese, Japanese and Korean (`desktop/lang.txt`), following Windows unless chosen; the original's covers and banner stills on the hub pages and cards |
+| Language and artwork | Vietnamese and English (`desktop/lang.txt`), following Windows unless chosen; the original's covers and banner stills on the hub pages and cards |
 
 Checked against the real server: the tests generate image, text, video and audio with a stand-in provider, export a film and an editor timeline, play an interactive template to an ending and export it, run a drama adaptation to a built canvas, transcribe a WAV, run a script node and create its shot nodes, read a clip as frames, and connect an outside MCP client. The screens were also opened in the window.
 
@@ -33,7 +33,7 @@ Checked against the real server: the tests generate image, text, video and audio
 - Runs only from a source checkout: needs Node, `node_modules` and this repository. No installer.
 - FFmpeg is taken from `PATH`; none is bundled.
 - The system proxy is not passed to the server.
-- Server messages, template names and built-in content stay in the language the server wrote them in. The Japanese and Korean wording has not been reviewed by a speaker.
+- Built-in content, such as the interactive film stories, is in Vietnamese only; some server messages are in English only.
 - Text box placeholders change language after a restart.
 - Outside the interactive player, video and audio open in the system player; the editor previews single frames, without sound.
 - 3D director: flat shading without shadows, no drag gizmo handles (dragging the object turns or sizes it), no imported or generated models.

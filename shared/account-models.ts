@@ -20,7 +20,7 @@ export const FALLBACK_VIDEO_REF_MODEL_PRESET = 'alibaba/happywan/reference-to-vi
 
 export function missingAccountModelMessage(
   modality: ModelModality | 'specialized',
-  zh: boolean,
+  vi: boolean,
   missingProvider?: string | { name: string; disabled?: boolean },
 ): string {
   const provider =
@@ -30,31 +30,31 @@ export function missingAccountModelMessage(
   if (modality === 'specialized') {
     if (provider?.name) {
       if (provider.disabled) {
-        return zh
-          ? `当前 OpenDesign 账号没有与此模式匹配的模型，且 ${provider.name} 渠道已停用。可以换一个可用模型，或在设置里启用 ${provider.name}。`
+        return vi
+          ? `Tài khoản OpenDesign hiện không có mô hình phù hợp với chế độ này và kênh ${provider.name} đã bị tắt. Hãy đổi sang mô hình khả dụng, hoặc bật lại ${provider.name} trong Cài đặt.`
           : `No OpenDesign model matches this mode and ${provider.name} is disabled. Switch to an available model or re-enable ${provider.name} in Settings.`;
       }
-      return zh
-        ? `当前 OpenDesign 账号没有与此模式匹配的模型，且尚未配置 ${provider.name} API Key。可以换一个可用模型，或在设置里配置 ${provider.name} API Key。`
+      return vi
+        ? `Tài khoản OpenDesign hiện không có mô hình phù hợp với chế độ này và chưa cấu hình khóa API ${provider.name}. Hãy đổi sang mô hình khả dụng, hoặc cấu hình khóa API ${provider.name} trong Cài đặt.`
         : `No OpenDesign model matches this mode and ${provider.name} has no API key configured. Switch to an available model or configure a ${provider.name} API key in Settings.`;
     }
-    return zh
-      ? '当前 OpenDesign 账号没有与此模式匹配的模型。可以换一个可用模型，或在设置里配置自带 Key。'
+    return vi
+      ? 'Tài khoản OpenDesign hiện không có mô hình phù hợp với chế độ này. Hãy đổi sang mô hình khả dụng, hoặc cấu hình khóa riêng trong Cài đặt.'
       : 'No OpenDesign model matches this mode. Switch to an available model or configure your own API key in Settings.';
   }
-  const label = { text: '文本', image: '图片', video: '视频', audio: '音频' }[modality];
+  const label = { text: 'văn bản', image: 'hình ảnh', video: 'video', audio: 'âm thanh' }[modality];
   if (provider?.name) {
     if (provider.disabled) {
-      return zh
-        ? `当前 OpenDesign 账号没有可用的${label}模型，且 ${provider.name} 渠道已停用。可以换一个可用模型，或在设置里启用 ${provider.name}。`
+      return vi
+        ? `Tài khoản OpenDesign hiện không có mô hình ${label} khả dụng và kênh ${provider.name} đã bị tắt. Hãy đổi sang mô hình khả dụng, hoặc bật lại ${provider.name} trong Cài đặt.`
         : `Your OpenDesign account has no available ${modality} models and ${provider.name} is disabled. Switch to an available model or re-enable ${provider.name} in Settings.`;
     }
-    return zh
-      ? `当前 OpenDesign 账号没有可用的${label}模型，且尚未配置 ${provider.name} API Key。可以换一个可用模型，或在设置里配置 ${provider.name} API Key。`
+    return vi
+      ? `Tài khoản OpenDesign hiện không có mô hình ${label} khả dụng và chưa cấu hình khóa API ${provider.name}. Hãy đổi sang mô hình khả dụng, hoặc cấu hình khóa API ${provider.name} trong Cài đặt.`
       : `Your OpenDesign account has no available ${modality} models and ${provider.name} has no API key configured. Switch to an available model or configure a ${provider.name} API key in Settings.`;
   }
-  return zh
-    ? `当前 OpenDesign 账号没有可用的${label}模型。可以换一个可用模型，或在设置里配置自带 Key。`
+  return vi
+    ? `Tài khoản OpenDesign hiện không có mô hình ${label} khả dụng. Hãy đổi sang mô hình khả dụng, hoặc cấu hình khóa riêng trong Cài đặt.`
     : `Your OpenDesign account has no available ${modality} models. Switch to an available model or configure your own API key in Settings.`;
 }
 

@@ -3,20 +3,20 @@ export type * from '../../shared/agent-models.ts';
 
 export type FileFormat = 'toml' | 'json' | 'jsonc' | 'yaml';
 
-/** 对一个配置文件里某个字段的修改。value 为 undefined 表示删除该字段。 */
+/** A change to one field of a config file. An undefined value deletes the field. */
 export interface FieldEdit {
   path: (string | number)[];
   value: unknown | undefined;
-  /** 值里含钥匙：预览和日志里打码，状态文件里不存原值 */
+  /** The value contains a key: mask it in previews and logs, and never store the original in the state file */
   secret?: boolean;
 }
 
 export interface FileEdit {
-  /** 绝对路径 */
+  /** Absolute path */
   file: string;
   format: FileFormat;
   edits: FieldEdit[];
-  /** 文件含钥匙：按 0600 写（Windows 上尽力收紧） */
+  /** The file holds a key: write it as 0600 (tighten as far as possible on Windows) */
   private?: boolean;
 }
 
@@ -29,21 +29,21 @@ export interface AgentContext {
 }
 
 export interface SwitchTarget {
-  /** Link 根地址，不带 /v1，例如 https://amr-link.open-design.ai */
+  /** Link root URL without /v1, for example https://amr-link.open-design.ai */
   linkBaseUrl: string;
   apiKey: string;
-  /** 选中的模型 ID（Link /v1/models 返回的 id） */
+  /** Selected model ID (as returned by Link /v1/models) */
   model: string;
-  /** 供 agent 模型列表使用的全部可选模型 ID */
+  /** Every selectable model ID for the agent's model list */
   models: string[];
 }
 
 export interface DetectResult {
   installed: boolean;
   version?: string;
-  /** 该 agent 相关的配置文件（绝对路径），不存在的也列出 */
+  /** Config files of this agent (absolute paths), including ones that do not exist */
   configFiles: string[];
-  /** 不支持时的原因，例如版本过旧、组织策略覆盖 */
+  /** Why it is unsupported, for example too old or overridden by organisation policy */
   unsupportedReason?: string;
   notes: string[];
 }
@@ -52,10 +52,10 @@ export interface AgentAdapter {
   id: AgentId;
   displayName: string;
   detect(ctx: AgentContext): Promise<DetectResult>;
-  /** 根据当前文件内容给出切换要做的修改；只描述修改，不写文件 */
+  /** Build the changes for a switch from the current file contents; describes them only, writes nothing */
   planEnable(ctx: AgentContext, target: SwitchTarget): Promise<FileEdit[]>;
-  /** 切换后读回校验：字段确实是预期值 */
+  /** Read back after switching: the fields really hold the expected values */
   verify(ctx: AgentContext, target: SwitchTarget): Promise<{ ok: boolean; problems: string[] }>;
-  /** 给用户看的生效提示，例如「新开一个 Codex 会话后生效」 */
+  /** Hint shown to the user, for example "Start a new Codex session to apply" */
   restartHint: string;
 }

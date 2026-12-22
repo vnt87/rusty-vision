@@ -85,14 +85,7 @@ impl Api {
             .with_context(|| format!("The server answered {status} without JSON"))?;
         if status >= 400 {
             let message = body["error"].as_str().unwrap_or("Request failed");
-            let chinese = message
-                .chars()
-                .any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c));
-            let message = match body["code"].as_str() {
-                Some(code) if chinese => format!("{code}: {message}"),
-                _ => message.to_owned(),
-            };
-            return Err(Status(status, message).into());
+            return Err(Status(status, message.to_owned()).into());
         }
         let value = if key.is_empty() {
             body
@@ -204,13 +197,14 @@ impl Api {
     }
 
     pub fn templates(&self) -> Result<Vec<Template>> {
-        self.get("/templates?locale=en", "templates")
+        let path = format!("/templates?locale={}", crate::i18n::locale());
+        self.get(&path, "templates")
     }
 
     pub fn create_from_template(&self, template: &str, name: &str) -> Result<Project> {
         self.post(
             "/projects/from-template?wait=1",
-            &json!({ "templateId": template, "name": name, "locale": "en-US" }),
+            &json!({ "templateId": template, "name": name, "locale": crate::i18n::locale() }),
             "project",
         )
     }

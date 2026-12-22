@@ -328,21 +328,21 @@ function rememberCurrent(deps: McpDeps, projectId: string, canvasId?: string): v
 function defaultLabelForType(type: NodeType): string {
   switch (type) {
     case 'text':
-      return '文本提示';
+      return 'Text prompt';
     case 'script':
-      return '分镜脚本';
+      return 'Storyboard script';
     case 'director':
-      return 'AI 导演';
+      return 'AI director';
     case 'image':
-      return '图片生成';
+      return 'Image generation';
     case 'video':
-      return '视频生成';
+      return 'Video generation';
     case 'audio':
-      return '音频配音';
+      return 'Voiceover';
     case 'editor':
-      return '视频剪辑合成';
+      return 'Video editor';
     case 'stage3d':
-      return '3D 虚拟片场';
+      return '3D virtual set';
   }
 }
 
@@ -394,7 +394,7 @@ export const OPENTV_MCP_RESOURCES: McpResourceDefinition[] = [
     uri: 'opentv://skills/comic-drama',
     name: 'opentv-comic-drama',
     title: `${BRAND.displayName} Motion Comic Playbook`,
-    description: 'End-to-end motion comic (漫剧) production playbook (novel -> character sheet -> panels -> motion video -> FFmpeg).',
+    description: 'End-to-end motion comic production playbook (novel -> character sheet -> panels -> motion video -> FFmpeg).',
     mimeType: 'text/markdown',
     read: () => readSkillMarkdown('opentv-comic-drama'),
   },
@@ -2376,7 +2376,7 @@ export const OPENTV_MCP_TOOLS: McpToolDefinition[] = [
         availableCount,
         unavailableCount,
         ...(args.providerId && args.modality === 'audio' && !args.query && !availableCount &&
-          { reason: `Provider "${args.providerId}" 没有可用的 TTS 模型，请先确认配音渠道。` }),
+          { reason: `Provider "${args.providerId}" has no available TTS model. Confirm the voiceover channel first.` }),
       };
     },
   },
@@ -3362,14 +3362,14 @@ export const OPENTV_MCP_TOOLS: McpToolDefinition[] = [
         startCameraId: 'cam-1',
         endCameraId: 'cam-2',
         cameras: [
-          { id: 'cam-1', label: 'Cam 1 全景', position: [3.8, 2.4, 4.2] as [number, number, number], target: [0, 1.0, 0] as [number, number, number], fov: 45 },
-          { id: 'cam-2', label: 'Cam 2 过肩', position: [-1.8, 1.65, 2.2] as [number, number, number], target: [0.6, 1.25, -0.3] as [number, number, number], fov: 40 },
-          { id: 'cam-3', label: 'Cam 3 低仰拍', position: [1.6, 0.55, 2.6] as [number, number, number], target: [0, 1.6, 0] as [number, number, number], fov: 42 },
-          { id: 'cam-4', label: 'Cam 4 俯拍', position: [0.2, 5.2, 1.8] as [number, number, number], target: [0, 0.5, 0] as [number, number, number], fov: 48 },
+          { id: 'cam-1', label: 'Cam 1 wide', position: [3.8, 2.4, 4.2] as [number, number, number], target: [0, 1.0, 0] as [number, number, number], fov: 45 },
+          { id: 'cam-2', label: 'Cam 2 over the shoulder', position: [-1.8, 1.65, 2.2] as [number, number, number], target: [0.6, 1.25, -0.3] as [number, number, number], fov: 40 },
+          { id: 'cam-3', label: 'Cam 3 low angle', position: [1.6, 0.55, 2.6] as [number, number, number], target: [0, 1.6, 0] as [number, number, number], fov: 42 },
+          { id: 'cam-4', label: 'Cam 4 overhead', position: [0.2, 5.2, 1.8] as [number, number, number], target: [0, 0.5, 0] as [number, number, number], fov: 48 },
         ],
         actors: [
-          { id: 'actor-a', label: '主角 A', color: '#22d3ee', position: [-0.8, 0, 0.3] as [number, number, number], rotationY: 0.4, height: 1.72 },
-          { id: 'actor-b', label: '角色 B', color: '#fb7185', position: [0.8, 0, -0.3] as [number, number, number], rotationY: -2.6, height: 1.70 },
+          { id: 'actor-a', label: 'Lead A', color: '#22d3ee', position: [-0.8, 0, 0.3] as [number, number, number], rotationY: 0.4, height: 1.72 },
+          { id: 'actor-b', label: 'Character B', color: '#fb7185', position: [0.8, 0, -0.3] as [number, number, number], rotationY: -2.6, height: 1.70 },
         ],
       };
 
@@ -3439,7 +3439,7 @@ export const OPENTV_MCP_TOOLS: McpToolDefinition[] = [
           type: 'stage3d',
           position: { x: 140, y: 120 },
           data: {
-            label: args.label || '3D 虚拟片场',
+            label: args.label || '3D virtual set',
             status: 'completed',
             stage3d: nextStage,
           },
@@ -3572,7 +3572,7 @@ export async function listMcpResourceCatalogAsync(
       dynamicSkills.push({
         uri: skill.resourceUri,
         name: skill.id,
-        title: `${skill.titleEn} (${skill.titleZh})`,
+        title: `${skill.titleEn} (${skill.titleVi})`,
         description: `${skill.summaryEn} [${skill.executionBoundary}]`,
         mimeType: 'text/markdown',
       });

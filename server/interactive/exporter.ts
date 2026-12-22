@@ -183,7 +183,7 @@ export function renderInteractivePlayerHtml(
     runtimeScript: share?.runtimeScript,
   });
   return `<!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8">
+<html lang="vi-VN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; ${connect}img-src ${sources}; media-src ${sources}; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">

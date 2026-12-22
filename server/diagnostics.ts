@@ -207,13 +207,13 @@ export function classifyDiagnosticError(raw: unknown): {
     }
     return { category: 'media_error', httpStatus };
   }
-  if (httpStatus === 402 || /insufficient[_\s-]?balance|not enough credit|余额不足|top[\s-]?up/.test(lower)) {
+  if (httpStatus === 402 || /insufficient[_\s-]?balance|not enough credit|top[\s-]?up/.test(lower)) {
     return { category: 'insufficient_balance', httpStatus };
   }
-  if (httpStatus === 401 || /unauthoriz|reauth|not signed in|sign in|api key.*missing|missing.*api key|登录已过期/.test(lower)) {
+  if (httpStatus === 401 || /unauthoriz|reauth|not signed in|sign in|api key.*missing|missing.*api key/.test(lower)) {
     return { category: 'auth_required', httpStatus };
   }
-  if (httpStatus === 403 || /forbidden|permission denied|access denied|not allowed|无权限/.test(lower)) {
+  if (httpStatus === 403 || /forbidden|permission denied|access denied|not allowed/.test(lower)) {
     return { category: 'permission_denied', httpStatus };
   }
   if (httpStatus === 409 || /request_state_unknown|conflict|revision/.test(lower)) {
@@ -311,7 +311,7 @@ function sanitizeClientSnapshot(raw: unknown): ClientDiagnosticsSnapshot | undef
 
   const routeTemplate = sanitizeRouteTemplate(obj.routeTemplate);
   if (routeTemplate) snapshot.routeTemplate = routeTemplate;
-  const locale = allowed(obj.locale, ['zh-CN', 'zh', 'en', 'en-US', 'ja', 'ko', 'de', 'fr', 'es', 'pt', 'ru']);
+  const locale = allowed(obj.locale, ['vi-VN', 'vi', 'en', 'en-US']);
   if (locale) snapshot.locale = locale;
   const theme = allowed(obj.theme, ['dark', 'light', 'system']);
   if (theme) snapshot.theme = theme;

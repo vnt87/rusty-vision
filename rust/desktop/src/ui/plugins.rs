@@ -57,7 +57,7 @@ impl Render for Plugins {
             .enumerate()
             .filter_map(|(index, &(id, title))| {
                 let skill = self.skills.iter().find(|s| s.id == id)?;
-                let prompt = skill.starter_prompt_en.clone();
+                let prompt = skill.starter_prompt().to_owned();
                 Some(
                     card()
                         .w(px(440.))
@@ -69,7 +69,7 @@ impl Render for Plugins {
                                 .line_height(px(23.))
                                 .text_sm()
                                 .text_color(rgb(MUTED))
-                                .child(skill.summary_en.clone()),
+                                .child(skill.summary().to_owned()),
                         )
                         .child(
                             div()

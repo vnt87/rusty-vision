@@ -2,7 +2,7 @@ import interactiveCopy from "./interactive-copy.json" with { type: "json" };
 import type { InteractiveShareSummary } from "./interactive-share.ts";
 
 /**
- * Shared Interactive Film-Game (互动影游) manifest, runtime state machine,
+ * Shared Interactive Film-Game manifest, runtime state machine,
  * validation, simulation, media-swap, and export contracts.
  *
  * Strictly `erasableSyntaxOnly`-compatible with zero Node-only imports so
@@ -223,7 +223,7 @@ export interface StoryEndingMeta {
 
 export interface StoryStylePreset {
   id: string;
-  labelZh: string;
+  labelVi: string;
   labelEn: string;
   prompt: string;
 }
@@ -231,37 +231,37 @@ export interface StoryStylePreset {
 export const STORY_STYLE_PRESETS: ReadonlyArray<StoryStylePreset> = [
   {
     id: 'cinematic_realism',
-    labelZh: interactiveCopy.styles.cinematic_realism,
+    labelVi: interactiveCopy.styles.cinematic_realism,
     labelEn: 'Cinematic Realism',
     prompt: 'cinematic live-action film still, 35mm anamorphic lens, natural motivated lighting, shallow depth of field, rich film grain',
   },
   {
     id: 'anime_2d',
-    labelZh: interactiveCopy.styles.anime_2d,
+    labelVi: interactiveCopy.styles.anime_2d,
     labelEn: '2D Anime',
     prompt: 'high-budget 2D theatrical anime film style, crisp cel shading, expressive lighting, detailed atmospheric background',
   },
   {
     id: 'guofeng_3d',
-    labelZh: interactiveCopy.styles.guofeng_3d,
+    labelVi: interactiveCopy.styles.guofeng_3d,
     labelEn: 'Guofeng 3D',
     prompt: 'Chinese guofeng 3D stylized cinematic render, ornate silk textures, warm lantern rim light, misty palace atmosphere',
   },
   {
     id: 'cyberpunk_noir',
-    labelZh: interactiveCopy.styles.cyberpunk_noir,
+    labelVi: interactiveCopy.styles.cyberpunk_noir,
     labelEn: 'Cyberpunk Noir',
     prompt: 'rain-slicked cyberpunk neo-noir cinematography, cyan and magenta neon reflections, wet asphalt, moody chiaroscuro',
   },
   {
     id: 'suspense_thriller',
-    labelZh: interactiveCopy.styles.suspense_thriller,
+    labelVi: interactiveCopy.styles.suspense_thriller,
     labelEn: 'Suspense Thriller',
     prompt: 'atmospheric psychological thriller cinematography, cool teal shadows, warm amber practical accents, high-contrast framing',
   },
   {
     id: 'commercial_clean',
-    labelZh: interactiveCopy.styles.commercial_clean,
+    labelVi: interactiveCopy.styles.commercial_clean,
     labelEn: 'Studio Commercial',
     prompt: 'clean luxury studio commercial photography, soft diffused key light, crisp macro product detail, modern editorial palette',
   },

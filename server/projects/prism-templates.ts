@@ -478,7 +478,7 @@ export class PrismTemplateCatalog {
   }
 
   async listPrismTemplatesWithStatus(
-    preferredLocale = 'zh-CN',
+    preferredLocale = 'en-US',
     forceRefresh = false,
   ): Promise<{ templates: WorkflowTemplate[]; syncError: string | null }> {
     if (this.mode === 'off') return { templates: [], syncError: null };
@@ -492,7 +492,7 @@ export class PrismTemplateCatalog {
     };
   }
 
-  async listPrismTemplates(preferredLocale = 'zh-CN', forceRefresh = false): Promise<WorkflowTemplate[]> {
+  async listPrismTemplates(preferredLocale = 'en-US', forceRefresh = false): Promise<WorkflowTemplate[]> {
     const { templates } = await this.listPrismTemplatesWithStatus(preferredLocale, forceRefresh);
     return templates;
   }
@@ -500,7 +500,7 @@ export class PrismTemplateCatalog {
   async getStatus(): Promise<PrismTemplateCatalogStatus> {
     const repoTemplates = await this.getRepositoryTemplates();
     const prismTemplates = this.publication
-      ? mapPrismPublicationToTemplates(this.publication, 'zh-CN', this.extraAllowedOrigins)
+      ? mapPrismPublicationToTemplates(this.publication, 'en-US', this.extraAllowedOrigins)
       : [];
     return {
       mode: this.mode,

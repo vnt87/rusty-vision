@@ -1,50 +1,44 @@
 {
   "firstLastModeRequired": {
-    "zh-CN": "请切换到首尾帧模式，并为当前模型提供首帧和尾帧图片。",
+    "vi-VN": "Hãy đổi sang chế độ khung đầu và cuối, rồi cung cấp ảnh khung đầu và khung cuối cho mô hình.",
     "en-US": "Select first-last-frame mode and provide both images for this model."
   },
   "videoDownloadFailed": {
-    "zh-CN": "视频已生成但下载失败，可恢复或重试",
+    "vi-VN": "Video đã tạo nhưng tải xuống thất bại, có thể khôi phục hoặc thử lại",
     "en-US": "The video was generated, but downloading failed. Recover or retry."
   },
   "videoDownloadAdaptRecovery": {
-    "zh-CN": "视频已成片但下载失败，可取回原视频",
+    "vi-VN": "Video đã dựng xong nhưng tải xuống thất bại, có thể lấy lại video gốc",
     "en-US": "The video was generated but downloading failed. Open the task queue to retrieve the original video."
   },
   "videoDownloadAuthExpired": {
-    "zh-CN": "OpenDesign 登录已过期，当前画布与提示词已保留",
+    "vi-VN": "Phiên đăng nhập OpenDesign đã hết hạn; canvas và câu lệnh hiện tại vẫn được giữ",
     "en-US": "OpenDesign session expired (canvas and prompt preserved)"
   },
   "video_ref_unsupported": {
-    "zh-CN": "当前模型暂未支持这种音视频参考组合。可切换模型，或移除不支持的参考素材。",
+    "vi-VN": "Mô hình hiện tại chưa hỗ trợ kiểu kết hợp tham chiếu video/âm thanh này. Hãy đổi mô hình hoặc gỡ tư liệu không được hỗ trợ.",
     "en-US": "This model does not support this combination of references. Change models or remove unsupported media."
   },
   "video_ref_invalid": {
-    "zh-CN": "请检查参考素材的类型、大小和时长。每类音视频总长最多 15 秒，Runway 本地文件编码后每个最多 5 MB。",
+    "vi-VN": "Hãy kiểm tra loại, dung lượng và thời lượng tư liệu tham chiếu. Tổng video hoặc âm thanh mỗi loại tối đa 15 giây; tệp Runway trên máy sau mã hóa tối đa 5 MB.",
     "en-US": "Check reference types, sizes and durations. Video and audio each allow 15 seconds total. Each local Runway file must fit in 5 MB after encoding."
   },
   "video_ref_role": {
-    "zh-CN": "请切回全能参考，或先移除不符合当前模式的参考素材。",
+    "vi-VN": "Hãy quay lại tham chiếu đa năng, hoặc gỡ tư liệu không hợp chế độ hiện tại.",
     "en-US": "Return to Reference mode or remove references that do not match this mode."
   },
   "upscale": {
     "video_upscale_url": {
-      "zh": "请在高清放大参数中填写一条可公开访问的 HTTPS 视频链接，并移除其他素材。",
-      "en": "Enter one public HTTPS video URL in Upscale settings and remove other media.",
-      "ja-JP": "高画質化の設定に、公開されている動画の HTTPS URL を 1 件入力し、他の素材を削除してください。",
-      "ko-KR": "업스케일링 설정에 공개적으로 접근 가능한 HTTPS 동영상 링크 하나를 입력하고 다른 미디어를 삭제하세요."
+      "vi": "Hãy điền một liên kết video HTTPS công khai trong tham số phóng to và gỡ các tư liệu khác.",
+      "en": "Enter one public HTTPS video URL in Upscale settings and remove other media."
     },
     "video_upscale_single": {
-      "zh": "请只保留一段源视频，移除其他视频、图片和音频。",
-      "en": "Keep one source video and remove other videos, images and audio.",
-      "ja-JP": "元の動画を 1 本だけ残し、他の動画、画像、音声を削除してください。",
-      "ko-KR": "원본 동영상 한 개만 남기고 다른 동영상, 이미지, 오디오를 삭제하세요."
+      "vi": "Chỉ giữ một video nguồn, gỡ các video, hình ảnh và âm thanh khác.",
+      "en": "Keep one source video and remove other videos, images and audio."
     },
     "video_upscale_unsupported": {
-      "zh": "当前渠道暂不支持视频高清放大，请选择支持视频高清放大的模型。",
-      "en": "This channel does not support video upscaling. Choose a video upscaler.",
-      "ja-JP": "このチャンネルは動画の高画質化に対応していません。動画の高画質化に対応したモデルを選択してください。",
-      "ko-KR": "현재 채널은 동영상 업스케일링을 지원하지 않습니다. 동영상 업스케일링을 지원하는 모델을 선택하세요."
+      "vi": "Kênh hiện tại chưa hỗ trợ phóng to video, hãy chọn mô hình có hỗ trợ.",
+      "en": "This channel does not support video upscaling. Choose a video upscaler."
     }
   }
 }

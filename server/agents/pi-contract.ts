@@ -6,9 +6,9 @@ export type AgentMode = 'auto' | 'plan' | 'canvas-only';
 export interface ToolConfirmRequest {
   toolName: string;
   charge?: { args: Record<string, unknown>; callId: string; explicit: boolean };
-  /** 给用户看的一句话标题，例如「生成 4 段视频」 */
+  /** One-line title shown to the user, for example "Generate 4 video clips" */
   title: string;
-  /** 详细说明，可能包含预计消耗；不含钥匙或本机绝对路径 */
+  /** Details, possibly including estimated cost; no keys or local absolute paths */
   detail: string;
 }
 
@@ -35,17 +35,17 @@ export type OpenTvToolContent =
 export interface OpenTvToolResult {
   content: OpenTvToolContent[];
   isError?: boolean;
-  /** 工具改了画布，执行层据此发 canvas:updated */
+  /** The tool changed the canvas; the runtime emits canvas:updated for it */
   canvasChanged?: boolean;
 }
 
 export interface OpenTvAgentTool {
   name: string;
   description: string;
-  /** JSON Schema（object） */
+  /** JSON Schema (object) */
   parameters: Record<string, unknown>;
   readOnly: boolean;
-  /** 花钱或破坏性操作（批量生成、删除、覆盖导出等），执行前要 confirm */
+  /** Costly or destructive action (batch generation, delete, overwrite export) that needs confirm */
   needsConfirm: boolean;
   /** Dynamic checks run before entering the project write queue. False ends the turn. */
   prepare?(args: Record<string, unknown>, ctx: OpenTvToolContext, callId: string): Promise<boolean>;
@@ -62,11 +62,11 @@ export interface AgentModelInfo {
   isDefault: boolean;
 }
 
-/** 模型和钥匙的来源。本地实现读 vela 登录；以后托管版换成平台实现。钥匙只在服务端内存里。 */
+/** Where models and keys come from. The local implementation reads the vela login; a hosted build swaps in a platform one. Keys stay in server memory. */
 export interface AgentModelSource {
   providerId?: string;
   id: string;
-  /** 例如 https://amr-link.open-design.ai/v1 */
+  /** For example https://amr-link.open-design.ai/v1 */
   baseUrl(): Promise<string | undefined>;
   apiKey(): Promise<string | undefined>;
   workspaceId?(): Promise<string | undefined>;

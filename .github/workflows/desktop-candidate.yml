@@ -954,11 +954,11 @@ jobs:
           BRAND_DISPLAY_NAME: ${{ steps.brand.outputs.brand_display_name }}
         run: |
           cat >> "$GITHUB_STEP_SUMMARY" <<EOF
-          ### 内部测试包首次打开说明
-          仅供内部测试。请先确认安装包来自本次构建。
+          ### Opening an internal test build for the first time
+          Internal testing only. First check that the installer comes from this build.
 
-          - macOS 包未经公证，首次打开 ${BRAND_DISPLAY_NAME}（${MAC_APP_NAME}）如被拦截，请前往「系统设置 → 隐私与安全性」，在 ${BRAND_DISPLAY_NAME} 提示旁点「仍要打开」。
-          - Windows 安装包如未签名且被 SmartScreen 拦截，请点「更多信息 → 仍要运行」。
+          - The macOS build is not notarised. If opening ${BRAND_DISPLAY_NAME} (${MAC_APP_NAME}) is blocked, go to System Settings → Privacy & Security and choose Open Anyway next to ${BRAND_DISPLAY_NAME}.
+          - If SmartScreen blocks an unsigned Windows installer, choose More info → Run anyway.
           EOF
 
   # Share packaging steps, never OIDC permissions, with test and branch runs.

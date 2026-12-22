@@ -3,7 +3,7 @@ name: music-mv-beat-storyboard
 description: Structure a music video around BPM and verse/chorus/drop sections, generate or import the master track, wire beat-aligned visual shots and optional lip-sync vocal cuts, and assemble via FFmpeg after confirmation.
 ---
 
-# Music MV Beat Storyboard & Audio-Visual Cut (音乐 MV 节拍分镜)
+# Music MV Beat Storyboard & Audio-Visual Cut
 
 Design and build a rhythmic music video workflow where every visual cut locks to musical phrasing (Intro -> Verse -> Pre-Chorus -> Drop/Chorus -> Outro).
 

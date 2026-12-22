@@ -11,12 +11,12 @@ export function hermesRoot(ctx: Pick<AgentContext, 'platform' | 'home' | 'env'>)
   // Match hermes_constants._platform_default_hermes_home. The sticky
   // active_profile marker and profiles directory share this root.
   const suffix = ctx.env.HERMES_DATA_DIR_SUFFIX ?? '';
-  if (!ctx.env.HERMES_HOME?.trim() && /[\\/]/.test(suffix)) throw new ConfigIssue('Hermes 目录后缀无效。');
+  if (!ctx.env.HERMES_HOME?.trim() && /[\\/]/.test(suffix)) throw new ConfigIssue('Invalid Hermes directory suffix.');
   const override = ctx.env.HERMES_HOME?.trim();
   const expanded = override?.replace(/^~(?=$|[\\/])/, () => ctx.home);
   const home = path.normalize(expanded || (ctx.platform === 'win32'
     ? path.join(local, 'hermes' + suffix) : path.join(ctx.home, '.hermes' + suffix)));
-  if (!path.isAbsolute(home)) throw new ConfigIssue('Hermes 配置目录必须是绝对路径。');
+  if (!path.isAbsolute(home)) throw new ConfigIssue('The Hermes config directory must be an absolute path.');
 
   // HERMES_HOME may already point directly at a named profile.
   const parent = path.basename(path.dirname(home));
@@ -27,7 +27,7 @@ export function hermesRoot(ctx: Pick<AgentContext, 'platform' | 'home' | 'env'>)
 export function hermesProfile({ home, path }: ReturnType<typeof hermesRoot>, active?: string | null) {
   const profile = active?.trim().toLowerCase();
   const named = profile && profile !== 'default';
-  if (named && !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(profile)) throw new ConfigIssue('Hermes 活动 profile 名称无效。');
+  if (named && !/^[a-z0-9][a-z0-9_-]{0,63}$/.test(profile)) throw new ConfigIssue('Invalid active Hermes profile name.');
   const dir = named ? path.join(home, 'profiles', profile) : home;
   const file = path.join(dir, 'config.yaml');
   return { home, dir, file, named };
@@ -36,21 +36,21 @@ export function hermesProfile({ home, path }: ReturnType<typeof hermesRoot>, act
 export async function location(ctx: AgentContext) {
   const root = hermesRoot(ctx);
   const { home, dir, file, named } = hermesProfile(root, root.marker ? await ctx.readText(root.marker) : null);
-  const notes = ['仅切换当前活动的 Hermes profile，其他 profile 保持不变。'];
-  if (named && !await ctx.exists(dir) && !await ctx.exists(file)) throw new ConfigIssue('Hermes 活动 profile 不存在。');
+  const notes = ['Only the active Hermes profile is switched; other profiles stay unchanged.'];
+  if (named && !await ctx.exists(dir) && !await ctx.exists(file)) throw new ConfigIssue('The active Hermes profile does not exist.');
   return { file, home, notes };
 }
 
 async function config(ctx: AgentContext, file: string) {
   const doc = parseDocument(await ctx.readText(file) ?? '');
   if (doc.errors.length || (doc.contents && !isMap(doc.contents))) {
-    throw new ConfigIssue('Hermes 配置不是有效的 YAML 映射。');
+    throw new ConfigIssue('The Hermes config is not a valid YAML mapping.');
   }
   for (const path of [['model'], ['providers'], ['providers', provider], ['providers', provider, 'models']]) {
-    if (doc.getIn(path) != null && !isMap(doc.getIn(path, true))) throw new ConfigIssue('Hermes 模型和服务商配置必须是映射。');
+    if (doc.getIn(path) != null && !isMap(doc.getIn(path, true))) throw new ConfigIssue('The Hermes model and provider settings must be mappings.');
   }
   const version = doc.get('_config_version');
-  if (typeof version === 'number' && version < 12) throw new ConfigIssue('请先升级 Hermes 配置以使用 providers。');
+  if (typeof version === 'number' && version < 12) throw new ConfigIssue('Upgrade the Hermes config first so it can use providers.');
   return doc;
 }
 
@@ -76,7 +76,7 @@ function fields(target: SwitchTarget): FieldEdit[] {
 export const hermesAdapter: AgentAdapter = {
   id: 'hermes',
   displayName: 'Hermes',
-  restartHint: '在当前 profile 下新开 Hermes 会话后生效。',
+  restartHint: 'Start a new Hermes session in the current profile to apply.',
   async detect(ctx) {
     const cli = await detectCli(ctx, 'hermes');
     try {
@@ -87,10 +87,10 @@ export const hermesAdapter: AgentAdapter = {
         await config(ctx, file);
         return result;
       } catch (error) {
-        return { ...result, unsupportedReason: reason(error, '无法读取 Hermes 配置。') };
+        return { ...result, unsupportedReason: reason(error, 'Cannot read the Hermes config.') };
       }
     } catch (error) {
-      return { ...cli, configFiles: [], notes: [], unsupportedReason: reason(error, '无法确定 Hermes 活动 profile。') };
+      return { ...cli, configFiles: [], notes: [], unsupportedReason: reason(error, 'Cannot determine the active Hermes profile.') };
     }
   },
   async planEnable(ctx, target) {
@@ -116,7 +116,7 @@ export const hermesAdapter: AgentAdapter = {
         .map(({ path }) => path.join('.'));
       return { ok: !problems.length, problems };
     } catch {
-      return { ok: false, problems: ['无法读取或解析 Hermes 配置。'] };
+      return { ok: false, problems: ['Cannot read or parse the Hermes config.'] };
     }
   },
 };

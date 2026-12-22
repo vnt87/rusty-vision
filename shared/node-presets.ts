@@ -278,7 +278,7 @@ export function hasDelimitedPresetSnippet(
   if (!trimmedSnippet || !raw) return false;
   const { masked } = maskProtectedPresetSnippets(raw, trimmedSnippet, protectedSnippets);
   const escaped = escapeRegExp(trimmedSnippet);
-  return new RegExp(`(?:^|[,，\\n])[ \\t]*${escaped}[ \\t]*(?=$|[,，\\n])`).test(masked);
+  return new RegExp(`(?:^|[,\\n])[ \\t]*${escaped}[ \\t]*(?=$|[,\\n])`).test(masked);
 }
 
 export function appendPresetPromptSnippet(
@@ -291,7 +291,7 @@ export function appendPresetPromptSnippet(
   if (!trimmedSnippet) return trimmedPrompt;
   if (hasDelimitedPresetSnippet(trimmedPrompt, trimmedSnippet, protectedSnippets)) return trimmedPrompt;
   if (!trimmedPrompt) return trimmedSnippet;
-  const base = trimmedPrompt.replace(/[ \t]*[,，][ \t]*$/, '');
+  const base = trimmedPrompt.replace(/[ \t]*,[ \t]*$/, '');
   return base ? `${base}, ${trimmedSnippet}` : trimmedSnippet;
 }
 
@@ -306,11 +306,11 @@ export function removePresetPromptSnippet(
   const { masked, restore } = maskProtectedPresetSnippets(raw, trimmedSnippet, protectedSnippets);
   const escaped = escapeRegExp(trimmedSnippet);
   let next = masked.replace(
-    new RegExp(`[ \\t]*[,，][ \\t]*${escaped}(?=[ \\t]*(?:[,，\\n]|$))`, 'g'),
+    new RegExp(`[ \\t]*,[ \\t]*${escaped}(?=[ \\t]*(?:[,\\n]|$))`, 'g'),
     '',
   );
   next = next.replace(
-    new RegExp(`(?:^|(?<=\\n))[ \\t]*${escaped}[ \\t]*[,，][ \\t]*`, 'g'),
+    new RegExp(`(?:^|(?<=\\n))[ \\t]*${escaped}[ \\t]*,[ \\t]*`, 'g'),
     '',
   );
   next = next.replace(

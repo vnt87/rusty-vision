@@ -2553,7 +2553,7 @@ export function parseUnknownRequestState(errText: string): { isUnknownState: boo
 
 export class VideoSubmissionUnknownError extends Error {
   constructor() {
-    super('Video submission and charge unknown. Check workspace orders before retrying. 视频提交和扣费状态未知，请先核对工作区订单。');
+    super('Video submission and charge unknown. Check workspace orders before retrying.');
     this.name = 'VideoSubmissionUnknownError';
   }
 }
@@ -2581,15 +2581,15 @@ export class OpenDesignMediaError extends Error { readonly phase: 'submit' | 'po
     const baseMessage = mediaLimitMessage(code, false);
     const unknownState = status === 409 ? parseUnknownRequestState(errText) : undefined;
     const message = blocked
-      ? '内容未通过审核，请调整后再试。'
+      ? 'The content did not pass moderation. Adjust it and try again.'
       : baseMessage
         ? requiredCredits
           ? `${baseMessage} (Required credits: ${requiredCredits})`
           : baseMessage
         : unknownState?.isUnknownState
           ? unknownState.taskId
-            ? `OpenDesign ${modality} submission state is pending confirmation (task ${unknownState.taskId}). Do not resubmit blindly — recover or retry after confirmation. 云端提交状态待确认（任务 ID：${unknownState.taskId}），请勿重复下单，稍后可按任务 ID 恢复。`
-            : `OpenDesign ${modality} submission state is unknown (HTTP 409 request_state_unknown). Check workspace orders before retrying to avoid duplicate charges. 云端提交状态未知，请先核对工作区订单再决定是否重试，避免重复扣费。`
+            ? `OpenDesign ${modality} submission state is pending confirmation (task ${unknownState.taskId}). Do not resubmit blindly — recover or retry after confirmation.`
+            : `OpenDesign ${modality} submission state is unknown (HTTP 409 request_state_unknown). Check workspace orders before retrying to avoid duplicate charges.`
           : `OpenDesign ${modality} ${phase} HTTP ${status}: ${errText.slice(0, 300)}`;
     super(message); this.phase = phase;
     this.policyCategory = policy;
@@ -2655,12 +2655,12 @@ function combinedSignal(timeoutMs: number, signal?: AbortSignal): AbortSignal {
   return signal ? AbortSignal.any([signal, timeout]) : timeout;
 }
 
-function formatElapsedZh(elapsedMs: number): string {
+function formatElapsedVi(elapsedMs: number): string {
   const sec = Math.max(1, Math.round(elapsedMs / 1000));
-  if (sec < 60) return `${sec} 秒`;
+  if (sec < 60) return `${sec}s`;
   const min = Math.floor(sec / 60);
   const rem = sec % 60;
-  return rem > 0 ? `${min} 分 ${rem} 秒` : `${min} 分钟`;
+  return rem > 0 ? `${min}m ${rem}s` : `${min}m`;
 }
 
 export function resolveUpstreamPollProgress(
@@ -2672,10 +2672,10 @@ export function resolveUpstreamPollProgress(
   const rawStatus = String(task.status ?? '').toLowerCase();
   const stageLabel =
     rawStatus === 'queued' || rawStatus === 'pending' || rawStatus === 'submitted'
-      ? '云端排队中'
+      ? 'Queued in the cloud'
       : rawStatus === 'downloading' || rawStatus === 'uploading'
-        ? '云端处理中'
-        : '云端生成中';
+        ? 'Processing in the cloud'
+        : 'Generating in the cloud';
 
   const rawProg = task.progress ?? task.percent ?? task.percentage;
   let pct: number | undefined;
@@ -2691,7 +2691,7 @@ export function resolveUpstreamPollProgress(
   pct = Math.max(12, Math.min(90, pct));
   return {
     progress: pct,
-    message: `${stageLabel}（已等待 ${formatElapsedZh(elapsedMs)}）`,
+    message: `${stageLabel} (waited ${formatElapsedVi(elapsedMs)})`,
   };
 }
 
@@ -2735,7 +2735,7 @@ async function pollOpenDesignTask(
         const elapsedMs = Date.now() - startedAt;
         onProgress?.(
           Math.min(88, 15 + Math.round(73 * (1 - Math.exp(-elapsedMs / 90_000)))),
-          `云端轮询中（已等待 ${formatElapsedZh(elapsedMs)}）`,
+          `Polling the cloud (waited ${formatElapsedVi(elapsedMs)})`,
         );
         continue;
       }
@@ -2749,7 +2749,7 @@ async function pollOpenDesignTask(
           const elapsedMs = Date.now() - startedAt;
           onProgress?.(
             Math.min(88, 15 + Math.round(73 * (1 - Math.exp(-elapsedMs / 90_000)))),
-            `云端正在确认任务状态（已等待 ${formatElapsedZh(elapsedMs)}）`,
+            `Confirming the task state (waited ${formatElapsedVi(elapsedMs)})`,
           );
           continue;
         }
@@ -2923,7 +2923,7 @@ export async function generateOpenDesignImage(opts: {
       await opts.beforeDispatch?.();
       checkChargeAccount(cachedStatus?.status, auth.workspaceId);
     },
-    opts.signal, () => opts.onProgress?.(12, '会员权益服务暂时不可用，正在重试原图片请求…'),
+    opts.signal, () => opts.onProgress?.(12, 'The membership service is temporarily unavailable; retrying the original image request…'),
   );
   let imageTaskId: string | undefined;
   if (!submitRes.ok) {
@@ -2941,7 +2941,7 @@ export async function generateOpenDesignImage(opts: {
   if (!imageTaskId) throw new Error('OpenDesign did not return task_id');
 
   currentGeneration()?.accepted(imageTaskId);
-  opts.onProgress?.(18, '已提交云端，正在生成图片...');
+  opts.onProgress?.(18, 'Submitted to the cloud, generating the image...');
   const task = await pollOpenDesignTask(
     `${auth.apiUrl}/api/v1/media/images/tasks/${encodeURIComponent(imageTaskId)}`,
     auth.token,
@@ -2954,7 +2954,7 @@ export async function generateOpenDesignImage(opts: {
   );
   const actualCostUsd = extractUpstreamCostUsd(task);
   currentGeneration()?.recordCharge(actualCostUsd);
-  opts.onProgress?.(92, '图片已生成，正在下载...');
+  opts.onProgress?.(92, 'Image generated, downloading...');
   const urls = Array.isArray(task.assets)
     ? task.assets.map((a: any) => a?.url).filter((u: unknown): u is string => typeof u === 'string')
     : [];
@@ -2981,7 +2981,7 @@ function checkVideoImages(
   }
   const limit = model?.capabilities?.maxInputImages;
   if (limit !== undefined && frames + references > limit) {
-    throw new Error(`${model?.displayName || modelId} 最多支持 ${limit} 张输入图片，请移除多余图片、关闭角色一致性参考或切换模型。`);
+    throw new Error(`${model?.displayName || modelId} accepts at most ${limit} input images. Remove extra images, turn off character consistency or switch models.`);
   }
   if (
     references > 0 &&
@@ -2991,7 +2991,7 @@ function checkVideoImages(
     !model?.supportedModes?.includes('reference-to-video')
   ) {
     throw new Error(
-      `${model?.displayName || modelId} 不支持「全能参考 / 参考图生视频」，请改用「首帧生视频」或切换至支持全能参考的模型。`,
+      `${model?.displayName || modelId} does not support reference-to-video. Use first-frame video or switch to a model that supports references.`,
     );
   }
 }
@@ -3469,8 +3469,8 @@ export async function generateOpenDesignVideo(opts: OpenDesignVideoOptions): Pro
     opts.onProgress?.(
       15,
       recoveredFromUnknown409
-        ? `云端提交状态确认中（${submittedTaskId}），正在自动同步任务结果...`
-        : '已提交云端，正在排队生成视频...',
+        ? `Confirming the submission (${submittedTaskId}); syncing the result automatically...`
+        : 'Submitted to the cloud, the video is queued...',
     );
     try {
       task = await pollOpenDesignTask(
@@ -3491,7 +3491,7 @@ export async function generateOpenDesignVideo(opts: OpenDesignVideoOptions): Pro
       opts.onTerminalError?.(err);
       if (recoveredFromUnknown409 && !opts.signal?.aborted && err instanceof Error && /timed out/i.test(err.message)) {
         throw new Error(
-          `Video submission state is still pending confirmation (task ${submittedTaskId}). Saved for recovery without placing a duplicate order — retry or click Recover later. 视频提交状态待确认（任务 ID：${submittedTaskId}），已保存待恢复订单且未重复下单，请稍后重试或点击恢复订单。`,
+          `Video submission state is still pending confirmation (task ${submittedTaskId}). Saved for recovery without placing a duplicate order — retry or click Recover later.`,
         );
       }
       throw err;
@@ -3506,9 +3506,9 @@ export async function generateOpenDesignVideo(opts: OpenDesignVideoOptions): Pro
   const actualCostUsd = videoCost(task);
   currentGeneration()?.recordCharge(actualCostUsd);
   await opts.onReceipt?.({ ...receipt, status: 'succeeded', actualCostUsd }, activeSpec!);
-  opts.onProgress?.(92, '视频已生成，正在下载成片...');
+  opts.onProgress?.(92, 'Video generated, downloading...');
   const buf = await downloadVideo(taskUrl, activeAuth, opts.signal,
-    () => opts.onProgress?.(92, '视频已生成，正在重新下载原视频，无需重拍…'),
+    () => opts.onProgress?.(92, 'Video generated; downloading the original again, no reshoot needed…'),
   ).catch(error => {
     if (opts.signal?.aborted || !opts.onReceipt || error instanceof OpenDesignMediaError) throw error;
     const httpMatch = error instanceof Error ? error.message.match(/\bdownload HTTP (\d{3})\b/) : null;
@@ -3537,7 +3537,7 @@ export async function validateOpenDesignSpeechVoice(
 }
 
 function missingSpeechVoice(modelId: string): never {
-  throw new Error(`OpenDesign ${modelId}: no supported voice selected. Choose a voice for this shot. 请为本镜选择可用音色。`);
+  throw new Error(`OpenDesign ${modelId}: no supported voice selected. Choose a voice for this shot.`);
 }
 
 export async function generateOpenDesignAudio(opts: {
@@ -3557,7 +3557,7 @@ export async function generateOpenDesignAudio(opts: {
   const isSfx = cats.includes('sfx') || modelId.includes('sound-effects') || modelId === 'elevenlabs-sound-v3';
   const isMusic = cats.includes('music') || modelId.includes('music');
   if (!isSfx && !isMusic && !opts.prompt?.trim()) {
-    throw new Error('请先填写配音台词后再生成语音（parameters.text 不能为空）。');
+    throw new Error('Enter the voiceover lines before generating speech (parameters.text cannot be empty).');
   }
   const scopeOpts: GetAccountStatusOptions | undefined =
     opts.workspaceId || opts.workspaceByUser

@@ -1,5 +1,5 @@
-//! The interface in the original's four languages. Strings are written in
-//! English in the code and looked up in `lang.txt`.
+//! The interface in English and Vietnamese. Strings are written in English in
+//! the code and looked up in `lang.txt`.
 
 use std::{
     collections::HashMap,
@@ -8,45 +8,33 @@ use std::{
     path::Path,
     sync::{
         OnceLock,
-        atomic::{AtomicU8, Ordering},
+        atomic::{AtomicBool, Ordering},
     },
 };
 
 const TABLE: &str = include_str!("../lang.txt");
 
 /// What can be chosen in Settings: the stored code and the name shown.
-pub const CHOICES: [(&str, &str); 5] = [
+pub const CHOICES: [(&str, &str); 3] = [
     ("system", "System"),
+    ("vi", "Tiếng Việt"),
     ("en", "English"),
-    ("zh", "简体中文"),
-    ("ja", "日本語"),
-    ("ko", "한국어"),
 ];
 
-/// 0 is English; 1 to 3 are the table's columns.
-static CURRENT: AtomicU8 = AtomicU8::new(0);
+static VIETNAMESE: AtomicBool = AtomicBool::new(false);
 
-fn table() -> &'static HashMap<&'static str, [&'static str; 3]> {
-    static PARSED: OnceLock<HashMap<&str, [&str; 3]>> = OnceLock::new();
+fn table() -> &'static HashMap<&'static str, &'static str> {
+    static PARSED: OnceLock<HashMap<&str, &str>> = OnceLock::new();
     PARSED.get_or_init(|| {
         TABLE
             .lines()
-            .filter_map(|line| {
-                let mut columns = line.split('|');
-                let key = columns.next()?;
-                Some((key, [columns.next()?, columns.next()?, columns.next()?]))
-            })
+            .filter_map(|line| line.split_once('|'))
             .collect()
     })
 }
 
-fn column(code: &str) -> u8 {
-    match code.split(['-', '_']).next() {
-        Some("zh") => 1,
-        Some("ja") => 2,
-        Some("ko") => 3,
-        _ => 0,
-    }
+fn is_vietnamese(code: &str) -> bool {
+    code.split(['-', '_']).next() == Some("vi")
 }
 
 /// Switches to a choice from [`CHOICES`].
@@ -56,7 +44,7 @@ pub fn choose(choice: &str) {
     } else {
         choice.to_owned()
     };
-    CURRENT.store(column(&code), Ordering::Relaxed);
+    VIETNAMESE.store(is_vietnamese(&code), Ordering::Relaxed);
 }
 
 /// The stored choice, or `system`.
@@ -76,10 +64,21 @@ pub fn save(folder: &Path, choice: &str) -> std::io::Result<()> {
     fs::write(folder.join("language"), choice)
 }
 
+/// The language tag to ask the server for.
+pub fn locale() -> &'static str {
+    if VIETNAMESE.load(Ordering::Relaxed) {
+        "vi-VN"
+    } else {
+        "en-US"
+    }
+}
+
 /// The translation of `english`, if there is one and it is wanted.
 pub fn find(english: &str) -> Option<&'static str> {
-    let current = usize::from(CURRENT.load(Ordering::Relaxed)).checked_sub(1)?;
-    Some(table().get(english)?[current])
+    if !VIETNAMESE.load(Ordering::Relaxed) {
+        return None;
+    }
+    table().get(english).copied()
 }
 
 pub fn t(english: &'static str) -> &'static str {
@@ -114,12 +113,10 @@ mod tests {
         assert_eq!(table().len(), rows.len(), "a key is repeated or short");
         for line in rows {
             let columns: Vec<&str> = line.split('|').collect();
-            assert_eq!(columns.len(), 4, "{line}");
+            assert_eq!(columns.len(), 2, "{line}");
+            assert!(!columns[1].is_empty(), "{line}");
             let holes = columns[0].matches("{}").count();
-            for text in &columns[1..] {
-                assert!(!text.is_empty(), "{line}");
-                assert_eq!(text.matches("{}").count(), holes, "{line}");
-            }
+            assert_eq!(columns[1].matches("{}").count(), holes, "{line}");
         }
     }
 
@@ -158,10 +155,10 @@ mod tests {
     }
 
     #[test]
-    fn choices_pick_a_column_and_holes_fill_in_order() {
-        assert_eq!(column("zh-CN"), 1);
-        assert_eq!(column("ko_KR"), 3);
-        assert_eq!(column("de-DE"), 0);
+    fn choices_pick_a_language_and_holes_fill_in_order() {
+        assert!(is_vietnamese("vi-VN"));
+        assert!(is_vietnamese("vi_VN"));
+        assert!(!is_vietnamese("de-DE"));
         assert_eq!(fill("{} of {}", &[&1, &"two"]), "1 of two");
     }
 }

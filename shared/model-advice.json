@@ -1,11 +1,11 @@
 {
-  "zh-CN": {
-    "editing_unsupported": "当前渠道不支持参考图编辑。",
+  "vi-VN": {
+    "editing_unsupported": "Kênh hiện tại không hỗ trợ sửa ảnh theo ảnh tham chiếu.",
     "separator": "",
-    "suggestion": "可改用 {name} 的 {model}。",
-    "account": "运行时素材将发送至 {name}，由 OpenDesign 工作区计费。",
-    "provider": "运行时素材将发送至 {name}，由该渠道计费。",
-    "select": "切换模型"
+    "suggestion": "Có thể đổi sang {model} của {name}.",
+    "account": "Tư liệu khi chạy sẽ được gửi tới {name}, tính phí vào không gian làm việc OpenDesign.",
+    "provider": "Tư liệu khi chạy sẽ được gửi tới {name}, do kênh này tính phí.",
+    "select": "Đổi mô hình"
   },
   "en-US": {
     "editing_unsupported": "This provider does not support reference image editing.",

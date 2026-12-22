@@ -266,21 +266,21 @@ export function sanitizeFilename(raw: string): string {
 function defaultNodeLabel(nodeType: NodeType): string {
   switch (nodeType) {
     case 'text':
-      return '文本节点';
+      return 'Text node';
     case 'script':
-      return '剧本节点';
+      return 'Script node';
     case 'image':
-      return '图片节点';
+      return 'Image node';
     case 'video':
-      return '视频节点';
+      return 'Video node';
     case 'director':
-      return '导演台';
+      return 'Director desk';
     case 'editor':
-      return '剪辑器';
+      return 'Editor';
     case 'audio':
-      return '音频节点';
+      return 'Audio node';
     case 'stage3d':
-      return '3D 虚拟片场';
+      return '3D virtual set';
   }
 }
 
@@ -696,7 +696,7 @@ export class ProjectStore {
 
     const now = new Date().toISOString();
     const canvasId = 'canvas-1';
-    const canvasName = input.initialCanvasName?.trim() || '画布 1';
+    const canvasName = input.initialCanvasName?.trim() || 'Canvas 1';
     const canvasFile = `canvases/${canvasId}.canvas.json`;
 
     const canvas: CanvasDocument = attachCanvasRevision({
@@ -714,7 +714,7 @@ export class ProjectStore {
     const project: ProjectMetadata = {
       schemaVersion: PROJECT_SCHEMA_VERSION,
       id,
-      name: input.name.trim() || '未命名创作项目',
+      name: input.name.trim() || 'Untitled project',
       description: input.description,
       kind: input.kind ?? 'short-drama',
       rootDir,
@@ -792,7 +792,7 @@ export class ProjectStore {
         const previous = orders[index];
         if (previous && previous.id !== order.id) {
           const Conflict = previous.compatible && previous.status === 'failed' ? FailedVideoOrderReplayError : Error;
-          throw new Conflict('Video order already recorded / 视频订单已记录');
+          throw new Conflict('Video order already recorded');
         }
         if (previous?.status === 'saved' || previous?.status === 'failed' || (previous?.status === 'succeeded' && order.status === 'pending')) return project;
         if (previous?.status === 'succeeded' || order.status !== 'succeeded') deltaUsd = 0;
@@ -870,7 +870,7 @@ export class ProjectStore {
           schemaVersion: PROJECT_SCHEMA_VERSION,
           id: canvasId,
           projectId: project.id,
-          name: '画布 1',
+          name: 'Canvas 1',
           nodes: [],
           edges: [],
           viewport: { x: 0, y: 0, zoom: 1 },
@@ -926,7 +926,7 @@ export class ProjectStore {
         schemaVersion: PROJECT_SCHEMA_VERSION,
         id: canvasId,
         projectId: id,
-        name: '画布 1',
+        name: 'Canvas 1',
         nodes: [],
         edges: [],
         viewport: { x: 0, y: 0, zoom: 1 },
@@ -946,7 +946,7 @@ export class ProjectStore {
         canvases: [
           {
             id: canvasId,
-            name: '画布 1',
+            name: 'Canvas 1',
             file: canvasFile,
             order: 0,
             nodeCount: 0,
@@ -1039,10 +1039,10 @@ export class ProjectStore {
         : `canvas-${nextOrder + 1}-${randomUUID().slice(0, 4)}`;
       const existingNames = new Set(project.canvases.map((c) => c.name));
       let nextNum = nextOrder + 1;
-      while (existingNames.has(`画布 ${nextNum}`)) {
+      while (existingNames.has(`Canvas ${nextNum}`)) {
         nextNum += 1;
       }
-      const name = input.name?.trim() || `画布 ${nextNum}`;
+      const name = input.name?.trim() || `Canvas ${nextNum}`;
       const file = `canvases/${id}.canvas.json`;
       const now = new Date().toISOString();
 
@@ -1260,7 +1260,7 @@ export class ProjectStore {
   ): Promise<CanvasDocument> {
     const source = await this.getCanvas(projectId, canvasId);
     return this.createCanvas(projectId, {
-      name: newName?.trim() || `${source.name} 副本`,
+      name: newName?.trim() || `${source.name} copy`,
       nodes: structuredClone(source.nodes),
       edges: structuredClone(source.edges),
       viewport: source.viewport ? { ...source.viewport } : undefined,

@@ -2,21 +2,6 @@ export type RemakeCastSource = 'upload' | 'generated' | 'library';
 
 export type RemakeLibraryKind = 'character' | 'image' | 'prop' | 'scene';
 
-export interface RemakeSample {
-  id: string;
-  title: string;
-  titleEn: string;
-  subtitle: string;
-  subtitleEn: string;
-  aspectRatio: '9:16' | '16:9';
-  durationSec: number;
-  coverUrl: string;
-  videoUrl: string;
-  previewCompareUrl?: string;
-  defaultActorHint: string;
-  defaultStoryPremise: string;
-}
-
 export interface RemakeLibraryItem {
   id: string;
   kind: RemakeLibraryKind;

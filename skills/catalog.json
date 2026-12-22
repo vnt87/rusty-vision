@@ -7,51 +7,51 @@
   "categories": [
     {
       "id": "film-directing",
-      "labelZh": "专业影视",
+      "labelVi": "Điện ảnh chuyên nghiệp",
       "labelEn": "Film & Directing",
-      "descriptionZh": "镜头语言设计、分镜脚本拆解、选角定妆与动作调度。",
+      "descriptionVi": "Thiết kế ngôn ngữ máy quay, tách phân cảnh, tuyển vai tạo hình và điều phối hành động.",
       "descriptionEn": "Cinematography, storyboard breakdowns, casting sheets, and action blocking."
     },
     {
       "id": "short-drama",
-      "labelZh": "短剧创作",
+      "labelVi": "Sáng tác phim ngắn",
       "labelEn": "Short Drama",
-      "descriptionZh": "9:16 竖屏短剧、前 3 秒黄金钩子与低成本全流程成片。",
+      "descriptionVi": "Phim ngắn dọc 9:16, móc câu 3 giây đầu và quy trình ra phim chi phí thấp.",
       "descriptionEn": "9:16 vertical short dramas, 3-second viral hooks, and 1/10-cost production."
     },
     {
       "id": "comic-anime",
-      "labelZh": "漫剧动漫",
+      "labelVi": "Truyện tranh và anime",
       "labelEn": "Motion Comic & Anime",
-      "descriptionZh": "国风赛博与二次元漫剧定妆、条漫关键帧与 2.5D 动态化。",
+      "descriptionVi": "Tạo hình cổ trang cyber và anime, khung chính truyện cuộn và chuyển động 2.5D.",
       "descriptionEn": "Guofeng cyber & anime character consistency, comic panels, and 2.5D motion."
     },
     {
       "id": "commercial",
-      "labelZh": "商业广告",
+      "labelVi": "Quảng cáo thương mại",
       "labelEn": "Commercial & Ads",
-      "descriptionZh": "15 秒带货买量成片、口播对口型与商业产品棚拍大片。",
+      "descriptionVi": "Phim bán hàng 15 giây, khớp khẩu hình thuyết minh và cảnh sản phẩm trong studio.",
       "descriptionEn": "15s UGC/performance ads, lip-sync testimonials, and studio product showcases."
     },
     {
       "id": "gaming-pv",
-      "labelZh": "游戏 PV",
+      "labelVi": "Trailer game",
       "labelEn": "Gaming & PV",
-      "descriptionZh": "游戏实机素材联动、概念 CG 切镜与燃向预告片混剪。",
+      "descriptionVi": "Kết hợp cảnh chơi thật, cắt cảnh CG ý tưởng và dựng trailer bùng nổ.",
       "descriptionEn": "Gameplay capture remixing, concept cutaways, and high-impact game trailers."
     },
     {
       "id": "music-mv",
-      "labelZh": "音乐 MV",
+      "labelVi": "Video ca nhạc",
       "labelEn": "Music & MV",
-      "descriptionZh": "BPM 节拍分镜规划、视觉卡点、对口型表演与声画合成。",
+      "descriptionVi": "Phân cảnh theo nhịp BPM, điểm nhấn hình, diễn khớp môi và ghép tiếng hình.",
       "descriptionEn": "BPM beat-synced storyboards, vocal lip-sync scenes, and music video cuts."
     },
     {
       "id": "workflow-ops",
-      "labelZh": "画布提效",
+      "labelVi": "Tăng tốc canvas",
       "labelEn": "Canvas & Ops",
-      "descriptionZh": "无限画布总导演、发射前资产巡检、提示词诊断与画幅重构。",
+      "descriptionVi": "Tổng đạo diễn canvas, kiểm tra tài nguyên trước khi chạy, chẩn đoán câu lệnh và đổi khung hình.",
       "descriptionEn": "Canvas director orchestration, pre-flight asset audits, and prompt/aspect refactors."
     }
   ],
@@ -65,38 +65,38 @@
       "mediaType": "workflow",
       "executionBoundary": "full-pipeline-confirm",
       "triggersGenerationCost": true,
-      "estimatedCostHint": "~$0.18–$0.35 / 集 (1/10价模型)",
-      "titleZh": "OpenTV 无限画布总导演",
+      "estimatedCostHint": "~$0.18–$0.35 / tập (mô hình 1/10 giá)",
+      "titleVi": "Tổng đạo diễn canvas OpenTV",
       "titleEn": "OpenTV Infinite-Canvas Director",
-      "summaryZh": "从自然语言规划、提取实体、批量搭建画布 DAG，经用户确认后再执行生成与 FFmpeg 合成。",
+      "summaryVi": "Lên kế hoạch từ ngôn ngữ tự nhiên, trích thực thể, dựng sơ đồ canvas hàng loạt; chỉ tạo và ghép FFmpeg sau khi người dùng xác nhận.",
       "summaryEn": "Turn natural language ideas into wired canvas DAGs, pause for approval, then run generation and FFmpeg stitch.",
-      "applicableScenariosZh": [
-        "从零搭建完整多镜头 AI 视频/短剧/漫剧节点工作流",
-        "外部编码 Agent（Codex / Claude Code / Antigravity）通过 MCP 工具操控本地项目",
-        "多模型 A/B 分支对比与多版本 Take 迭代"
+      "applicableScenariosVi": [
+        "Dựng từ đầu quy trình nút hoàn chỉnh cho video AI, phim ngắn hoặc truyện tranh nhiều cảnh",
+        "Agent lập trình bên ngoài (Codex / Claude Code / Antigravity) điều khiển dự án trên máy qua công cụ MCP",
+        "So sánh nhánh A/B nhiều mô hình và lặp nhiều bản Take"
       ],
       "applicableScenariosEn": [
         "Build full multi-shot AI video, short drama, or motion comic DAGs from scratch",
         "Drive local OpenTV projects from Codex, Claude Code, or Antigravity via MCP tools",
         "Run A/B video model branches with non-destructive take history"
       ],
-      "requiredInputsZh": [
-        "故事大纲、创意需求或本地项目目录中的剧本/素材",
-        "目标画幅（9:16 / 16:9 / 1:1）与预算倾向"
+      "requiredInputsVi": [
+        "Đề cương truyện, yêu cầu sáng tạo, hoặc kịch bản và tư liệu trong thư mục dự án",
+        "Tỷ lệ khung hình đích (9:16 / 16:9 / 1:1) và mức ngân sách"
       ],
       "requiredInputsEn": [
         "Story premise, creative brief, or existing scripts/assets in the project folder",
         "Target aspect ratio (9:16, 16:9, 1:1) and cost tier preference"
       ],
-      "expectedDeliverablesZh": [
-        "阶段 A（0 消耗）：实体表 + 完整连线画布 DAG + 费用预估清单",
-        "阶段 B（确认后）：关键帧、分镜视频、多轨配音及 FFmpeg 合成 final.mp4 + .srt"
+      "expectedDeliverablesVi": [
+        "Giai đoạn A (không tốn phí): bảng thực thể + sơ đồ canvas nối đầy đủ + dự toán chi phí",
+        "Giai đoạn B (sau xác nhận): khung chính, video phân cảnh, lồng tiếng nhiều rãnh và ghép final.mp4 + .srt bằng FFmpeg"
       ],
       "expectedDeliverablesEn": [
         "Phase A ($0): StoryEntity records, wired canvas DAG, and itemized USD budget",
         "Phase B (after confirmation): Keyframes, video clips, audio tracks, and stitched final.mp4 + .srt"
       ],
-      "starterPromptZh": "请按 OpenTV 总导演工作流先帮我拆解创意并搭建完整画布节点（先建节点与费用预估，等我确认后再运行生成）：",
+      "starterPromptVi": "Hãy theo quy trình tổng đạo diễn OpenTV: phân tích ý tưởng và dựng đủ nút canvas trước (tạo nút và dự toán, đợi tôi xác nhận rồi mới chạy):",
       "starterPromptEn": "Use the OpenTV Director playbook to extract entities, wire the full canvas DAG, and show the cost estimate for approval before running generation:",
       "mcpTools": [
         "opentv_doctor",
@@ -124,10 +124,10 @@
         "1:1"
       ],
       "tags": [
-        "总导演",
+        "Tổng đạo diễn",
         "MCP",
-        "无限画布",
-        "全流程"
+        "Canvas vô hạn",
+        "Trọn quy trình"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -162,38 +162,38 @@
       "mediaType": "workflow",
       "executionBoundary": "full-pipeline-confirm",
       "triggersGenerationCost": true,
-      "estimatedCostHint": "~$0.02–$0.35 / 次",
-      "titleZh": "OpenTV CLI 命令行驱动",
+      "estimatedCostHint": "~$0.02–$0.35 / lần",
+      "titleVi": "Điều khiển OpenTV bằng dòng lệnh",
       "titleEn": "OpenTV CLI Driver",
-      "summaryZh": "通过 opentv CLI 在 Codex / Claude Code / DSH / WorkBuddy 中一行直出生图生视频，或搭建完整无限画布并一键打开 Studio。",
+      "summaryVi": "Dùng opentv CLI trong Codex / Claude Code / DSH / WorkBuddy để tạo ảnh, video bằng một lệnh, hoặc dựng canvas đầy đủ rồi mở Studio.",
       "summaryEn": "Drive OpenTV via the `opentv` CLI from Codex, Claude Code, DSH, or WorkBuddy for one-liner generation, full canvas DAGs, and instant Studio opening.",
-      "applicableScenariosZh": [
-        "在 Codex / Claude Code / DeepSeek Harness / WorkBuddy 中免配 MCP 直接驱动画布",
-        "一行命令直出生图、生视频、配音，并自动落进可编辑画布",
-        "批量搭建短剧/漫剧 DAG、费用预检、运行合成并一键打开客户端画布"
+      "applicableScenariosVi": [
+        "Điều khiển canvas ngay trong Codex / Claude Code / DeepSeek Harness / WorkBuddy, không cần cấu hình MCP",
+        "Một lệnh tạo ảnh, video, lồng tiếng và tự đưa vào canvas chỉnh sửa được",
+        "Dựng hàng loạt sơ đồ phim ngắn, kiểm tra chi phí, chạy ghép và mở canvas trên ứng dụng"
       ],
       "applicableScenariosEn": [
         "Drive OpenTV directly from Codex, Claude Code, DSH, or WorkBuddy without MCP config",
         "Run one-liner image, video, and audio generation that auto-lands on an editable canvas",
         "Build multi-shot DAGs, preview run costs, stitch final video, and focus Studio with `opentv open`"
       ],
-      "requiredInputsZh": [
-        "创意提示词、参考图/视频路径或完整短剧/漫剧需求",
-        "已登录 OpenDesign 账号或已配置 BYOK 供应商"
+      "requiredInputsVi": [
+        "Câu lệnh sáng tạo, đường dẫn ảnh/video tham chiếu hoặc yêu cầu phim ngắn đầy đủ",
+        "Đã đăng nhập tài khoản OpenDesign hoặc cấu hình nhà cung cấp riêng"
       ],
       "requiredInputsEn": [
         "Creative prompt, local reference image/video paths, or full multi-shot brief",
         "Signed-in OpenDesign account or configured BYOK provider"
       ],
-      "expectedDeliverablesZh": [
-        "一行直出：本地图/视频/音频文件路径 + 可编辑画布链接",
-        "完整工作流：连线画布 DAG、质检结果、成片 MP4 并唤起 OpenTV 客户端画布"
+      "expectedDeliverablesVi": [
+        "Một lệnh: đường dẫn tệp ảnh/video/âm thanh + liên kết canvas chỉnh sửa được",
+        "Trọn quy trình: sơ đồ canvas, kết quả kiểm tra, phim MP4 và mở canvas OpenTV"
       ],
       "expectedDeliverablesEn": [
         "One-liner mode: local output image/video/audio path plus editable canvas URL",
         "Workflow mode: wired canvas DAG, verified final MP4, and opened Studio canvas"
       ],
-      "starterPromptZh": "请使用 opentv CLI 帮我先检查状态，然后直接生成或搭建 OpenTV 画布并打开预览：",
+      "starterPromptVi": "Hãy dùng opentv CLI kiểm tra trạng thái trước, rồi tạo hoặc dựng canvas OpenTV và mở xem trước:",
       "starterPromptEn": "Use the `opentv` CLI to check readiness, generate or build the OpenTV canvas, and open Studio:",
       "mcpTools": [
         "opentv_doctor",
@@ -223,9 +223,9 @@
       ],
       "tags": [
         "CLI",
-        "命令行",
-        "一行直出",
-        "无限画布"
+        "Dòng lệnh",
+        "Một lệnh ra kết quả",
+        "Canvas vô hạn"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -260,36 +260,36 @@
       "mediaType": "video",
       "executionBoundary": "full-pipeline-confirm",
       "triggersGenerationCost": true,
-      "estimatedCostHint": "~$0.15–$0.28 / 集 (H3 $0.015/s)",
-      "titleZh": "9:16 竖屏短剧全流程制作",
+      "estimatedCostHint": "~$0.15–$0.28 / tập (H3 $0.015/s)",
+      "titleVi": "Sản xuất trọn quy trình phim ngắn dọc 9:16",
       "titleEn": "9:16 Vertical Short Drama Pipeline",
-      "summaryZh": "3 秒黄金钩子、角色一致性锁定、H3/HappyWan 1/10 成本生视频、对口型与竖屏字幕成片。",
+      "summaryVi": "Móc câu 3 giây, khóa nhất quán nhân vật, tạo video H3/HappyWan giá 1/10, khớp khẩu hình và phụ đề dọc.",
       "summaryEn": "End-to-end 9:16 vertical drama pipeline with 3s hooks, character lock, 1/10-cost H3/HappyWan video, lip-sync, and SRT stitch.",
-      "applicableScenariosZh": [
-        "都市悬疑、甜宠反转、爽剧等 9:16 竖屏 AI 短剧单集制作",
-        "需要多角色固定音色、口型同步与底部字幕安全区的短视频成片"
+      "applicableScenariosVi": [
+        "Một tập phim ngắn AI dọc 9:16: trinh thám đô thị, ngọt sủng lật kèo, sảng văn",
+        "Video ngắn cần nhiều giọng cố định, khớp khẩu hình và chừa vùng phụ đề"
       ],
       "applicableScenariosEn": [
         "Vertical 9:16 urban suspense, romance, or twist short-drama episodes",
         "Multi-speaker drama scenes requiring locked cast voices, lip-sync, and subtitle safe zones"
       ],
-      "requiredInputsZh": [
-        "一句话短剧梗概或分场剧本",
-        "可选：主角参考图与指定配音风格"
+      "requiredInputsVi": [
+        "Tóm tắt một câu hoặc kịch bản chia cảnh",
+        "Không bắt buộc: ảnh tham chiếu nhân vật chính và kiểu lồng tiếng"
       ],
       "requiredInputsEn": [
         "Short drama premise or scene script",
         "Optional: lead character reference photos and voice preferences"
       ],
-      "expectedDeliverablesZh": [
-        "角色三视图定妆节点 + 9:16 多镜头分镜 DAG（确认前零消耗）",
-        "确认后生成视频片段、多角色 TTS/BGM、可选对口型及 9:16 final.mp4 + .srt"
+      "expectedDeliverablesVi": [
+        "Nút tạo hình ba góc + sơ đồ phân cảnh 9:16 (không tốn phí trước khi xác nhận)",
+        "Sau xác nhận: đoạn video, TTS nhiều giọng, nhạc nền, khớp khẩu hình tùy chọn và final.mp4 9:16 + .srt"
       ],
       "expectedDeliverablesEn": [
         "Character sheets + wired 9:16 shot DAG ($0 before confirmation)",
         "Approved video clips, multi-speaker TTS/BGM, lip-sync passes, and 9:16 final.mp4 + .srt"
       ],
-      "starterPromptZh": "请按 9:16 竖屏短剧工作流搭建角色定妆、4 个分镜节点、多角色配音与剪辑器（先连线与算价，确认后生成）：",
+      "starterPromptVi": "Hãy dựng theo quy trình phim ngắn dọc 9:16: tạo hình nhân vật, 4 nút phân cảnh, lồng tiếng nhiều giọng và trình dựng (nối và tính giá trước, xác nhận rồi mới tạo):",
       "starterPromptEn": "Build a 9:16 vertical short drama DAG with character lock, 4 shots, multi-speaker TTS, and editor (wire and estimate cost first before running):",
       "mcpTools": [
         "opentv_instantiate_template",
@@ -312,10 +312,10 @@
         "9:16"
       ],
       "tags": [
-        "短剧",
+        "Phim ngắn",
         "9:16",
-        "1/10成本",
-        "对口型"
+        "Giá 1/10",
+        "Khớp khẩu hình"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -350,36 +350,36 @@
       "mediaType": "video",
       "executionBoundary": "full-pipeline-confirm",
       "triggersGenerationCost": true,
-      "estimatedCostHint": "~$0.20–$0.35 / 话 (Nano Banana 3 + H3)",
-      "titleZh": "国风 / 二次元漫剧全流程",
+      "estimatedCostHint": "~$0.20–$0.35 / tập (Nano Banana 3 + H3)",
+      "titleVi": "Trọn quy trình truyện tranh cổ trang và anime",
       "titleEn": "Guofeng & Anime Motion Comic Pipeline",
-      "summaryZh": "小说改编 -> 画风配色锁定 -> 漫剧定妆与分格 -> 2.5D 动态视频 -> 旁白与国风配乐合成。",
+      "summaryVi": "Chuyển thể tiểu thuyết -> khóa phong cách và màu -> tạo hình và chia ô -> video động 2.5D -> lời dẫn và nhạc.",
       "summaryEn": "Novel adaptation with locked style/palette presets, stylized comic panels, 2.5D motion clips, narration, and FFmpeg final cut.",
-      "applicableScenariosZh": [
-        "网文小说改编国风赛博、玄幻仙侠或韩漫风动态漫剧",
-        "需要多集跨画布维护统一角色服饰与工笔/赛璐璐画风"
+      "applicableScenariosVi": [
+        "Chuyển truyện mạng thành phim truyện tranh cổ trang cyber, tiên hiệp hoặc phong cách manhwa",
+        "Cần giữ trang phục nhân vật và nét vẽ nhất quán qua nhiều tập, nhiều canvas"
       ],
       "applicableScenariosEn": [
         "Adapting web novels into guofeng cyber, xianxia, or webtoon motion comics",
         "Keeping stylized outfits and ink linework consistent across multi-canvas episodes"
       ],
-      "requiredInputsZh": [
-        "小说章节、分集梗概或角色设定文本",
-        "偏好的画风（国风赛博 / 条漫厚涂）与画幅（9:16 或 16:9）"
+      "requiredInputsVi": [
+        "Chương truyện, tóm tắt từng tập hoặc mô tả nhân vật",
+        "Phong cách ưa thích (cổ trang cyber / đắp màu dày) và khung hình (9:16 hoặc 16:9)"
       ],
       "requiredInputsEn": [
         "Novel chapter, episode synopsis, or character sheet notes",
         "Preferred art style (Guofeng Cyber / Webtoon) and aspect ratio (9:16 or 16:9)"
       ],
-      "expectedDeliverablesZh": [
-        "世界观实体表 + 锁定画风配色的漫剧节点工作流（确认前零消耗）",
-        "确认后生成漫剧分格、2.5D 动效片段、旁白/音效/BGM 与 final.mp4"
+      "expectedDeliverablesVi": [
+        "Bảng thế giới quan + quy trình nút truyện tranh đã khóa phong cách (không tốn phí trước khi xác nhận)",
+        "Sau xác nhận: ô truyện, đoạn hiệu ứng 2.5D, lời dẫn, âm thanh, nhạc và final.mp4"
       ],
       "expectedDeliverablesEn": [
         "World entities + style-locked motion comic DAG ($0 before confirmation)",
         "Approved panels, 2.5D motion video, narration/SFX/BGM, and final.mp4"
       ],
-      "starterPromptZh": "请按国风/二次元漫剧全流程提取角色实体、锁定画风并搭建分镜与动态视频画布（先建节点与预算，确认后生成）：",
+      "starterPromptVi": "Hãy theo quy trình truyện tranh cổ trang/anime: trích nhân vật, khóa phong cách, dựng canvas phân cảnh và video động (tạo nút và dự toán trước, xác nhận rồi mới tạo):",
       "starterPromptEn": "Build a motion comic workflow with extracted entities, locked style/palette presets, comic panels, and 2.5D motion nodes (confirm before spending):",
       "mcpTools": [
         "opentv_instantiate_template",
@@ -405,10 +405,10 @@
         "16:9"
       ],
       "tags": [
-        "漫剧",
-        "国风赛博",
-        "二次元",
-        "一致性锁定"
+        "Truyện tranh",
+        "Cổ trang cyber",
+        "Anime",
+        "Khóa nhất quán"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -443,36 +443,36 @@
       "mediaType": "workflow",
       "executionBoundary": "canvas-confirm",
       "triggersGenerationCost": false,
-      "estimatedCostHint": "zsh.00 (本地 3D 白模)",
-      "titleZh": "3D 场景白模预演",
+      "estimatedCostHint": "zsh.00 (mô hình khối 3D trên máy)",
+      "titleVi": "Dựng trước bối cảnh bằng mô hình khối 3D",
       "titleEn": "3D Spatial Blocking (Sculta)",
-      "summaryZh": "搭建参数化 3D 场景与道具，输出多视角参考图锁定多镜头空间一致。",
+      "summaryVi": "Dựng bối cảnh và đạo cụ 3D theo tham số, xuất ảnh tham chiếu nhiều góc để giữ không gian nhất quán.",
       "summaryEn": "Build parametric 3D white-box scenes and props, then render multi-angle references for spatial consistency.",
-      "applicableScenariosZh": [
-        "需要跨反打镜头保持房间、街道或建筑空间一致的短剧与漫剧",
-        "复现关键道具、载具或舞台机位，减少 AI 生图抽卡试错"
+      "applicableScenariosVi": [
+        "Phim ngắn cần giữ căn phòng, con phố hay kiến trúc nhất quán qua các góc đảo chiều",
+        "Dựng lại đạo cụ, xe cộ hoặc vị trí máy quan trọng để đỡ phải thử đi thử lại"
       ],
       "applicableScenariosEn": [
         "Multi-shot scenes needing consistent room, alley, or architecture layout across cuts",
         "Hero props and camera blocking references before running stylized image/video models"
       ],
-      "requiredInputsZh": [
-        "场景或道具的结构描述（如尺寸、门窗位置与主要物件）",
-        "可选：需要的视角列表（front / left / right / iso / top / quad）"
+      "requiredInputsVi": [
+        "Mô tả cấu trúc bối cảnh hoặc đạo cụ (kích thước, vị trí cửa, vật thể chính)",
+        "Không bắt buộc: danh sách góc nhìn (front / left / right / iso / top / quad)"
       ],
       "requiredInputsEn": [
         "Description of the scene, architecture, or hero prop layout",
         "Optional: desired camera angles (front, left, right, iso, top, quad)"
       ],
-      "expectedDeliverablesZh": [
-        "Sculta 参数化 3D 模型（.glb）与多视角白模参考图",
-        "已挂接到画布的参考图节点（后续风格化生成前等待确认）"
+      "expectedDeliverablesVi": [
+        "Mô hình 3D Sculta (.glb) và ảnh tham chiếu nhiều góc",
+        "Nút ảnh tham chiếu đã gắn vào canvas (chờ xác nhận trước khi tạo phong cách)"
       ],
       "expectedDeliverablesEn": [
         "Watertight 3D .glb asset and multi-angle studio blocking renders",
         "Wired reference image nodes on the canvas (confirm before paid styling)"
       ],
-      "starterPromptZh": "请使用 /sculta-3d 帮我搭建一个参数化 3D 预演场景并输出多视角参考图：",
+      "starterPromptVi": "Hãy dùng /sculta-3d dựng một bối cảnh 3D xem trước và xuất ảnh tham chiếu nhiều góc:",
       "starterPromptEn": "Use /sculta-3d to build a parametric 3D blocking scene and render multi-angle references:",
       "mcpTools": [
         "opentv_build_3d_sculta",
@@ -491,9 +491,9 @@
       "tags": [
         "3D",
         "Sculta",
-        "白模",
-        "空间一致",
-        "预演"
+        "Mô hình khối",
+        "Nhất quán không gian",
+        "Dựng thử"
       ],
       "author": {
         "name": "OpenTV",
@@ -528,36 +528,36 @@
       "mediaType": "text",
       "executionBoundary": "plan-only",
       "triggersGenerationCost": false,
-      "estimatedCostHint": "$0.00 (纯镜头规划与提示词)",
-      "titleZh": "电影镜头语言设计师",
+      "estimatedCostHint": "$0.00 (chỉ lên cảnh quay và câu lệnh)",
+      "titleVi": "Nhà thiết kế ngôn ngữ máy quay",
       "titleEn": "Cinematic Shot Designer",
-      "summaryZh": "把一句简单剧情或情绪翻译为摄影机可执行的景别、焦段、光影动机与单轨迹运镜指令。",
+      "summaryVi": "Chuyển một tình tiết hay cảm xúc thành chỉ dẫn máy quay cụ thể: cỡ cảnh, tiêu cự, nguồn sáng và một quỹ đạo chuyển máy.",
       "summaryEn": "Translate rough scenes and emotions into camera-ready lens, lighting motivation, blocking, and I2V motion prompts with zero spend.",
-      "applicableScenariosZh": [
-        "将抽象情绪词（如悲伤、震撼、压迫感）改写为具体画面与运镜动作",
-        "为单张电影感关键帧、5 秒连续镜头或 3–6 镜段落编写可直接粘贴的提示词"
+      "applicableScenariosVi": [
+        "Viết lại từ cảm xúc trừu tượng (buồn, choáng, áp lực) thành hình ảnh và chuyển động máy cụ thể",
+        "Viết câu lệnh dùng ngay cho một khung điện ảnh, cảnh liền 5 giây hoặc đoạn 3–6 cảnh"
       ],
       "applicableScenariosEn": [
         "Turn abstract emotion words into observable physical acting and camera moves",
         "Craft drop-in keyframe and I2V prompts for 1–6 shot cinematic sequences"
       ],
-      "requiredInputsZh": [
-        "一句话场景描述、角色情绪或待优化的旧提示词",
-        "可选：目标画幅与偏好的摄影风格"
+      "requiredInputsVi": [
+        "Mô tả cảnh một câu, cảm xúc nhân vật hoặc câu lệnh cũ cần tối ưu",
+        "Không bắt buộc: khung hình và phong cách quay ưa thích"
       ],
       "requiredInputsEn": [
         "Scene sentence, emotional beat, or draft prompt to upgrade",
         "Optional: aspect ratio and visual/lens mood"
       ],
-      "expectedDeliverablesZh": [
-        "镜头语言拆解表（景别、焦段、光源动机、单轨迹运镜）",
-        "可直接用于图片/视频节点的 Keyframe + Motion 双提示词及推荐模型"
+      "expectedDeliverablesVi": [
+        "Bảng phân tích ngôn ngữ máy quay (cỡ cảnh, tiêu cự, nguồn sáng, quỹ đạo)",
+        "Cặp câu lệnh Keyframe + Motion dùng ngay cho nút ảnh/video và mô hình đề xuất"
       ],
       "expectedDeliverablesEn": [
         "Cinematography breakdown (scale, focal length, motivated light, camera trajectory)",
         "Ready-to-paste Keyframe Image + Motion Video prompts with OpenTV model pairing"
       ],
-      "starterPromptZh": "请作为电影镜头语言设计师，帮我把下面这场戏改写成可执行的关键帧与运镜提示词（纯规划，不执行生成）：",
+      "starterPromptVi": "Hãy là nhà thiết kế ngôn ngữ máy quay, viết lại cảnh dưới đây thành câu lệnh khung chính và chuyển máy (chỉ lên ý tưởng, không tạo):",
       "starterPromptEn": "Act as a cinematic shot designer and turn this scene beat into concrete keyframe and camera-motion prompts (plan only, no generation):",
       "mcpTools": [
         "opentv_get_canvas",
@@ -575,10 +575,10 @@
         "9:16"
       ],
       "tags": [
-        "镜头语言",
-        "运镜",
-        "提示词",
-        "纯规划"
+        "Ngôn ngữ máy quay",
+        "Chuyển máy",
+        "Câu lệnh",
+        "Chỉ lên ý tưởng"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -620,36 +620,36 @@
       "mediaType": "text",
       "executionBoundary": "canvas-confirm",
       "triggersGenerationCost": false,
-      "estimatedCostHint": "$0.00 (纯分镜表/可选建空节点)",
-      "titleZh": "影视分镜脚本与时长核算",
+      "estimatedCostHint": "$0.00 (chỉ bảng phân cảnh, có thể tạo nút rỗng)",
+      "titleVi": "Phân cảnh kịch bản và tính thời lượng",
       "titleEn": "Storyboard Script & Runtime Auditor",
-      "summaryZh": "把一段剧本拆解为全局锚点、节拍时长核对表与逐镜脚本三张表，确保总时长严丝合缝。",
+      "summaryVi": "Tách kịch bản thành ba bảng: mốc toàn cục, đối chiếu nhịp và thời lượng, kịch bản từng cảnh, bảo đảm khớp tổng thời lượng.",
       "summaryEn": "Decompose scripts into Global Bible, verified Runtime Budget, and Shot-by-Shot tables, optionally wiring idle canvas nodes.",
-      "applicableScenariosZh": [
-        "需要将 30 秒至 3 分钟剧本系统拆解为可执行的逐镜拍摄表",
-        "防止单镜看似合理但整集时长严重偏离目标时长，或遗漏角色素材依赖"
+      "applicableScenariosVi": [
+        "Cần tách kịch bản 30 giây đến 3 phút thành bảng quay từng cảnh thực hiện được",
+        "Tránh việc từng cảnh có vẻ ổn nhưng cả tập lệch xa thời lượng, hoặc sót tư liệu nhân vật"
       ],
       "applicableScenariosEn": [
         "Break 30s–3min scripts into auditable shot-by-shot production sheets",
         "Prevent cumulative runtime drift and track character/prop asset dependencies per shot"
       ],
-      "requiredInputsZh": [
-        "故事剧本或分场大纲",
-        "目标成片时长（秒）、画幅与必须保留的原台词"
+      "requiredInputsVi": [
+        "Kịch bản truyện hoặc đề cương chia cảnh",
+        "Thời lượng đích (giây), khung hình và lời thoại phải giữ"
       ],
       "requiredInputsEn": [
         "Script excerpt or scene outline",
         "Target total duration (sec), aspect ratio, and must-keep dialogue lines"
       ],
-      "expectedDeliverablesZh": [
-        "三张标准表：全局锚点表、分幕节奏与总时长核对表、逐镜拍摄脚本表",
-        "经你确认后，可一键在画布生成 idle 状态的完整分镜节点拓扑"
+      "expectedDeliverablesVi": [
+        "Ba bảng chuẩn: mốc toàn cục, nhịp và tổng thời lượng, kịch bản từng cảnh",
+        "Sau khi bạn xác nhận, dựng được ngay sơ đồ nút phân cảnh ở trạng thái chờ trên canvas"
       ],
       "expectedDeliverablesEn": [
         "3 auditable tables: Global Bible, Act Runtime Audit, and Shot-by-Shot Script",
         "Optional idle canvas DAG materialized after explicit user approval"
       ],
-      "starterPromptZh": "请把下面剧本拆成全局锚点、节奏时长核算表与逐镜脚本表，并核对总秒数是否匹配目标时长（先交表，暂不写入画布）：",
+      "starterPromptVi": "Hãy tách kịch bản dưới đây thành bảng mốc toàn cục, bảng tính thời lượng và kịch bản từng cảnh, kiểm tra tổng số giây có khớp đích không (đưa bảng trước, chưa ghi vào canvas):",
       "starterPromptEn": "Break this script into the 3 storyboard tables with verified total runtime math (deliver tables first; wait before writing canvas nodes):",
       "mcpTools": [
         "opentv_get_canvas",
@@ -668,10 +668,10 @@
         "16:9"
       ],
       "tags": [
-        "分镜脚本",
-        "时长核算",
-        "三张表",
-        "导演筹备"
+        "Kịch bản phân cảnh",
+        "Tính thời lượng",
+        "Ba bảng",
+        "Chuẩn bị đạo diễn"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -713,34 +713,34 @@
       "mediaType": "image",
       "executionBoundary": "canvas-confirm",
       "triggersGenerationCost": true,
-      "estimatedCostHint": "~$0.017–$0.05 / 角色三视图",
-      "titleZh": "角色选角与三视图一致性定妆",
+      "estimatedCostHint": "~$0.017–$0.05 / bộ ba góc nhân vật",
+      "titleVi": "Tuyển vai và tạo hình ba góc nhất quán",
       "titleEn": "Character Casting & Turnaround Sheets",
-      "summaryZh": "从剧本提取角色实体，锁定外观特征与配音音色，搭建三视图定妆节点与画布一致性锁。",
+      "summaryVi": "Trích nhân vật từ kịch bản, khóa ngoại hình và giọng, dựng nút ba góc và khóa nhất quán trên canvas.",
       "summaryEn": "Extract cast entities, assign distinct TTS voices, wire Nano Banana 3 turnaround sheet nodes, and enable consistencyLock.",
-      "applicableScenariosZh": [
-        "多镜头短剧或漫剧开拍前统一主角/配角长相、服装与配音音色",
-        "基于已有参考照片导入项目并延展为标准三视图定妆参考"
+      "applicableScenariosVi": [
+        "Thống nhất ngoại hình, trang phục và giọng các vai trước khi bấm máy",
+        "Nhập dự án từ ảnh tham chiếu sẵn có và mở rộng thành bộ ba góc chuẩn"
       ],
       "applicableScenariosEn": [
         "Lock character faces, outfits, and TTS voices before generating multi-shot scenes",
         "Import an existing portrait photo and wire it into a multi-view turnaround sheet"
       ],
-      "requiredInputsZh": [
-        "角色人设描述、剧本段落，或本地参考人物图片路径"
+      "requiredInputsVi": [
+        "Mô tả nhân vật, đoạn kịch bản hoặc đường dẫn ảnh người tham chiếu"
       ],
       "requiredInputsEn": [
         "Character descriptions, script excerpt, or local reference portrait paths"
       ],
-      "expectedDeliverablesZh": [
-        "持久化 StoryEntity 角色卡 + 音色分配方案 + 画布三视图节点（确认前不生图）",
-        "确认后生成角色三视图并绑定至 consistencyLock"
+      "expectedDeliverablesVi": [
+        "Thẻ nhân vật StoryEntity + phân giọng + nút ba góc trên canvas (chưa tạo ảnh trước khi xác nhận)",
+        "Sau xác nhận: tạo ảnh ba góc và gắn vào consistencyLock"
       ],
       "expectedDeliverablesEn": [
         "Saved StoryEntity cast roster, voice map, and idle turnaround sheet nodes",
         "Approved turnaround images wired into canvas consistencyLock"
       ],
-      "starterPromptZh": "请帮我从下面角色设定中提取实体、分配独立配音音色，并搭建角色三视图定妆节点（先建节点，确认后再生图）：",
+      "starterPromptVi": "Hãy trích nhân vật từ thiết lập dưới đây, phân giọng riêng và dựng nút tạo hình ba góc (tạo nút trước, xác nhận rồi mới tạo ảnh):",
       "starterPromptEn": "Extract characters, assign unique TTS voices, and wire Character Turnaround Sheet nodes (pause for approval before generating images):",
       "mcpTools": [
         "opentv_extract_entities",
@@ -762,10 +762,10 @@
         "9:16"
       ],
       "tags": [
-        "选角",
-        "三视图",
-        "角色一致性",
-        "定妆"
+        "Tuyển vai",
+        "Ba góc nhìn",
+        "Nhất quán nhân vật",
+        "Tạo hình"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -800,34 +800,34 @@
       "mediaType": "video",
       "executionBoundary": "canvas-confirm",
       "triggersGenerationCost": true,
-      "estimatedCostHint": "~$0.25–$0.55 / 动作段落",
-      "titleZh": "电影级动作调度与首尾帧编排",
+      "estimatedCostHint": "~$0.25–$0.55 / đoạn hành động",
+      "titleVi": "Điều phối hành động điện ảnh và khung đầu cuối",
       "titleEn": "Action Choreography & First-Last Frame",
-      "summaryZh": "按 180° 轴线与蓄力-打击-收势三拍法设计打斗与追逐，结合首尾帧生视频与动作音效。",
+      "summaryVi": "Thiết kế giao đấu, rượt đuổi theo trục 180° và ba nhịp lấy đà, ra đòn, thu thế, kết hợp video khung đầu cuối và hiệu ứng âm thanh.",
       "summaryEn": "Choreograph clear combat and chase beats with paired start/end keyframes, First-Last Frame video, extend, and impact SFX.",
-      "applicableScenariosZh": [
-        "武侠过招、赛博近战、街头追逐等对空间逻辑要求高的动作戏",
-        "使用首尾帧插值（HappyWan / FLUX 3）控制起势与落点姿势"
+      "applicableScenariosVi": [
+        "Cảnh hành động đòi hỏi logic không gian cao: tỷ võ, cận chiến cyber, rượt đuổi đường phố",
+        "Dùng nội suy khung đầu cuối (HappyWan / FLUX 3) để khống chế tư thế mở và kết"
       ],
       "applicableScenariosEn": [
         "Martial arts duels, sci-fi combat, or chase sequences requiring spatial clarity",
         "Controlling exact start/end poses using first-last-frame video models"
       ],
-      "requiredInputsZh": [
-        "交战双方/追逐角色设定、环境场地与核心动作高潮",
-        "可选：已有角色定妆图"
+      "requiredInputsVi": [
+        "Nhân vật hai bên, địa hình và cao trào hành động",
+        "Không bắt buộc: ảnh tạo hình nhân vật có sẵn"
       ],
       "requiredInputsEn": [
         "Combatants/runners, arena geography, and key impact beat",
         "Optional: existing character reference images"
       ],
-      "expectedDeliverablesZh": [
-        "三拍动作调度方案 + 首尾帧图片节点与动作视频/音效连线 DAG（确认后执行）"
+      "expectedDeliverablesVi": [
+        "Phương án ba nhịp + nút ảnh khung đầu cuối và sơ đồ video/âm thanh (chạy sau xác nhận)"
       ],
       "expectedDeliverablesEn": [
         "Three-beat action breakdown + wired start/end keyframe, first-last video, and SFX DAG"
       ],
-      "starterPromptZh": "请帮我设计这场动作戏的空间调度与首尾帧节点工作流（保持 180° 轴线清晰，先连线与估价，确认后生成）：",
+      "starterPromptVi": "Hãy thiết kế điều phối không gian và quy trình khung đầu cuối cho cảnh này (giữ rõ trục 180°, nối và dự toán trước, xác nhận rồi mới tạo):",
       "starterPromptEn": "Design spatially clear action choreography and wire paired start/end keyframes into first-last-frame video and SFX nodes (confirm before running):",
       "mcpTools": [
         "opentv_get_canvas",
@@ -849,10 +849,10 @@
         "9:16"
       ],
       "tags": [
-        "动作戏",
-        "打斗调度",
-        "首尾帧",
-        "音效"
+        "Cảnh hành động",
+        "Điều phối giao đấu",
+        "Khung đầu cuối",
+        "Hiệu ứng âm thanh"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -887,34 +887,34 @@
       "mediaType": "workflow",
       "executionBoundary": "canvas-confirm",
       "triggersGenerationCost": false,
-      "estimatedCostHint": "$0.00 (纯巡检与连线修复)",
-      "titleZh": "画布资产挂接与发射前巡检",
+      "estimatedCostHint": "$0.00 (chỉ kiểm tra và sửa đường nối)",
+      "titleVi": "Gắn tài nguyên canvas và kiểm tra trước khi chạy",
       "titleEn": "Canvas Asset & Pre-Flight Auditor",
-      "summaryZh": "运行前自动检查缺失参考图、对口型/首尾帧断线、画幅混用、时长偏差与损坏媒体文件。",
+      "summaryVi": "Tự kiểm tra ảnh tham chiếu thiếu, đứt nối khớp khẩu hình/khung đầu cuối, lẫn khung hình, lệch thời lượng và tệp hỏng.",
       "summaryEn": "Audit missing references, broken lipsync/first-last wiring, aspect ratio drift, duration sums, and media health at zero cost.",
-      "applicableScenariosZh": [
-        "批量运行昂贵视频工作流前做一次零消耗「发射前安全检查」",
-        "本地目录导入了多张参考图，需要核对挂接关系并修复未连线节点"
+      "applicableScenariosVi": [
+        "Kiểm tra an toàn không tốn phí trước khi chạy hàng loạt video đắt tiền",
+        "Đã nhập nhiều ảnh tham chiếu, cần soát việc gắn nối và sửa nút chưa nối"
       ],
       "applicableScenariosEn": [
         "Run a zero-cost pre-flight check before launching a batch video workflow",
         "Verify reference attachments, handle contracts, and FFprobe health across existing nodes"
       ],
-      "requiredInputsZh": [
-        "当前打开的项目画布（自动通过 MCP 读取，无需手动贴 JSON）"
+      "requiredInputsVi": [
+        "Canvas đang mở (tự đọc qua MCP, không cần dán JSON)"
       ],
       "requiredInputsEn": [
         "Active OpenTV project canvas (read automatically via MCP tools)"
       ],
-      "expectedDeliverablesZh": [
-        "分级巡检报告（阻断项 / 风险提示 / 节点就绪状态分离表）",
-        "零消耗的连线/参数修复建议（确认后执行修复，绝不私自生图生视频）"
+      "expectedDeliverablesVi": [
+        "Báo cáo phân cấp (lỗi chặn / cảnh báo / trạng thái sẵn sàng của nút)",
+        "Đề xuất sửa nối và tham số không tốn phí (sửa sau khi xác nhận, không tự tạo ảnh hay video)"
       ],
       "expectedDeliverablesEn": [
         "Severity-grouped pre-flight audit separating missing refs, idle nodes, running jobs, and verified media",
         "Safe wiring/import repair plan without running any paid generation"
       ],
-      "starterPromptZh": "请对当前画布执行五项发射前巡检（参考图完整性、模式与连线契约、画幅一致性、时长汇总、媒体健康），列出阻断项与修复建议，不要触发任何生成：",
+      "starterPromptVi": "Hãy kiểm tra năm mục trước khi chạy cho canvas hiện tại (ảnh tham chiếu, chế độ và đường nối, khung hình, tổng thời lượng, tệp phương tiện), liệt kê lỗi chặn và cách sửa, không tạo gì cả:",
       "starterPromptEn": "Run the 5-point pre-flight audit on the active canvas (references, mode wiring, aspect ratios, runtime sum, media health) without triggering any paid generation:",
       "mcpTools": [
         "opentv_doctor",
@@ -938,10 +938,10 @@
         "3:4"
       ],
       "tags": [
-        "画布巡检",
-        "资产挂接",
-        "防踩坑",
-        "零消耗"
+        "Kiểm tra canvas",
+        "Gắn tài nguyên",
+        "Tránh lỗi",
+        "Không tốn phí"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -983,34 +983,34 @@
       "mediaType": "text",
       "executionBoundary": "canvas-confirm",
       "triggersGenerationCost": false,
-      "estimatedCostHint": "$0.00 (纯提示词诊断与画幅改写)",
-      "titleZh": "提示词诊断与横竖屏画幅重构",
+      "estimatedCostHint": "$0.00 (chỉ chẩn đoán câu lệnh và đổi khung)",
+      "titleVi": "Chẩn đoán câu lệnh và đổi khung ngang dọc",
       "titleEn": "Prompt Doctor & Aspect-Ratio Reframer",
-      "summaryZh": "定位导致画面崩坏、运镜打架的提示词病灶，并把构图无损改写适配 9:16、16:9 或 1:1。",
+      "summaryVi": "Tìm chỗ trong câu lệnh làm hỏng hình hoặc xung đột chuyển máy, và chuyển bố cục sang 9:16, 16:9 hoặc 1:1 không mất nội dung.",
       "summaryEn": "Diagnose muddy or conflicting prompts and adapt framing cleanly across 9:16, 16:9, and 1:1 without spending credits.",
-      "applicableScenariosZh": [
-        "某个节点生成结果不理想，需要针对性诊断并提升一次出片率",
-        "把 16:9 横屏项目改制为 9:16 竖屏抖音/短剧版（或反之）"
+      "applicableScenariosVi": [
+        "Một nút cho kết quả chưa đạt, cần chẩn đoán để tăng tỷ lệ ra được ngay",
+        "Chuyển dự án ngang 16:9 thành bản dọc 9:16 (hoặc ngược lại)"
       ],
       "applicableScenariosEn": [
         "Debug underperforming image/video node prompts for higher first-try accuracy",
         "Repurpose a 16:9 widescreen project into 9:16 vertical short-form framing (or vice versa)"
       ],
-      "requiredInputsZh": [
-        "选中画布节点（@节点）或直接粘贴需要诊断的提示词",
-        "目标画幅比例与需要保留的原台词/要素"
+      "requiredInputsVi": [
+        "Chọn nút trên canvas (@nút) hoặc dán câu lệnh cần chẩn đoán",
+        "Tỷ lệ khung đích và lời thoại, yếu tố phải giữ"
       ],
       "requiredInputsEn": [
         "Selected canvas node(s) or pasted prompt text",
         "Target aspect ratio and must-keep elements"
       ],
-      "expectedDeliverablesZh": [
-        "病灶诊断清单 + 前后对比改写稿 + 节点参数更新建议（不自动重跑生成）"
+      "expectedDeliverablesVi": [
+        "Danh sách lỗi + bản viết lại đối chiếu + tham số nút đề xuất (không tự chạy lại)"
       ],
       "expectedDeliverablesEn": [
         "Root-cause list, before/after prompt diff, and optional node parameter update without re-running generation"
       ],
-      "starterPromptZh": "请帮我诊断以下节点/提示词的问题并重构为目标画幅构图（仅给修改对比与更新节点，不自动触发生成）：",
+      "starterPromptVi": "Hãy chẩn đoán nút/câu lệnh dưới đây và dựng lại cho khung đích (chỉ đưa đối chiếu và cập nhật nút, không tự tạo):",
       "starterPromptEn": "Diagnose these prompts/nodes and reframe them for the target aspect ratio (provide diff and update nodes only, do not run generation):",
       "mcpTools": [
         "opentv_get_canvas",
@@ -1026,10 +1026,10 @@
         "3:4"
       ],
       "tags": [
-        "提示词诊断",
-        "横竖屏转换",
-        "构图优化",
-        "零消耗"
+        "Chẩn đoán câu lệnh",
+        "Đổi ngang dọc",
+        "Tối ưu bố cục",
+        "Không tốn phí"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -1064,32 +1064,32 @@
       "mediaType": "text",
       "executionBoundary": "plan-only",
       "triggersGenerationCost": false,
-      "estimatedCostHint": "$0.00 (纯剧本钩子优化)",
-      "titleZh": "短剧前 3 秒钩子与反转医生",
+      "estimatedCostHint": "$0.00 (chỉ tối ưu móc câu kịch bản)",
+      "titleVi": "Bác sĩ móc câu 3 giây và cú lật",
       "titleEn": "Short Drama 3s Hook & Twist Doctor",
-      "summaryZh": "砍掉冗长铺垫，生成 3 版高完播前 3 秒视觉/台词钩子与卡点反转结尾，直接衔接短剧开拍。",
+      "summaryVi": "Cắt phần dẫn dài dòng, tạo 3 phương án hình/thoại cho 3 giây đầu và cú lật cuối tập.",
       "summaryEn": "Replace slow openings with 3 high-retention 3-second visual/dialogue hooks and cliffhanger beats at zero generation cost.",
-      "applicableScenariosZh": [
-        "短剧/信息流剧情片开场太平淡、前 3 秒留存率低",
-        "开拍前快速迭代 3 种不同情绪切入点并挑选最强版本进入分镜"
+      "applicableScenariosVi": [
+        "Mở đầu phim ngắn quá nhạt, giữ chân 3 giây đầu thấp",
+        "Thử nhanh 3 góc cảm xúc trước khi bấm máy và chọn bản mạnh nhất"
       ],
       "applicableScenariosEn": [
         "Fix slow-burn vertical drama openings before spending image/video credits",
         "Compare 3 distinct cold-open angles and lock a cliffhanger exit beat"
       ],
-      "requiredInputsZh": [
-        "原始短剧梗概、第一集草稿或角色冲突设定"
+      "requiredInputsVi": [
+        "Tóm tắt truyện, bản nháp tập một hoặc thiết lập xung đột"
       ],
       "requiredInputsEn": [
         "Draft short-drama premise, Episode 1 script, or core conflict"
       ],
-      "expectedDeliverablesZh": [
-        "开场流失诊断 + 3 套不同风格前 3 秒钩子方案 + 4–6 镜精修节奏表"
+      "expectedDeliverablesVi": [
+        "Chẩn đoán chỗ rớt người xem + 3 phương án móc câu + bảng nhịp 4–6 cảnh"
       ],
       "expectedDeliverablesEn": [
         "Opening retention critique, 3 cold-open hook variants, and a 4–6 shot beat sheet"
       ],
-      "starterPromptZh": "请用短剧前 3 秒钩子医生帮我重塑下面这段剧情的开场冲突与结尾悬念（纯文本交付，不触发生成）：",
+      "starterPromptVi": "Hãy giúp tôi dựng lại xung đột mở đầu và nút thắt cuối của đoạn truyện dưới đây (chỉ trả văn bản, không tạo):",
       "starterPromptEn": "Rewrite this short-drama draft with 3 high-retention 3-second hook variants and a tight cliffhanger beat sheet (text only):",
       "mcpTools": [
         "opentv_get_canvas",
@@ -1103,10 +1103,10 @@
         "9:16"
       ],
       "tags": [
-        "黄金3秒",
-        "短剧编剧",
-        "反转",
-        "完播率"
+        "3 giây vàng",
+        "Biên kịch phim ngắn",
+        "Cú lật",
+        "Tỷ lệ xem hết"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -1141,34 +1141,34 @@
       "mediaType": "video",
       "executionBoundary": "canvas-confirm",
       "triggersGenerationCost": true,
-      "estimatedCostHint": "~$0.15–$0.30 / 3镜动态漫",
-      "titleZh": "二次元 / 国风动态漫镜头导演",
+      "estimatedCostHint": "~$0.15–$0.30 / 3 cảnh truyện động",
+      "titleVi": "Đạo diễn cảnh truyện động anime và cổ trang",
       "titleEn": "Anime & Guofeng 2.5D Motion Director",
-      "summaryZh": "防写实化漂移：低价草图定构图 -> Nano Banana 3 成稿 -> 超分锐化线稿 -> 2.5D 动态漫视频。",
+      "summaryVi": "Chống trôi sang tả thực: phác rẻ định bố cục -> Nano Banana 3 hoàn thiện -> phóng to làm sắc nét -> video 2.5D.",
       "summaryEn": "Preserve crisp 2D cel-shaded linework from cheap panel drafts to Nano Banana 3 finals, upscale, and layered 2.5D motion.",
-      "applicableScenariosZh": [
-        "已有条漫/插画或二次元人设，需要转为高质量动态漫镜头且不崩线稿",
-        "通过 A/B 双分支视频对比不同动效模型的二次元还原度"
+      "applicableScenariosVi": [
+        "Đã có truyện tranh, minh họa hoặc nhân vật anime, cần chuyển thành cảnh động mà không vỡ nét",
+        "So sánh độ giữ chất anime giữa các mô hình bằng nhánh video A/B"
       ],
       "applicableScenariosEn": [
         "Animate comic panels or anime art into 2.5D motion without photorealistic morphing",
         "Compare motion models side-by-side on hero anime keyframes"
       ],
-      "requiredInputsZh": [
-        "漫剧场景描述，或本地条漫/插画图片路径",
-        "期望风格（国风赛博 / 精品条漫 / 日系赛璐璐）"
+      "requiredInputsVi": [
+        "Mô tả cảnh, hoặc đường dẫn ảnh truyện/minh họa trên máy",
+        "Phong cách mong muốn (cổ trang cyber / đắp màu tinh / cel Nhật)"
       ],
       "requiredInputsEn": [
         "Scene prompt or local comic panel image paths",
         "Target 2D art style (Guofeng Cyber, Webtoon, Cel Anime)"
       ],
-      "expectedDeliverablesZh": [
-        "画风锁定配置 + 分格/超分/2.5D 动效 A/B 节点拓扑与估价（确认后生成）"
+      "expectedDeliverablesVi": [
+        "Cấu hình khóa phong cách + sơ đồ nút chia ô, phóng to, 2.5D A/B và dự toán (tạo sau xác nhận)"
       ],
       "expectedDeliverablesEn": [
         "Style-locked panel, image-upscaler, and A/B 2.5D motion video DAG ready for approval"
       ],
-      "starterPromptZh": "请按二次元/国风动态漫镜头工作流帮我搭建定稿关键帧、超分锐化与防写实漂移的 2.5D 动态视频节点（确认后生成）：",
+      "starterPromptVi": "Hãy dựng theo quy trình truyện động: khung chính đã chốt, phóng to làm nét và video 2.5D chống trôi phong cách (xác nhận rồi mới tạo):",
       "starterPromptEn": "Wire an anime/guofeng 2.5D motion workflow with linework preservation, image upscaler, and A/B motion branches (confirm before running):",
       "mcpTools": [
         "opentv_extract_entities",
@@ -1190,10 +1190,10 @@
         "16:9"
       ],
       "tags": [
-        "动态漫",
-        "二次元",
-        "防漂移",
-        "超分"
+        "Truyện động",
+        "Anime",
+        "Chống trôi",
+        "Phóng to"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -1228,36 +1228,36 @@
       "mediaType": "video",
       "executionBoundary": "full-pipeline-confirm",
       "triggersGenerationCost": true,
-      "estimatedCostHint": "~$0.15–$0.30 / 15秒带货片",
-      "titleZh": "15 秒买量带货与口播广告成片",
+      "estimatedCostHint": "~$0.15–$0.30 / phim bán hàng 15 giây",
+      "titleVi": "Phim quảng cáo bán hàng 15 giây",
       "titleEn": "15s Commerce & UGC Performance Ad",
-      "summaryZh": "痛点钩子(3s) + 产品特写(4s) + VEED 对口型口播(5s) + 转化尾帧(3s)，一键搭建 9:16 买量工作流。",
+      "summaryVi": "Móc câu nỗi đau (3s) + đặc tả sản phẩm (4s) + thuyết minh khớp khẩu hình VEED (5s) + khung chốt đơn (3s), dựng quy trình 9:16 một chạm.",
       "summaryEn": "4-beat 15s vertical ad DAG combining pain hook, imported product reveal, VEED lip-sync presenter, CTA card, and SRT stitch.",
-      "applicableScenariosZh": [
-        "电商商品、App 或本地生活 15 秒竖屏短视频投流素材快速测款",
-        "结合实拍商品图与口播对口型降低真人出镜拍摄成本"
+      "applicableScenariosVi": [
+        "Thử nhanh tư liệu quảng cáo dọc 15 giây cho hàng thương mại điện tử, ứng dụng, dịch vụ địa phương",
+        "Kết hợp ảnh sản phẩm thật và thuyết minh khớp miệng để giảm chi phí quay người thật"
       ],
       "applicableScenariosEn": [
         "Rapid 15s vertical ad creatives for e-commerce SKUs, apps, or DTC brands",
         "Pair real product photos with TTS + VEED lip-sync presenters at budget cost"
       ],
-      "requiredInputsZh": [
-        "商品名称、核心卖点、目标受众与合规口径",
-        "可选：商品白底图/实拍图本地路径"
+      "requiredInputsVi": [
+        "Tên sản phẩm, điểm bán chính, đối tượng và nội dung được phép nói",
+        "Không bắt buộc: đường dẫn ảnh sản phẩm nền trắng hoặc ảnh thật"
       ],
       "requiredInputsEn": [
         "Product name, verified key benefits, audience, and CTA copy",
         "Optional: local product photo paths"
       ],
-      "expectedDeliverablesZh": [
-        "4 拍 15 秒买量分镜 DAG + 费用清单（绝不虚构未提供的参数/优惠）",
-        "确认后生成视频、口播对口型、配乐与带字幕 9:16 final.mp4"
+      "expectedDeliverablesVi": [
+        "Sơ đồ 4 nhịp 15 giây + bảng chi phí (không bịa thông số hay ưu đãi)",
+        "Sau xác nhận: video, thuyết minh khớp khẩu hình, nhạc và final.mp4 9:16 có phụ đề"
       ],
       "expectedDeliverablesEn": [
         "4-beat 15s ad DAG + budget breakdown (strictly grounded in provided SKU facts)",
         "Approved clips, lip-sync presenter, ducked BGM, and 9:16 final.mp4 + .srt"
       ],
-      "starterPromptZh": "请帮我搭建一套 15 秒 9:16 买量带货广告画布工作流（痛点钩子 -> 产品展示 -> 对口型口播 -> CTA，先连线与估价，确认后生成）：",
+      "starterPromptVi": "Hãy dựng canvas quảng cáo bán hàng 15 giây 9:16 (móc câu -> giới thiệu sản phẩm -> thuyết minh -> kêu gọi; nối và dự toán trước, xác nhận rồi mới tạo):",
       "starterPromptEn": "Build a 4-beat 15s 9:16 commerce UGC ad DAG with product showcase, VEED lip-sync, BGM, and SRT stitch (wire & estimate first):",
       "mcpTools": [
         "opentv_import_asset",
@@ -1280,10 +1280,10 @@
         "1:1"
       ],
       "tags": [
-        "带货广告",
-        "买量素材",
-        "口播对口型",
-        "15秒"
+        "Quảng cáo bán hàng",
+        "Tư liệu quảng cáo",
+        "Thuyết minh khớp miệng",
+        "15 giây"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -1318,34 +1318,34 @@
       "mediaType": "image",
       "executionBoundary": "canvas-confirm",
       "triggersGenerationCost": true,
-      "estimatedCostHint": "~$0.08–$0.30 / 套棚拍+转台",
-      "titleZh": "商业产品棚拍大片与多机位展示",
+      "estimatedCostHint": "~$0.08–$0.30 / bộ ảnh studio và bàn xoay",
+      "titleVi": "Ảnh studio sản phẩm và trưng bày nhiều góc",
       "titleEn": "Studio Product Hero & Multi-Angle Kit",
-      "summaryZh": "严格保留商品外观与 Logo 几何，基于实拍图扩展棚拍主图、微距质感、生活场景与转台视频。",
+      "summaryVi": "Giữ nguyên hình dáng và logo sản phẩm, mở rộng từ ảnh thật thành ảnh chính, cận chất liệu, cảnh đời sống và video bàn xoay.",
       "summaryEn": "Keep product geometry and labels intact while building studio hero, macro texture, lifestyle stills, upscale, and orbit clips.",
-      "applicableScenariosZh": [
-        "数码、美妆、饮品、潮玩等新品上市主视觉与详情页动态展示",
-        "只有一张手机实拍产品图，需要低成本产出多机位商业棚拍感素材"
+      "applicableScenariosVi": [
+        "Hình chủ đạo và trang chi tiết cho sản phẩm mới: công nghệ, mỹ phẩm, đồ uống, đồ chơi",
+        "Chỉ có một ảnh chụp bằng điện thoại, cần tư liệu studio nhiều góc với chi phí thấp"
       ],
       "applicableScenariosEn": [
         "Launch key visuals and product-page motion assets for hardware, beauty, or beverage SKUs",
         "Expand a single real product photo into studio, macro, lifestyle, and turntable views"
       ],
-      "requiredInputsZh": [
-        "商品实拍图/白底图路径与材质说明",
-        "偏好的棚拍背景材质与光线氛围"
+      "requiredInputsVi": [
+        "Đường dẫn ảnh sản phẩm và mô tả chất liệu",
+        "Phông studio và ánh sáng ưa thích"
       ],
       "requiredInputsEn": [
         "Real product photo path and material details",
         "Preferred studio surface, lighting mood, and aspect ratio"
       ],
-      "expectedDeliverablesZh": [
-        "已挂接原图的 3 机位棚拍 + 超分 + 缓慢环绕视频节点（确认后生成）"
+      "expectedDeliverablesVi": [
+        "Nút ảnh 3 góc + phóng to + video xoay chậm đã gắn ảnh gốc (tạo sau xác nhận)"
       ],
       "expectedDeliverablesEn": [
         "3-angle studio edit + image upscaler + reference-to-video turntable DAG ready for confirmation"
       ],
-      "starterPromptZh": "请基于我的产品图搭建棚拍主图、微距质感、生活场景与缓慢环绕展示视频画布（严格保留商品外观，先连线与估价，确认后生成）：",
+      "starterPromptVi": "Hãy dựng canvas ảnh studio, cận chất liệu, cảnh đời sống và video xoay chậm từ ảnh sản phẩm của tôi (giữ nguyên sản phẩm; nối và dự toán trước, xác nhận rồi mới tạo):",
       "starterPromptEn": "Wire a 3-angle studio product hero + macro + lifestyle + turntable showcase DAG preserving exact product geometry (confirm before generating):",
       "mcpTools": [
         "opentv_import_asset",
@@ -1367,10 +1367,10 @@
         "3:4"
       ],
       "tags": [
-        "产品棚拍",
-        "电商主图",
-        "保真参考",
-        "商业摄影"
+        "Ảnh studio sản phẩm",
+        "Ảnh chính bán hàng",
+        "Tham chiếu trung thực",
+        "Nhiếp ảnh thương mại"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -1405,36 +1405,36 @@
       "mediaType": "video",
       "executionBoundary": "full-pipeline-confirm",
       "triggersGenerationCost": true,
-      "estimatedCostHint": "~$0.35–$0.75 / 30秒 PV (实机段 0 消耗)",
-      "titleZh": "游戏实机联动与概念 PV 预告片",
+      "estimatedCostHint": "~$0.35–$0.75 / trailer 30 giây (đoạn chơi thật không tốn phí)",
+      "titleVi": "Trailer game kết hợp cảnh chơi thật và ý tưởng",
       "titleEn": "Game Gameplay & Concept PV Trailer",
-      "summaryZh": "无缝混剪真实游戏录屏与 AI 世界观切镜、角色立绘动效、燃向旁白/音效/史诗配乐。",
+      "summaryVi": "Trộn liền mạch video quay màn hình với cảnh thế giới quan AI, hoạt cảnh nhân vật, lời dẫn, âm thanh và nhạc hùng tráng.",
       "summaryEn": "Intercut real imported gameplay footage with AI world cutaways, animated hero splash art, hype VO, SFX, and epic BGM.",
-      "applicableScenariosZh": [
-        "独立游戏、手游新版本或 Steam 页面 30 秒实机联动 PV 制作",
-        "利用已有录屏与角色立绘，仅对过渡与氛围镜头消耗少量 AI 预算"
+      "applicableScenariosVi": [
+        "Trailer 30 giây cho game độc lập, bản cập nhật di động hoặc trang Steam",
+        "Tận dụng video và tranh nhân vật sẵn có, chỉ tốn ít chi phí AI cho chuyển cảnh và cảnh không khí"
       ],
       "applicableScenariosEn": [
         "30s Steam, Bilibili, or mobile UA trailers blending real gameplay and concept cutaways",
         "Spend AI credits only on world hooks and transitions while keeping gameplay authentic"
       ],
-      "requiredInputsZh": [
-        "游戏世界观/核心卖点，以及本地实机录屏或角色立绘路径",
-        "目标投放画幅（16:9 横屏 PV 或 9:16 竖屏买量）"
+      "requiredInputsVi": [
+        "Thế giới quan, điểm bán chính và đường dẫn video chơi thật hoặc tranh nhân vật",
+        "Khung hình đăng tải (ngang 16:9 hoặc dọc 9:16)"
       ],
       "requiredInputsEn": [
         "Game world hook, key features, and local gameplay capture or splash art paths",
         "Target ratio (16:9 trailer or 9:16 mobile UA)"
       ],
-      "expectedDeliverablesZh": [
-        "实机与 AI 切镜混排的 30 秒 PV 画布 DAG（明确区分 0 消耗实机段与 AI 预算）",
-        "确认后生成过场、旁白/SFX/BGM 并 FFmpeg 合成成品 PV"
+      "expectedDeliverablesVi": [
+        "Sơ đồ trailer 30 giây trộn cảnh thật và AI (tách rõ phần miễn phí và phần tốn phí)",
+        "Sau xác nhận: tạo cảnh chuyển, lời dẫn/SFX/nhạc và ghép trailer bằng FFmpeg"
       ],
       "expectedDeliverablesEn": [
         "30s hybrid gameplay + AI cutaway DAG separating $0 imported footage from paid cutaways",
         "Approved transitions, narration/SFX/BGM, and stitched PV final.mp4"
       ],
-      "starterPromptZh": "请帮我策划并搭建 30 秒游戏实机联动 PV 画布工作流（导入我的实机片段并混排 AI 世界观切镜、旁白与史诗配乐，先建节点与估价，确认后生成）：",
+      "starterPromptVi": "Hãy lên kế hoạch và dựng canvas trailer 30 giây (nhập đoạn chơi thật của tôi, trộn cảnh AI, lời dẫn và nhạc; tạo nút và dự toán trước, xác nhận rồi mới tạo):",
       "starterPromptEn": "Design and wire a 30s game PV trailer DAG interleaving imported gameplay captures with AI cutaways, narration, SFX, and BGM (confirm before running):",
       "mcpTools": [
         "opentv_import_asset",
@@ -1459,10 +1459,10 @@
         "9:16"
       ],
       "tags": [
-        "游戏PV",
-        "实机混剪",
-        "预告片",
-        "独立游戏"
+        "Trailer game",
+        "Trộn cảnh thật",
+        "Trailer",
+        "Game độc lập"
       ],
       "author": {
         "name": "OpenTV Official",
@@ -1497,36 +1497,36 @@
       "mediaType": "video",
       "executionBoundary": "full-pipeline-confirm",
       "triggersGenerationCost": true,
-      "estimatedCostHint": "~$0.25–$0.50 / 30秒 MV 副歌段",
-      "titleZh": "音乐 MV 节拍分镜与声画合成",
+      "estimatedCostHint": "~$0.25–$0.50 / đoạn điệp khúc MV 30 giây",
+      "titleVi": "Phân cảnh MV theo nhịp và ghép tiếng hình",
       "titleEn": "Music MV Beat Storyboard & Cut",
-      "summaryZh": "围绕 BPM 与主歌/预副歌/副歌 Drop 规划卡点镜头，支持导入原曲或生成配乐、对口型演唱与字幕合成。",
+      "summaryVi": "Lên cảnh theo BPM và các đoạn verse, pre-chorus, drop; nhập bài gốc hoặc tạo nhạc, hát khớp môi và ghép phụ đề.",
       "summaryEn": "Align visual shots to BPM and verse/chorus/drop phrasing with imported or generated music, optional vocal lip-sync, and FFmpeg cut.",
-      "applicableScenariosZh": [
-        "原创歌曲、AI 音乐单曲（MiniMax Music / ElevenLabs）的 30 秒视觉 MV",
-        "需要按情绪递进与节拍时长精确卡点切镜并附带歌词字幕"
+      "applicableScenariosVi": [
+        "MV 30 giây cho ca khúc tự sáng tác hoặc nhạc AI (MiniMax Music / ElevenLabs)",
+        "Cần cắt cảnh đúng nhịp theo cảm xúc tăng dần, kèm phụ đề lời bài hát"
       ],
       "applicableScenariosEn": [
         "30s visual music videos for original tracks or AI music generations",
         "Beat-aligned section pacing with optional singing lip-sync and lyric SRT overlay"
       ],
-      "requiredInputsZh": [
-        "歌曲风格/主题/BPM（或本地音频文件路径）与关键歌词",
-        "画幅比例（16:9 横屏 MV 或 9:16 竖屏音乐短视频）"
+      "requiredInputsVi": [
+        "Phong cách, chủ đề, BPM (hoặc đường dẫn tệp âm thanh) và lời chính",
+        "Tỷ lệ khung (MV ngang 16:9 hoặc video nhạc dọc 9:16)"
       ],
       "requiredInputsEn": [
         "Song mood, BPM, lyrics (or local audio file path)",
         "Aspect ratio (16:9 widescreen MV or 9:16 vertical clip)"
       ],
-      "expectedDeliverablesZh": [
-        "乐段节拍表 + 时长对齐的 MV 多镜头工作流 DAG（确认前零消耗）",
-        "确认后生成音画素材、可选演唱对口型并 FFmpeg 合成带歌词字幕成片"
+      "expectedDeliverablesVi": [
+        "Bảng nhịp + sơ đồ MV nhiều cảnh đúng thời lượng (không tốn phí trước khi xác nhận)",
+        "Sau xác nhận: tạo tư liệu, hát khớp môi tùy chọn và ghép phim có lời bằng FFmpeg"
       ],
       "expectedDeliverablesEn": [
         "BPM section beat map + runtime-aligned MV canvas DAG ($0 before confirmation)",
         "Approved music/visual clips, optional vocal lip-sync, and lyric-subtitled final.mp4"
       ],
-      "starterPromptZh": "请按音乐 MV 节拍分镜工作流规划主歌到副歌 Drop 的视觉情绪弧线并搭建卡点画布节点（先出节拍表与估价，确认后生成）：",
+      "starterPromptVi": "Hãy theo quy trình MV: vạch đường cảm xúc từ verse đến drop và dựng nút canvas đúng nhịp (đưa bảng nhịp và dự toán trước, xác nhận rồi mới tạo):",
       "starterPromptEn": "Plan a verse-to-chorus-drop beat map and wire an aligned Music MV canvas DAG with optional vocal lip-sync (confirm before spending):",
       "mcpTools": [
         "opentv_import_asset",
@@ -1548,10 +1548,10 @@
         "9:16"
       ],
       "tags": [
-        "音乐MV",
-        "节拍卡点",
-        "对口型",
-        "歌词字幕"
+        "MV ca nhạc",
+        "Khớp nhịp",
+        "Khớp khẩu hình",
+        "Phụ đề lời hát"
       ],
       "author": {
         "name": "OpenTV Official",

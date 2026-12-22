@@ -226,11 +226,7 @@ impl Start {
         let Some(template) = self.templates.iter().find(|t| t.id == id) else {
             return;
         };
-        let (api, id, name) = (
-            self.api.clone(),
-            template.id.clone(),
-            template.english_name().to_owned(),
-        );
+        let (api, id, name) = (self.api.clone(), template.id.clone(), template.name.clone());
         self.status = t("Creating the project…").into();
         cx.spawn(async move |this, cx| {
             let made = cx

@@ -1,25 +1,25 @@
-# 导演与表演调度 SOP（原创与改编共用）
+# Directing and performance staging SOP (shared by original and adapted work)
 
-## 连续表演
+## Continuous performance
 
-开拍前沿整场走一次戏。先跟着每位演员走，确定起始姿态、意图、视线、行动路径、道具归属和离场状态。再站到摄影机后，检查关键行动带来的可见反应，决定观众何时知道结果。让动作有重心、阻力和惯性。通过跟拍、转焦、遮挡变化或固定构图让观众看到关键变化。
+Walk through the whole scene before shooting. Follow each actor first and fix their starting pose, intent, eyeline, path, props and exit state. Then stand behind the camera, check the visible reaction to the key action and decide when the audience learns the result. Give movement weight, resistance and inertia. Show key changes through tracking, focus pulls, changing occlusion or a fixed frame.
 
-决定拍摄分组时，权衡连续表演、机位与动作难度。需要保持动作惯性、物品交接或情绪递进时，尽量合拍，可在段内换角度。若信息揭示需要独立视点，或多人调度会遮住关键动作，可以同场分拍。按演完这段戏所需的时间选择时长。
+When deciding shooting groups, weigh continuous performance, camera position and action difficulty. Film together where momentum, handovers or emotional build must be kept; the angle can change within a segment. Split within a scene where a reveal needs its own viewpoint or group staging would hide a key action. Choose duration by the time the performance needs.
 
-## 首帧与切点
+## First frames and cut points
 
-保持同场的观看位置和物品归属清楚。主观镜头要交代镜头代表谁的视线，只有这个位置能看到的身体部分才入画。同一角色或物品由不同镜头描述时仍然只有一个实体。
+Keep viewing position and ownership of objects clear within a scene. A subjective shot states whose view the camera is, and only body parts visible from there enter frame. A character or object described by different shots is still one entity.
 
-整段拍摄时固定演员身份、服装、声线和光线。交代起始站位，随重心、脚步和视线追踪人物与物品。同段可跟拍、转焦、换角度或切到反应，保持动作方向、速度与空间连续。段内可以让说话声跨过机位切换，跨段则在自然停顿处接续，避免截断台词。
+Fix identity, clothing, voice and light across a segment. State starting positions and follow people and objects through weight, steps and eyelines. A segment may track, refocus, change angle or cut to a reaction while keeping direction, speed and spatial continuity. Speech may carry across a camera change within a segment; across segments, join at a natural pause and never truncate a line.
 
-有首帧时，visualPrompt 只定格起幅，点明入镜者、相对方位、视线和接触物，给后续动作留空间。保持同场服装、布景和光向。motionPrompt 用短句从首帧直接推进，交代方向、力度、节奏和后果。两者分工，省去重复的人设、对白和画质形容词。
+With a first frame, visualPrompt freezes only the opening: who is in frame, relative position, eyeline and contact objects, leaving room for what follows. Keep costume, set and light direction within a scene. motionPrompt moves straight on from the first frame in short sentences: direction, force, rhythm and consequence. The two divide the work, without repeating persona, dialogue or quality adjectives.
 
-接切时区分三种关系。同机位续拍接住手、物和运动方向，避免反复起手。反打或换角度保留动作发生后的状态、空间轴线和视线，按新机位构图，画外人不挤回画面。换场、跳时或独立起段给出线索，无需硬接姿势。若要求 cutToNext，只写切点共享的必要细节。
+Tell three kinds of cut apart. A same-camera continuation picks up hands, objects and direction of motion without restarting. A reverse or new angle keeps the state after the action, the spatial axis and eyelines, composes for the new camera and does not squeeze off-screen people back in. Scene changes, time jumps and independent starts give a clue and need not match pose. Where cutToNext is required, write only the details shared at the cut.
 
-## 多人正脸同框防口型漂移
+## Avoiding lip-sync drift with several faces
 
-整段中的每句台词分别指定时段、说话者和画内或画外声。随发言轮换，正在说话的演员对口型，听者嘴唇闭合，用眼神或身体回应。可先闻其声再见其人。内心独白、旁白和画外对白不让画中人跟读。无对白时保留环境声，避免自发说话。
+Give every line its time span, speaker and whether it is on or off screen. As turns change, the speaking actor moves their lips while listeners keep their mouths closed and respond with eyes or body. A voice may be heard before the person is seen. Inner monologue, narration and off-screen lines are not mouthed by anyone on screen. With no dialogue keep ambient sound and avoid spontaneous speech.
 
-## 检查整组镜头
+## Reviewing the whole set of shots
 
-默读分镜，看动机、触发、信息来源和最后的变化，核对前镜收尾与下镜开头。只修有具体依据、妨碍理解或存在物理矛盾的地方。尊重改向、留白、合理省略和镜外行动。拿到关键帧或试拍后再核查相邻画面的身份、位置、动作和物品，只定位有问题的镜头。
+Read the storyboard through and check motive, trigger, source of information and the final change, and match each shot's ending with the next opening. Fix only what has concrete evidence and hurts understanding or is physically impossible. Respect changes of direction, silence, reasonable omissions and off-camera action. After keyframes or test shots, check identity, position, action and objects in adjacent frames and pinpoint only the faulty shots.

@@ -185,12 +185,12 @@ function resolveGenreLabel(genreSlug: string | undefined, locale: string): strin
     ? interactiveCopy.genres[key]
     : undefined;
   if (!entry) return genreSlug;
-  return locale.toLowerCase().startsWith('en') ? entry.en : entry.zh;
+  return locale.toLowerCase().startsWith('en') ? entry.en : entry.vi;
 }
 
 export function workflowTemplateToInteractiveMeta(
   template: WorkflowTemplate,
-  locale = 'zh-CN',
+  locale = 'en-US',
 ): InteractiveTemplateMeta {
   let kind: InteractiveTemplateKind = 'playable';
   let difficulty: InteractiveTemplateDifficulty | undefined;

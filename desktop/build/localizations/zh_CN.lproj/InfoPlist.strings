@@ -1,2 +1,0 @@
-"NSMicrophoneUsageDescription" = "{displayName} 需要使用麦克风来接收你的语音操控指令。";
-"NSScreenCaptureUsageDescription" = "{displayName} 需要读取当前画面以实现实时视觉操控与屏幕指引。";

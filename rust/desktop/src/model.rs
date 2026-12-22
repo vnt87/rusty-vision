@@ -38,9 +38,9 @@ pub struct CanvasSummary {
 }
 
 impl CanvasSummary {
-    /// The server names its first canvas in Chinese.
+    /// The name as shown.
     pub fn label(&self) -> String {
-        self.name.replace("画布", "Canvas")
+        self.name.clone()
     }
 }
 
@@ -211,12 +211,16 @@ pub struct Model {
 }
 
 impl Model {
-    /// The catalog puts price claims in some names, such as `H3 · 1/10价`.
+    /// The catalog puts price claims in some names, such as `H3 · 1/10 price`.
     pub fn label(&self) -> String {
         self.display_name
             .split('·')
             .map(str::trim)
-            .filter(|part| !part.contains("1/10") && !part.contains('价') && !part.contains('$'))
+            .filter(|part| {
+                !part.contains("1/10")
+                    && !part.to_lowercase().contains("price")
+                    && !part.contains('$')
+            })
             .collect::<Vec<_>>()
             .join(" · ")
     }
@@ -274,12 +278,6 @@ pub struct Template {
     pub i18n: Value,
 }
 
-impl Template {
-    pub fn english_name(&self) -> &str {
-        self.i18n["en-US"]["name"].as_str().unwrap_or(&self.name)
-    }
-}
-
 /// A style, palette, composition, camera or character preset.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -293,7 +291,11 @@ pub struct Material {
 
 impl Material {
     pub fn label(&self) -> &str {
-        self.name_en.as_deref().unwrap_or(&self.name)
+        if vietnamese() {
+            &self.name
+        } else {
+            self.name_en.as_deref().unwrap_or(&self.name)
+        }
     }
 }
 
@@ -359,16 +361,47 @@ pub struct Skill {
     pub id: String,
     pub title_en: String,
     #[serde(default)]
+    pub title_vi: String,
+    #[serde(default)]
     pub summary_en: String,
+    #[serde(default)]
+    pub summary_vi: String,
     #[serde(default)]
     pub category: String,
     #[serde(default)]
     pub enabled: bool,
     #[serde(default)]
     pub starter_prompt_en: String,
+    #[serde(default)]
+    pub starter_prompt_vi: String,
+}
+
+fn vietnamese() -> bool {
+    crate::i18n::locale() == "vi-VN"
+}
+
+/// The Vietnamese text when that is the language and the skill has one.
+fn pick<'a>(vi: &'a str, en: &'a str) -> &'a str {
+    if vietnamese() && !vi.is_empty() {
+        vi
+    } else {
+        en
+    }
 }
 
 impl Skill {
+    pub fn title(&self) -> &str {
+        pick(&self.title_vi, &self.title_en)
+    }
+
+    pub fn summary(&self) -> &str {
+        pick(&self.summary_vi, &self.summary_en)
+    }
+
+    pub fn starter_prompt(&self) -> &str {
+        pick(&self.starter_prompt_vi, &self.starter_prompt_en)
+    }
+
     /// The server writes skill text for the original app: use this app's name
     /// and leave out its price claims.
     pub fn rebrand(&mut self) {
@@ -376,10 +409,15 @@ impl Skill {
             &mut self.title_en,
             &mut self.summary_en,
             &mut self.starter_prompt_en,
+            &mut self.title_vi,
+            &mut self.summary_vi,
+            &mut self.starter_prompt_vi,
         ] {
             *text = text
                 .replace("OpenTV", "RustyVision")
                 .replace("1/10-cost ", "")
+                .replace(" giá 1/10", "")
+                .replace(" H3/HappyWan,", ",")
                 // One of the removed vendor's models.
                 .replace("H3/HappyWan video, ", "");
         }

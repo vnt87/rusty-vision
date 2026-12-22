@@ -29,8 +29,8 @@ export function mediaRequest(providers: ProviderConfig[], modality: string, mode
 
 export function missingMediaModel(providerId: string | undefined, modality: string, model: string) {
   const provider = providerId ? `Provider "${providerId}"` : 'The current catalog';
-  if (modality === 'audio') return `${provider} has no available TTS model${model ? ` for "${model}"` : ''}. 当前渠道无法合成此配音，请选择支持 TTS 的可用模型。`;
-  return `${provider} does not support ${modality} model "${model}". 请在对应渠道中选择可用模型。`;
+  if (modality === 'audio') return `${provider} has no available TTS model${model ? ` for "${model}"` : ''}. Choose a model that supports TTS.`;
+  return `${provider} does not support ${modality} model "${model}". Choose an available model on that channel.`;
 }
 
 // Pinned channels need no catalog lookup. An unqualified alias can also belong to AtlasCloud or OpenDesign.

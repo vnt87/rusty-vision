@@ -8,7 +8,7 @@ export function isOpenDesignVideoDownloadAuthExpiredMessage(value: string): bool
   return VIDEO_DOWNLOAD_AUTH_RE.test(value);
 }
 
-const localeForBoolean = { false: 'en-US', true: 'zh-CN' } as const;
+const localeForBoolean = { false: 'en-US', true: 'vi-VN' } as const;
 
 export function videoDownloadFailureMessage(locale: string | boolean): string {
   const key = typeof locale === 'boolean' ? localeForBoolean[String(locale) as 'false' | 'true'] : locale;

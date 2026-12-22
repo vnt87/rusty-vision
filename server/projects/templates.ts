@@ -27,12 +27,12 @@ import { createInteractivePrismCatalog, listInteractiveWorkflowTemplates, listIn
 export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
   {
     id: 'tpl-short-drama-9x16',
-    name: '9:16 都市悬疑短剧模板',
+    name: '9:16 urban mystery short drama',
     description:
-      '从一句话梗概自动拆解 3 幕分镜，串联 Nano Banana 3 关键帧、MiniMax H3 1/10 价视频、Gemini TTS 对白与竖屏成片。',
+      'Break a one-line idea into three storyboard acts, chaining Nano Banana 3 keyframes, MiniMax H3 video at a tenth of the price, Gemini TTS dialogue and a vertical final cut.',
     category: 'short-drama',
     aspectRatio: '9:16',
-    tags: ['短剧', 'AI导演', '1/10成本'],
+    tags: ['short-drama', 'ai-director', '1/10-cost'],
     builtin: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     nodes: [
@@ -41,11 +41,11 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'text',
         position: { x: 80, y: 240 },
         data: {
-          label: '剧情梗概',
+          label: 'Story outline',
           nodeType: 'text',
           status: 'idle',
           prompt:
-            '霓虹雨夜，侦探林夜在天台接到神秘线人电话，必须在三分钟内赶到旧码头拦截加密芯片。',
+            'A rainy neon night. Detective Lam takes a call from a secret informant on a rooftop and has three minutes to reach the old pier and intercept an encrypted chip.',
           presets: {
             styleId: 'style-cinematic-neon',
             paletteId: 'palette-teal-amber',
@@ -58,13 +58,13 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'director',
         position: { x: 560, y: 240 },
         data: {
-          label: 'AI 导演台',
+          label: 'AI director desk',
           nodeType: 'director',
           status: 'idle',
           model: 'deepseek-ai/deepseek-v4.1-flash',
           aspectRatio: '9:16',
           autoCreateWorkflow: true,
-          prompt: '拆解为 3 个强冲突竖屏短剧镜头，保留林夜黑风衣角色一致性。',
+          prompt: 'Break this into 3 high-conflict vertical short drama shots, keeping Lam and the black coat consistent.',
         },
       },
       {
@@ -72,7 +72,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'image',
         position: { x: 1100, y: 80 },
         data: {
-          label: '开场关键帧',
+          label: 'Opening keyframe',
           nodeType: 'image',
           status: 'idle',
           model: 'google/nano-banana-3/text-to-image',
@@ -86,7 +86,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'video',
         position: { x: 1510, y: 80 },
         data: {
-          label: '分镜 1 视频 · H3',
+          label: 'Shot 1 video · H3',
           nodeType: 'video',
           status: 'idle',
           model: 'minimax/h3-developer/image-to-video',
@@ -101,7 +101,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'audio',
         position: { x: 1510, y: 700 },
         data: {
-          label: '角色对白配音',
+          label: 'Character voiceover',
           nodeType: 'audio',
           status: 'idle',
           model: 'google/gemini-2.5-flash-tts',
@@ -109,8 +109,8 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
           voiceId: 'Fenrir',
           speakerVoice: 'Fenrir',
           audioTrackKind: 'voiceover',
-          dialogueText: '信号只有三十秒，告诉我芯片现在在谁手里。',
-          prompt: '信号只有三十秒，告诉我芯片现在在谁手里。',
+          dialogueText: 'We only have thirty seconds. Tell me who has the chip.',
+          prompt: 'We only have thirty seconds. Tell me who has the chip.',
         },
       },
       {
@@ -118,7 +118,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'editor',
         position: { x: 2010, y: 200 },
         data: {
-          label: '竖屏成片',
+          label: 'Vertical final cut',
           nodeType: 'editor',
           status: 'idle',
           aspectRatio: '9:16',
@@ -138,12 +138,12 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
   },
   {
     id: 'tpl-comic-changan-16x9',
-    name: '16:9 国风赛博漫剧模板',
+    name: '16:9 cyber historical motion comic',
     description:
-      '剧本分镜直出国风赛博漫画格（GPT Image 2.5 / Nano Banana 3），联动 MAGI-2 / H3 动效与 TTS 配音合成 16:9 漫剧。',
+      'Turn a script into cyber historical comic panels (GPT Image 2.5 / Nano Banana 3), then combine MAGI-2 / H3 motion and TTS voiceover into a 16:9 motion comic.',
     category: 'comic-drama',
     aspectRatio: '16:9',
-    tags: ['漫剧', '国风赛博', 'Toonflow'],
+    tags: ['motion-comic', 'cyber-historical', 'Toonflow'],
     builtin: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     nodes: [
@@ -152,12 +152,12 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'script',
         position: { x: 80, y: 360 },
         data: {
-          label: '漫剧分镜脚本',
+          label: 'Motion comic script',
           nodeType: 'script',
           status: 'idle',
           model: 'deepseek-ai/deepseek-v4.1-flash',
           prompt:
-            '赛博长安夜幕，剑客沈清立于全息朱雀门下，青铜光纹佩剑出鞘震散无人机群。',
+            'Night over cyber Chang\'an. Swordswoman Thanh stands under the holographic Vermilion Gate and draws a bronze-veined blade that scatters the drone swarm.',
           presets: {
             styleId: 'style-guofeng-cyber-comic',
             paletteId: 'palette-ink-crimson-gold',
@@ -169,7 +169,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'image',
         position: { x: 620, y: 80 },
         data: {
-          label: '漫剧画格 1',
+          label: 'Comic panel 1',
           nodeType: 'image',
           status: 'idle',
           model: 'openai/gpt-image-2.5-flare/text-to-image',
@@ -183,7 +183,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'image',
         position: { x: 620, y: 440 },
         data: {
-          label: '漫剧画格 2',
+          label: 'Comic panel 2',
           nodeType: 'image',
           status: 'idle',
           model: 'google/nano-banana-3/text-to-image',
@@ -197,7 +197,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'video',
         position: { x: 1240, y: 80 },
         data: {
-          label: '动态漫片段 1',
+          label: 'Motion clip 1',
           nodeType: 'video',
           status: 'idle',
           model: 'minimax/h3-developer/image-to-video',
@@ -211,7 +211,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'video',
         position: { x: 1240, y: 440 },
         data: {
-          label: '动态漫片段 2 · MAGI-2',
+          label: 'Motion clip 2 · MAGI-2',
           nodeType: 'video',
           status: 'idle',
           model: 'sand-ai/magi-2/image-to-video',
@@ -225,7 +225,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'audio',
         position: { x: 1240, y: 800 },
         data: {
-          label: '侠客旁白配音',
+          label: 'Narration',
           nodeType: 'audio',
           status: 'idle',
           model: 'google/gemini-2.5-flash-tts',
@@ -233,8 +233,8 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
           voiceId: 'Puck',
           speakerVoice: 'Puck',
           audioTrackKind: 'voiceover',
-          dialogueText: '千机城禁令再严，也锁不住长安夜里的这一剑。',
-          prompt: '千机城禁令再严，也锁不住长安夜里的这一剑。',
+          dialogueText: 'However strict the city ban, it cannot hold back this strike in the night.',
+          prompt: 'However strict the city ban, it cannot hold back this strike in the night.',
         },
       },
       {
@@ -242,7 +242,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'editor',
         position: { x: 1860, y: 360 },
         data: {
-          label: '漫剧合成器',
+          label: 'Motion comic editor',
           nodeType: 'editor',
           status: 'idle',
           aspectRatio: '16:9',
@@ -263,12 +263,12 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
   },
   {
     id: 'tpl-digital-human-lipsync',
-    name: '数字人口型同步与对白模板',
+    name: 'Talking presenter lip-sync',
     description:
-      '主播人像生成动态底片 + TTS 对白音频，双轨接入 veed/lipsync 节点精准对口型后输出成片。',
+      'Generate a moving plate from a presenter portrait plus TTS dialogue, feed both into the veed/lipsync node and export the synced film.',
     category: 'lipsync',
     aspectRatio: '9:16',
-    tags: ['数字人', '口型同步', 'Lip-Sync', '播报'],
+    tags: ['presenter', 'voice', 'Lip-Sync', 'announcement'],
     builtin: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     nodes: [
@@ -277,7 +277,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'image',
         position: { x: 80, y: 120 },
         data: {
-          label: '数字人形象照',
+          label: 'Presenter portrait',
           nodeType: 'image',
           status: 'idle',
           model: 'google/nano-banana-3/text-to-image',
@@ -291,7 +291,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'video',
         position: { x: 490, y: 80 },
         data: {
-          label: '自然动作底片',
+          label: 'Natural motion plate',
           nodeType: 'video',
           status: 'idle',
           model: 'minimax/h3-developer/image-to-video',
@@ -305,7 +305,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'audio',
         position: { x: 490, y: 700 },
         data: {
-          label: '口播台词 TTS',
+          label: 'Spoken lines TTS',
           nodeType: 'audio',
           status: 'idle',
           model: 'google/gemini-2.5-flash-tts',
@@ -313,8 +313,8 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
           voiceId: 'Kore',
           speakerVoice: 'Kore',
           audioTrackKind: 'voiceover',
-          dialogueText: `大家好，欢迎来到 ${BRAND.displayName}，用十分之一成本做出电影级短剧。`,
-          prompt: `大家好，欢迎来到 ${BRAND.displayName}，用十分之一成本做出电影级短剧。`,
+          dialogueText: `Hello, and welcome to ${BRAND.displayName}, where film-grade short drama costs a tenth as much.`,
+          prompt: `Hello, and welcome to ${BRAND.displayName}, where film-grade short drama costs a tenth as much.`,
         },
       },
       {
@@ -322,7 +322,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'video',
         position: { x: 990, y: 200 },
         data: {
-          label: 'Lip-Sync 口型同步',
+          label: 'Lip-Sync',
           nodeType: 'video',
           status: 'idle',
           model: 'veed/lipsync',
@@ -336,7 +336,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'editor',
         position: { x: 1400, y: 200 },
         data: {
-          label: '导出成片',
+          label: 'Export film',
           nodeType: 'editor',
           status: 'idle',
           aspectRatio: '9:16',
@@ -353,12 +353,12 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
   },
   {
     id: 'tpl-ab-compare-h3-happywan',
-    name: 'H3 vs HappyWan 同镜双模型对比模板',
+    name: 'H3 vs HappyWan same-shot comparison',
     description:
-      '同一张关键帧同时分叉到 MiniMax H3 Dev ($0.015/s) 与 Alibaba HappyWan ($0.045/s)，一键 A/B 盲测动态表现与成本。',
+      'Fork one keyframe into MiniMax H3 Dev ($0.015/s) and Alibaba HappyWan ($0.045/s) for a blind A/B test of motion and cost.',
     category: 'commercial',
     aspectRatio: '9:16',
-    tags: ['A/B对比', 'MiniMax H3', 'HappyWan', '选型'],
+    tags: ['A/B', 'MiniMax H3', 'HappyWan', 'model-choice'],
     builtin: true,
     createdAt: '2026-01-01T00:00:00.000Z',
     nodes: [
@@ -367,7 +367,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'text',
         position: { x: 80, y: 420 },
         data: {
-          label: '镜头创意描述',
+          label: 'Shot idea',
           nodeType: 'text',
           status: 'idle',
           prompt:
@@ -379,7 +379,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'image',
         position: { x: 560, y: 260 },
         data: {
-          label: '基准关键帧',
+          label: 'Base keyframe',
           nodeType: 'image',
           status: 'idle',
           model: 'google/nano-banana-3/text-to-image',
@@ -393,7 +393,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'video',
         position: { x: 970, y: 80 },
         data: {
-          label: '方案 A · MiniMax H3 Dev',
+          label: 'Option A · MiniMax H3 Dev',
           nodeType: 'video',
           status: 'idle',
           model: 'minimax/h3-developer/image-to-video',
@@ -407,7 +407,7 @@ export const BUILTIN_WORKFLOW_TEMPLATES: WorkflowTemplate[] = [
         type: 'video',
         position: { x: 970, y: 700 },
         data: {
-          label: '方案 B · HappyWan',
+          label: 'Option B · HappyWan',
           nodeType: 'video',
           status: 'idle',
           model: 'alibaba/happywan/image-to-video',
@@ -437,13 +437,13 @@ function buildRemixDirectorNode(template: WorkflowTemplate): CanvasNode {
   if (template.creationPrompt?.trim()) {
     parts.push(template.creationPrompt.trim());
   } else {
-    parts.push(`基于模板「${template.name}」复刻同款短片（画幅 ${template.aspectRatio ?? '9:16'}）。`);
+    parts.push(`Recreate a short in the style of the template “${template.name}” (aspect ratio ${template.aspectRatio ?? '9:16'}).`);
     if (template.description?.trim()) parts.push(template.description.trim());
     if (template.beats?.length) {
       parts.push(
-        '参考分镜节奏：\n' +
+        'Reference shot rhythm:\n' +
           template.beats
-            .map((b, idx) => `${idx + 1}. ${b.title}${b.description ? `：${b.description}` : ''}`)
+            .map((b, idx) => `${idx + 1}. ${b.title}${b.description ? `: ${b.description}` : ''}`)
             .join('\n'),
       );
     }
@@ -453,7 +453,7 @@ function buildRemixDirectorNode(template: WorkflowTemplate): CanvasNode {
     type: 'director',
     position: { x: 160, y: 160 },
     data: {
-      label: `AI 导演台 · ${template.name}`.slice(0, 60),
+      label: `AI director desk · ${template.name}`.slice(0, 60),
       nodeType: 'director',
       status: 'idle',
       prompt: parts.join('\n\n'),
@@ -572,7 +572,7 @@ export class TemplateStore {
     category?: WorkflowTemplate['category'],
     opts: ListTemplatesOptions = {},
   ): Promise<WorkflowTemplate[]> {
-    const locale = opts.locale ?? 'zh-CN';
+    const locale = opts.locale ?? 'en-US';
     const [custom, prismResult] = await Promise.all([
       this.readCustomTemplates(),
       this.prismCatalog
@@ -629,7 +629,7 @@ export class TemplateStore {
     if (direct) return direct;
     // Keep legacy repository/built-in starters resolvable by explicit ID (e.g. DSH deep links
     // and existing project/template references) even when omitted from online catalog listings.
-    const locale = opts.locale ?? 'zh-CN';
+    const locale = opts.locale ?? 'en-US';
     const repoMatch = (await this.readRepositoryTemplates(opts.refresh)).find((t) => t.id === id && !isInteractiveWorkflowTemplate(t));
     if (repoMatch) return localizeWorkflowTemplate(repoMatch, locale);
     const builtinMatch = TemplateStore.builtinTemplates().find((t) => t.id === id);
@@ -672,17 +672,17 @@ export class TemplateStore {
       return cloned;
     });
     const aspectRatio = input.aspectRatio ?? '9:16';
-    const rawTags = input.tags?.length ? input.tags : ['自定义'];
+    const rawTags = input.tags?.length ? input.tags : ['custom'];
     const dedupedTags = [...new Set(rawTags.filter((tag) => tag && tag !== aspectRatio))];
     const template: WorkflowTemplate = {
       id: input.id?.trim() || `tpl-${randomUUID().slice(0, 8)}`,
       name: input.name.trim(),
       description:
         input.description?.trim() ||
-        `自定义工作流模板（包含 ${sanitizedNodes.length} 个节点）`,
+        `Custom workflow template (${sanitizedNodes.length} nodes)`,
       category: input.category ?? 'custom',
       aspectRatio,
-      tags: dedupedTags.length > 0 ? dedupedTags : ['自定义'],
+      tags: dedupedTags.length > 0 ? dedupedTags : ['custom'],
       builtin: false,
       nodes: sanitizedNodes,
       edges: structuredClone(input.edges ?? []),
@@ -766,7 +766,7 @@ export class TemplateStore {
       kind,
       aspectRatio: template.aspectRatio,
       tags: template.tags,
-      initialCanvasName: '画布 1',
+      initialCanvasName: 'Canvas 1',
       initialNodes: nodes,
       initialEdges: edges,
     });

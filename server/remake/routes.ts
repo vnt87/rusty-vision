@@ -99,7 +99,6 @@ const label = z.string().trim().max(256);
 const model = label.regex(/^[\w.:-][\w./:@-]*$/).optional();
 const lookupSchema = z.object({
   fileHash: z.string().trim().regex(/^[a-f0-9]{64}$/i).optional(),
-  sampleId: label.optional(),
   videoUrl: text.optional(),
   storyText: z.string().trim().max(15000).optional(),
   startSec: z.coerce.number().finite().nonnegative().optional(),
@@ -277,12 +276,6 @@ export function registerRemakeRoutes(app: Hono, opts: RegisterRemakeRoutesOption
     onError: c => c.json({ error: 'The upload limit is 500 MB.', code: 'MEDIA_TOO_LARGE' }, 413),
   }));
   api.get('/capabilities', async c => c.json({ capabilities: await service.capabilities() }));
-  api.get('/samples', c => c.json({ samples: service.listSamples() }));
-  api.get('/sample-media/:sampleId/:kind', async c => {
-    const kind = z.enum(['cover', 'video']).parse(c.req.param('kind'));
-    const { absPath, mimeType } = service.resolveSampleMediaPath(c.req.param('sampleId'), kind);
-    return streamLocalFile(c.req.header('range'), absPath, mimeType);
-  });
   api.get('/library', async c => {
     const items = await service.listLibrary(c.req.query('kind'), c.req.query('q'));
     return c.json({ items, total: items.length });
@@ -366,7 +359,7 @@ export function registerRemakeRoutes(app: Hono, opts: RegisterRemakeRoutesOption
   });
   api.post('/adapt/:analysisId/upload-cast', async c => {
     const { actorPhotoFile } = await input(c, false);
-    if (!actorPhotoFile) throw new RemakeError(400, 'INVALID_UPLOAD', '请上传一张角色图片。');
+    if (!actorPhotoFile) throw new RemakeError(400, 'INVALID_UPLOAD', 'Upload one character image.');
     const result = await adaptService.uploadCastImage(c.req.param('analysisId'), actorPhotoFile);
     return c.json(result, 201);
   });

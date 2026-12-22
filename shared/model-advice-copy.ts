@@ -15,6 +15,6 @@ export function formatModelAdvice(copy: typeof modelAdviceCopy['en-US'], { failu
 }
 
 export function bilingualModelAdvice(advice: ModelAdvice, provider: { id: string; name: string }) {
-  return (['en-US', 'zh-CN'] as const).map(locale => formatModelAdvice(modelAdviceCopy[locale], advice, provider.id,
+  return (['en-US', 'vi-VN'] as const).map(locale => formatModelAdvice(modelAdviceCopy[locale], advice, provider.id,
     compatibleFailureMessage(advice.failure, compatibleFailureCopy[locale], provider.name || provider.id))).join(' ');
 }

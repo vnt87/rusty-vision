@@ -289,33 +289,33 @@ const SETTINGS_SCENE_MAP: Readonly<Record<string, string>> = {
   about: 'about',
 };
 const LEGACY_FEEDBACK_REASON_MAP: Readonly<Record<string, OpenTvFeedbackReason>> = {
-  '结果准确': 'accurate',
+  'Kết quả chính xác': 'accurate',
   accurate: 'accurate',
-  '节点搭建好': 'good_workflow',
-  '工作流清晰': 'good_workflow',
-  '步骤拆解好': 'good_workflow',
+  'Dựng nút tốt': 'good_workflow',
+  'Quy trình rõ ràng': 'good_workflow',
+  'Chia bước tốt': 'good_workflow',
   'clean workflow': 'good_workflow',
   'clear steps': 'good_workflow',
   'good workflow': 'good_workflow',
   good_workflow: 'good_workflow',
-  '响应迅速': 'accurate',
+  'Phản hồi nhanh': 'accurate',
   fast: 'accurate',
-  '偏离要求': 'off_target',
+  'Lệch yêu cầu': 'off_target',
   'off-target': 'off_target',
   off_target: 'off_target',
-  '耗时较长': 'too_slow',
+  'Tốn nhiều thời gian': 'too_slow',
   'too slow': 'too_slow',
   too_slow: 'too_slow',
-  '节点搭建有误': 'wrong_workflow',
-  '节点参数有误': 'wrong_workflow',
+  'Dựng nút sai': 'wrong_workflow',
+  'Tham số nút sai': 'wrong_workflow',
   'wrong workflow': 'wrong_workflow',
   'wrong parameters': 'wrong_workflow',
   wrong_workflow: 'wrong_workflow',
-  '回复过长': 'other',
-  '缺少中间说明': 'other',
+  'Trả lời quá dài': 'other',
+  'Thiếu giải thích giữa chừng': 'other',
   'too verbose': 'other',
   'missing detail': 'other',
-  '其他': 'other',
+  'Khác': 'other',
   other: 'other',
 };
 const LOOPBACK_HOSTS = /* @__PURE__ */ new Set(['127.0.0.1', 'localhost', '[::1]', '::1']);
@@ -1062,9 +1062,7 @@ export function cleanOpenDesignOutboundUrl(
   locale?: string,
 ): string {
   if (target === 'pricing') {
-    return locale?.toLowerCase().startsWith('zh')
-      ? endpoints.web + '/zh/pricing/'
-      : endpoints.web + '/pricing/';
+    return endpoints.web + '/pricing/';
   }
   if (target === 'go') {
     return endpoints.go + '/';

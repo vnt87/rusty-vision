@@ -16,7 +16,7 @@ export interface AgentStatus {
 export interface AgentModelsStatus {
   enabled: boolean;
   signedIn: boolean;
-  /** 已登录且拿到了运行钥匙 */
+  /** Signed in and holding a run key */
   keyReady: boolean;
   agents: AgentStatus[];
 }

@@ -286,16 +286,16 @@ export interface MediaGenerationResult {
 export { MissingProviderCredentialsError, ModelUnavailableError };
 
 export class MissingArkCredentialsError extends MissingProviderCredentialsError {
-  constructor(message = 'Volcengine Ark API key is missing. 请在模型供应商设置中启用火山方舟并配置 API Key。') {
+  constructor(message = 'Volcengine Ark API key is missing. Enable Volcengine Ark under model providers and set an API key.') {
     super(message);
   }
 }
 
-const MODALITY_ZH: Record<ModelModality, string> = {
-  text: '文本',
-  image: '图片',
-  video: '视频',
-  audio: '音频',
+const MODALITY_VI: Record<ModelModality, string> = {
+  text: 'text',
+  image: 'image',
+  video: 'video',
+  audio: 'audio',
 };
 
 export function providerNeedsApiKey(provider: ProviderConfig): boolean {
@@ -315,7 +315,7 @@ export function isByokProviderReady(provider: ProviderConfig): boolean {
 
 function getProviderMissingCredentialReason(provider: ProviderConfig): string | undefined {
   if (!providerNeedsApiKey(provider)) return undefined;
-  return `${provider.name} API key is missing (未配置 ${provider.name} API Key)`;
+  return `${provider.name} API key is missing`;
 }
 
 function annotateProviderModels(provider: ProviderConfig, models: ModelDescriptor[]): ModelDescriptor[] {
@@ -452,13 +452,13 @@ function buildUnavailableModelError(model: ModelDescriptor, suggestions?: string
   const label = model.displayName && model.displayName !== model.id
     ? `${model.displayName} (${model.id})`
     : model.id;
-  const reasonSuffix = model.disabledReason ? `（${model.disabledReason}）` : '';
+  const reasonSuffix = model.disabledReason ? ` (${model.disabledReason})` : '';
   const hint = suggestions
-    ? `请切换为其他可用模型（如 ${suggestions}）。`
-    : '请切换为其他可用模型。';
+    ? `Switch to another available model (such as ${suggestions}).`
+    : 'Switch to another available model.';
   return new ModelUnavailableError(
     model.id,
-    `Model "${model.id}" is currently unavailable. 模型「${label}」当前不可用${reasonSuffix}，${hint}`,
+    `Model "${model.id}" (${label}) is currently unavailable${reasonSuffix}. ${hint}`,
   );
 }
 
@@ -478,14 +478,14 @@ function buildMissingWorkspaceModelError(
       );
   const picked = (compatible.length > 0 ? compatible : availableInModality).slice(0, 3);
   const suggestionsEn = picked.map((m) => `${m.displayName} (${m.id})`).join(', ');
-  const suggestionsZh = picked.map((m) => `${m.displayName} (${m.id})`).join('、');
+  const suggestionsVi = picked.map((m) => `${m.displayName} (${m.id})`).join(', ');
   const enHint = suggestionsEn ? ` (available: ${suggestionsEn})` : '';
-  const zhHint = suggestionsZh
-    ? `请改选可用模型（如 ${suggestionsZh}）或切换有权限的工作区。`
-    : '请改选可用模型或切换有权限的工作区。';
+  const zhHint = suggestionsVi
+    ? `Choose an available model (such as ${suggestionsVi}) or switch to a workspace that has access.`
+    : 'Choose an available model or switch to a workspace that has access.';
   return new ModelUnavailableError(
     modelId,
-    `Model "${modelId}" is not available in the current OpenDesign workspace catalog${enHint}. Switch to an available model or switch workspaces. 当前 OpenDesign 工作区目录不含模型「${modelId}」，${zhHint}`,
+    `Model "${modelId}" is not available in the current OpenDesign workspace catalog${enHint}. Switch to an available model or switch workspaces.`,
     picked.map(m => m.id),
   );
 }
@@ -1051,10 +1051,10 @@ export class ProviderService {
       }
       const prev = stored ? withDefaultKey(stored, fallback) : fallback;
       if (input.createOnly && prev) {
-        throw new Error('Cannot add a duplicate provider. Choose a different name. 供应商已存在，请换一个名称。');
+        throw new Error('Cannot add a duplicate provider. Choose a different name.');
       }
       if (endpointChanged(prev, input)) {
-        throw new Error('Cannot save changed provider settings. Reload and retry. 供应商配置已变更，请刷新后重试。');
+        throw new Error('Cannot save changed provider settings. Reload and retry.');
       }
 
       const kind: ProviderKind =
@@ -1077,7 +1077,7 @@ export class ProviderService {
       const rebound = prev && (kind !== prev.kind || nextBaseUrl !== (prev.baseUrl?.trim() || undefined));
       if (rebound && (prev?.apiKey?.trim() || hasEncryptedKey(stored)) && input.apiKey === undefined) {
         throw new MissingProviderCredentialsError(
-          'Re-enter the API Key for the new Base URL or provider type. 更改地址或供应商类型后，请重新填写 API Key。',
+          'Re-enter the API Key for the new Base URL or provider type.',
         );
       }
       const nextApiKey = input.apiKey !== undefined ? input.apiKey.trim() : stored?.apiKey;
@@ -1233,7 +1233,7 @@ export class ProviderService {
       return { ok: false, message: unreadableKeyMessage(id) };
     }
     if (endpointChanged(provider, input)) {
-      return { ok: false, message: 'Provider settings changed. Reload before testing. 供应商配置已变更，请刷新后重试。' };
+      return { ok: false, message: 'Provider settings changed. Reload before testing.' };
     }
     const started = Date.now();
     try {
@@ -1712,7 +1712,7 @@ export class ProviderService {
       if (!model && !conflict && missingArkKey(providers, fallbackModality, bare, providerId ?? media.prefix)) {
         const disabled = providers.find(item => !item.enabled && (!providerId || providerId === item.id) &&
           isArkProvider(item.id, item.baseUrl ?? '') && item.apiKey?.trim());
-        if (disabled) throw new MissingArkCredentialsError(`Provider "${disabled.id}" is disabled. 请启用火山方舟（Volcengine Ark）。`);
+        if (disabled) throw new MissingArkCredentialsError(`Provider "${disabled.id}" is disabled. Enable Volcengine Ark.`);
         throw new MissingArkCredentialsError();
       }
       if (!conflict && providerId && !provider) throw new MissingProviderCredentialsError(`Provider "${providerId}" is missing or disabled.`);
@@ -1759,7 +1759,7 @@ export class ProviderService {
         : enabled.find((p) => p.kind === 'opendesign-account' && p.id === explicitProviderId);
       if (!odProvider) {
         throw new MissingProviderCredentialsError(
-          'OpenDesign is disabled. 请先在「设置 → 模型供应商」启用 OpenDesign。',
+          'OpenDesign is disabled. Enable it under Settings → Model providers.',
         );
       }
       if (!rawId || !resolvedId.startsWith('opendesign:')) {
@@ -1767,7 +1767,7 @@ export class ProviderService {
         const odStatus = await getOpenDesignAccountStatus(false, scope);
         if (!odStatus.signedIn) {
           throw new MissingProviderCredentialsError(
-            'OpenDesign account is not signed in. 请先登录 OpenDesign 后再使用账户模型。',
+            'OpenDesign account is not signed in. Sign in to use account models.',
           );
         }
       }
@@ -1776,7 +1776,7 @@ export class ProviderService {
       if (!pinned) {
         if (storedPinned && isArkProvider(storedPinned.id, storedPinned.baseUrl ?? '')) {
           if (storedPinned.apiKey?.trim()) {
-            throw new MissingArkCredentialsError(`Provider "${storedPinned.id}" is disabled. 请启用火山方舟（Volcengine Ark）。`);
+            throw new MissingArkCredentialsError(`Provider "${storedPinned.id}" is disabled. Enable Volcengine Ark.`);
           }
           throw new MissingArkCredentialsError();
         }
@@ -1790,12 +1790,12 @@ export class ProviderService {
           throw new MissingArkCredentialsError();
         }
         throw new MissingProviderCredentialsError(
-          `${pinned.name} API key is missing. 请在模型供应商设置中配置 ${pinned.name} API Key。`,
+          `${pinned.name} API key is missing. Set it under model providers.`,
         );
       }
     }
     if (text && rawId && pinned?.kind === 'opendesign-account' && !resolvedId.startsWith('opendesign:')) {
-      throw new Error('OpenDesign text model IDs must start with "opendesign:". 请选择 OpenDesign 账户文本模型。');
+      throw new Error('OpenDesign text model IDs must start with "opendesign:". Choose an OpenDesign account text model.');
     }
     if (
       (localOnly && explicitProviderId && !pinned) ||
@@ -1870,7 +1870,7 @@ export class ProviderService {
       const provider = pickProvider('opendesign-account', 'opendesign-account');
       if (!provider) {
         throw new MissingProviderCredentialsError(
-          'OpenDesign is disabled. 请先在「设置 → 模型供应商」启用 OpenDesign。',
+          'OpenDesign is disabled. Enable it under Settings → Model providers.',
         );
       }
       if (provider) {
@@ -1878,7 +1878,7 @@ export class ProviderService {
         const odStatus = await getOpenDesignAccountStatus(false, scope);
         if (!odStatus.signedIn && !odStatus.error) {
           throw new MissingProviderCredentialsError(
-            'OpenDesign account is not signed in. 请先登录 OpenDesign 后再使用账户模型。',
+            'OpenDesign account is not signed in. Sign in to use account models.',
           );
         }
         if (odStatus.signedIn && text) {
@@ -1894,7 +1894,7 @@ export class ProviderService {
                 .filter(isModelAvailable)
                 .slice(0, 3)
                 .map((m) => `${m.displayName} (${m.id})`)
-                .join('、');
+                .join(', ');
               throw buildUnavailableModelError(matched, suggestions || undefined);
             }
             if (matched) return { model: matched, provider };
@@ -1902,10 +1902,10 @@ export class ProviderService {
             if (!availableText.length) throw new NoAccountModelError('text');
             // Link returns model_not_found for stale IDs even on the correct endpoint.
             const suggestionsEn = availableText.slice(0, 3).map((m) => `${m.displayName} (${m.id})`).join(', ');
-            const suggestionsZh = availableText.slice(0, 3).map((m) => `${m.displayName} (${m.id})`).join('、');
+            const suggestionsVi = availableText.slice(0, 3).map((m) => `${m.displayName} (${m.id})`).join(', ');
             throw new ModelUnavailableError(
               resolvedId,
-              `This text model is no longer in your OpenDesign catalog (available: ${suggestionsEn}). Switch to an available model or switch workspaces. 当前 OpenDesign 账号目录不含此文本模型，请切换可用模型（如 ${suggestionsZh}）或切换工作区。`,
+              `This text model is no longer in your OpenDesign catalog (available: ${suggestionsEn || suggestionsVi}). Switch to an available model or switch workspaces.`,
             );
           }
         } else if (odStatus.signedIn) {
@@ -1937,7 +1937,7 @@ export class ProviderService {
           if (matched) {
             if (matched.modality !== fallbackModality) {
               throw new Error(
-                `Invalid model modality: "${matched.id}" is a ${matched.modality} model and cannot be used for ${fallbackModality}. 模型「${matched.displayName}」属于 ${matched.modality} 分类，不能用于 ${fallbackModality} 生成。`,
+                `Invalid model modality: "${matched.id}" is a ${matched.modality} model and cannot be used for ${fallbackModality}.`,
               );
             }
             const supportsMode = openDesignModelSupportsRequest(matched, fallbackModality, {
@@ -1950,7 +1950,7 @@ export class ProviderService {
                   .filter((m) => m.modality === fallbackModality && isModelAvailable(m))
                   .slice(0, 3)
                   .map((m) => `${m.displayName} (${m.id})`)
-                  .join('、');
+                  .join(', ');
                 throw buildUnavailableModelError(matched, suggestions || undefined);
               }
               if (!supportsMode) {
@@ -1964,13 +1964,13 @@ export class ProviderService {
                   )
                   .slice(0, 3)
                   .map((m) => `${m.displayName} (${m.id})`)
-                  .join('、');
+                  .join(', ');
                 const hint = compatible
-                  ? `请切换为支持该模式的模型（如 ${compatible}），或在设置中配置 BYOK 密钥。`
-                  : '当前已登录 OpenDesign 账号目录暂无支持该模式的模型，请切换模式或在设置中配置 BYOK 密钥。';
+                  ? `Switch to a model that supports this mode (such as ${compatible}), or configure your own API key in Settings.`
+                  : 'The signed-in OpenDesign catalog has no model for this mode. Switch modes or configure your own API key in Settings.';
                 throw new ModelUnavailableError(
                   matched.id,
-                  `Model "${matched.id}" does not support mode "${modeLabel}". 模型「${matched.displayName} (${matched.id})」不支持「${modeLabel}」模式，${hint}`,
+                  `Model "${matched.id}" does not support mode "${modeLabel}". ${hint}`,
                 );
               }
               return { model: matched, provider };
@@ -2100,7 +2100,7 @@ export class ProviderService {
 
         if (!supportsModality) {
           throw new MissingProviderCredentialsError(
-            `Provider "${customProvider.id}" does not support ${fallbackModality} generation. 请前往「设置 → 模型供应商」配置支持该模态的渠道或登录 OpenDesign。`,
+            `Provider "${customProvider.id}" does not support ${fallbackModality} generation. Configure a channel that supports it under Settings → Model providers, or sign in to OpenDesign.`,
           );
         }
 
@@ -2188,11 +2188,11 @@ export class ProviderService {
             const suggestions = odModels
               .slice(0, 3)
               .map((m) => `${m.displayName} (${m.id})`)
-              .join('、');
+              .join(', ');
             const modeLabel = context?.mode || context?.audioTrackKind || fallbackModality;
             throw new ModelUnavailableError(
               resolvedId,
-              `Current OpenDesign account catalog has no available model for mode "${modeLabel}". 当前已登录 OpenDesign 账号目录暂不支持「${modeLabel}」模式（当前可用${MODALITY_ZH[fallbackModality]}模型：${suggestions}）。请切换模式/模型，或前往「设置 → 模型供应商」配置 AtlasCloud / BYOK API Key。`,
+              `Current OpenDesign account catalog has no available model for mode "${modeLabel}" (available ${MODALITY_VI[fallbackModality]} models: ${suggestions}). Switch mode or model, or set an AtlasCloud or own API key under Settings → Model providers.`,
             );
           }
           const matched = matchOpenDesignModel(rawId, resolvedId, fallbackModality, odModels, {
@@ -2205,7 +2205,7 @@ export class ProviderService {
           const suggestions = odModels
             .slice(0, 3)
             .map((m) => `${m.displayName} (${m.id})`)
-            .join('、');
+            .join(', ');
           const disabledMatch = unavailableOdModels.length > 0
             ? matchOpenDesignModel(
                 rawId,
@@ -2223,7 +2223,7 @@ export class ProviderService {
             : resolvedId;
           throw new ModelUnavailableError(
             resolvedId,
-            `当前已登录 OpenDesign 账号目录不含模型「${label}」，且尚未配置 AtlasCloud API Key。请点击该节点切换为 OpenDesign 可用模型（如 ${suggestions}），或前往「设置 → 模型供应商」配置 AtlasCloud 密钥。`,
+            `The signed-in OpenDesign catalog does not include model “${label}” and no AtlasCloud API key is set. Switch the node to an available model (such as ${suggestions}) or set an AtlasCloud key under Settings → Model providers.`,
           );
         }
         if (rawId && unavailableOdModels.length > 0) {
@@ -2299,21 +2299,21 @@ export class ProviderService {
     if (originalExplicitProviderId === 'atlascloud' && storedPinned && !storedPinned.enabled) {
       throw new MissingProviderCredentialsError(
         storedPinned.apiKey?.trim()
-          ? 'AtlasCloud is disabled. 请在「设置 → 模型供应商」启用 AtlasCloud。'
-          : 'AtlasCloud is disabled and API key is missing. 请在「设置 → 模型供应商」启用 AtlasCloud 并配置 API Key。',
+          ? 'AtlasCloud is disabled. Enable it under Settings → Model providers.'
+          : 'AtlasCloud is disabled and API key is missing. Enable it and set an API key under Settings → Model providers.',
       );
     }
 
     if (atlas && (!originalExplicitProviderId || originalExplicitProviderId === atlas.id)) {
-      const modalityZh = MODALITY_ZH[fallbackModality];
+      const modalityVi = MODALITY_VI[fallbackModality];
       throw new MissingProviderCredentialsError(
-        `AtlasCloud API key is missing. 缺少${modalityZh}模型供应商密钥（如 AtlasCloud / Fal / WaveSpeed）或请先登录 OpenDesign。`,
+        `AtlasCloud API key is missing. Set a ${modalityVi} provider key (such as AtlasCloud / Fal / WaveSpeed) or sign in to OpenDesign.`,
       );
     }
 
-    const modalityZh = MODALITY_ZH[fallbackModality];
+    const modalityVi = MODALITY_VI[fallbackModality];
     throw new MissingProviderCredentialsError(
-      `No enabled provider available for model "${rawId || fallbackModality}". 缺少${modalityZh}模型供应商密钥（如 AtlasCloud / Fal / WaveSpeed）或请先登录 OpenDesign。`,
+      `No enabled provider available for model "${rawId || fallbackModality}". Set a ${modalityVi} provider key (such as AtlasCloud / Fal / WaveSpeed) or sign in to OpenDesign.`,
     );
   }
 
@@ -2597,7 +2597,7 @@ export class ProviderService {
     'model' | 'messages' | 'temperature' | 'maxTokens' | 'signal'>) {
     const scope = await this.getOpenDesignScopeOptions();
     const enabled = (await this.listProviders()).some(p => p.enabled && p.kind === 'opendesign-account');
-    if (!enabled) throw new Error('请先在设置中启用 OpenDesign。');
+    if (!enabled) throw new Error('Enable OpenDesign in Settings first.');
     return generateOpenDesignText({ ...opts, ...scope });
   }
 
@@ -2791,7 +2791,7 @@ export class ProviderService {
           await req.onProgress?.(status);
           const elapsedSec = Math.max(0, Math.round((Date.now() - atlasStarted) / 1000));
           const pct = Math.min(88, 15 + Math.round((1 - Math.exp(-elapsedSec / 30)) * 73) + Math.min(4, atlasPolls));
-          req.onProgressUpdate?.(pct, `生成图片中 (${status} · ${elapsedSec}s)...`);
+          req.onProgressUpdate?.(pct, `Generating image (${status} · ${elapsedSec}s)...`);
         },
         signal: req.signal,
       });
@@ -2967,7 +2967,7 @@ export class ProviderService {
     }
     const singleInput = provider.kind === 'fal' || provider.kind === 'wavespeed' || engine === 'sglang';
     if (referenceOnly && (singleInput || engine === 'comfyui' || engine === 'freevideo') && (req.referenceImages?.length ?? 0) > 1) {
-      throw new Error('当前视频通道仅支持一张参考图，请移除多余图片或切换到支持多参考图的通道。');
+      throw new Error('This video channel accepts only one reference image. Remove the extra images or switch to a channel that accepts several.');
     }
     const image = referenceOnly && singleInput ? req.referenceImages?.[0] ?? (engine ? req.image : undefined) : req.image;
 
@@ -3008,7 +3008,7 @@ export class ProviderService {
           await req.onProgress?.(status);
           const elapsedSec = Math.max(0, Math.round((Date.now() - atlasStarted) / 1000));
           const pct = Math.min(88, 15 + Math.round((1 - Math.exp(-elapsedSec / 90)) * 73) + Math.min(3, atlasPolls));
-          req.onProgressUpdate?.(pct, `生成视频中 (${status} · ${elapsedSec}s)...`);
+          req.onProgressUpdate?.(pct, `Generating video (${status} · ${elapsedSec}s)...`);
         },
         signal: req.signal,
       });
@@ -3163,7 +3163,7 @@ export class ProviderService {
     checkProviderSupport(provider, 'audio', model.id);
     if (provider.kind === 'fal' || provider.kind === 'wavespeed') {
       if (req.voice?.trim() || model.capabilities?.voiceRequired) {
-        throw new ModelUnavailableError(model.id, 'Cannot verify the selected voice. 无法核实当前音色，请更换模型。');
+        throw new ModelUnavailableError(model.id, 'Cannot verify the selected voice. Choose another model.');
       }
       await req.beforeDispatch?.();
     }
@@ -3241,8 +3241,8 @@ export class ProviderService {
       }
       if (!isSpeechRequest(req.mode, req.audioTrackKind)) throw new ModelUnavailableError(model.id, 'TTS requires a speech request.');
       const { voice, blocked } = speechVoiceState(model, { voiceId: req.voice });
-      if (blocked) throw new ModelUnavailableError(model.id, `Invalid TTS voice for ${model.id}. 请选择该模型支持的音色。`);
-      if (!req.prompt.trim()) throw new Error('Speech text is empty. 请先填写台词。');
+      if (blocked) throw new ModelUnavailableError(model.id, `Invalid TTS voice for ${model.id}. Choose a voice this model supports.`);
+      if (!req.prompt.trim()) throw new Error('Speech text is empty. Enter the lines first.');
       const speech = await generateCompatibleSpeech({
         baseUrl: provider.baseUrl, apiKey: provider.apiKey, model,
         input: req.prompt, voice, signal: req.signal, beforeDispatch: req.beforeDispatch,
@@ -3344,7 +3344,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
     withWorkflowAccount: <T>(run: () => Promise<T>) => service.withWorkflowAccount(undefined, run),
     listModels: service.listModels.bind(service),
     async preflightAdaptationMedia(nodes: CanvasNode[], signal?: AbortSignal) {
-      const labels = { image: '图片', video: '视频', audio: '配音' };
+      const labels = { image: 'image', video: 'video', audio: 'voice' };
       const requests = new Map<string, { type: keyof typeof labels; model: string }>();
       for (const { type, data } of nodes) {
         if (type !== 'image' && type !== 'video' && type !== 'audio') continue;
@@ -3356,8 +3356,8 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
       signal?.throwIfAborted();
       const account = await service.getAccountStatus();
       if (!account.signedIn) {
-        if (account.error) throw new Error('暂时无法核实 OpenDesign 账号，请稍后重试。');
-        throw new MissingProviderCredentialsError('请先登录 OpenDesign，再继续开拍。');
+        if (account.error) throw new Error('Cannot verify the OpenDesign account right now. Try again later.');
+        throw new MissingProviderCredentialsError('Sign in to OpenDesign, then continue filming.');
       }
       const { models, warnings } = await service.listModelsWithWarnings({
         providerId: 'opendesign-account', refresh: true, signal,
@@ -3371,7 +3371,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
         if (!isModelAvailable(current)) {
           const name = current?.displayName || model.slice('opendesign:'.length);
           throw new ModelUnavailableError(model,
-            `当前工作区无法使用${labels[type]}模型「${name}」。请在「模型与声音设置」更换${labels[type]}模型后继续，已完成的素材会保留。`);
+            `This workspace cannot use the ${labels[type]} model “${name}”. Change the ${labels[type]} model under model and voice settings and continue; finished media is kept.`);
         }
       }
     },
@@ -3408,7 +3408,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
           const { model } = await service.resolveModel(rawModel || undefined, type, data.providerId, signal, context);
           const state = speechVoiceState(model, data);
           if (state.blocked) {
-            throw new ModelUnavailableError(model.id, `${data.label || id}: choose a supported voice for this shot. 请为本镜选择可用音色。`);
+            throw new ModelUnavailableError(model.id, `${data.label || id}: choose a supported voice for this shot.`);
           }
           if (state.pendingVerification) await service.validateSpeechVoice(model, state.requested, signal);
           continue;
@@ -3423,11 +3423,11 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
         if (upscaler) {
           const { provider } = await service.resolveModel(rawModel, modality, data.providerId, signal, context);
           if (provider.kind !== 'atlascloud') {
-            throw new ModelUnavailableError(upscaler.id, '请配置 AtlasCloud 密钥或明确选择其他渠道的高清放大模型。');
+            throw new ModelUnavailableError(upscaler.id, 'Set an AtlasCloud key or explicitly choose an upscale model from another channel.');
           }
           const schema = await fetchAtlasModelSchemaProperties(upscaler.id, provider.baseUrl);
           if (!validUpscaleSpec(withUpscaleSchema(upscaler, schema), data.resolution, data.outscale)) {
-            throw new ModelUnavailableError(upscaler.id, '高清放大不支持当前规格，请重新选择放大倍率或输出分辨率。');
+            throw new ModelUnavailableError(upscaler.id, 'Upscaling does not support these settings. Choose another scale or output resolution.');
           }
           continue;
         }
@@ -3459,7 +3459,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
             if (!checked.has(probe)) await preflightLocalImage(binding.provider, edit, signal);
             checked.add(probe);
           } else if (binding.provider.kind === 'openai-compatible') {
-            if (context.missingImageInput) throw new ModelUnavailableError(binding.model.id, 'Missing source image. 请检查原图文件或先生成上游图片。');
+            if (context.missingImageInput) throw new ModelUnavailableError(binding.model.id, 'Missing source image. Check the file or generate the upstream image first.');
             const params = { ...data, aspectRatio: context.aspectRatio ?? data.aspectRatio };
             const { assertCompatibleImage } = await import('./model-availability.ts');
             const edit = assertCompatibleImage(binding.model, binding.provider, params, paths,
@@ -3501,7 +3501,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
           // Account requests validate the confirmed settings against the final gateway payload.
           if (checkVideoSpecs && (rawModel || provider.kind === 'openai-compatible') &&
               provider.kind !== 'opendesign-account' && videoChoices(data, model).length) {
-            throw new ModelUnavailableError(model.id, '当前镜头的时长或分辨率不受支持，请先选择兼容规格。 Choose a supported duration and resolution.');
+            throw new ModelUnavailableError(model.id, 'This shot\'s duration or resolution is not supported. Choose a supported duration and resolution.');
           }
           continue;
         }
@@ -3620,7 +3620,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
               imgStatusPolls += 1;
               const elapsedSec = Math.max(0, Math.round((Date.now() - imgStartedAt) / 1000));
               const pct = Math.min(88, 15 + Math.round((1 - Math.exp(-elapsedSec / 30)) * 70) + Math.min(4, imgStatusPolls));
-              input.onProgress?.(pct, `生成图片中 (${status} · ${elapsedSec}s)...`);
+              input.onProgress?.(pct, `Generating image (${status} · ${elapsedSec}s)...`);
             }
           : undefined,
         signal: input.signal,
@@ -3679,7 +3679,7 @@ export function createWorkflowProviderAdapter(service: ProviderService = getProv
               vidStatusPolls += 1;
               const elapsedSec = Math.max(0, Math.round((Date.now() - vidStartedAt) / 1000));
               const pct = Math.min(88, 15 + Math.round((1 - Math.exp(-elapsedSec / 90)) * 70) + Math.min(4, vidStatusPolls));
-              input.onProgress?.(pct, `生成视频中 (${status} · ${elapsedSec}s)...`);
+              input.onProgress?.(pct, `Generating video (${status} · ${elapsedSec}s)...`);
             }
           : undefined,
         model: input.model,

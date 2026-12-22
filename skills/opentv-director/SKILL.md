@@ -9,7 +9,7 @@ Operate an OpenTV local-first video studio project from natural language using t
 
 ## 1. Local Project Structure
 
-Every OpenTV project lives in a self-contained directory (default `~/OpenTVProjects/<projectId>`, or any folder linked via "连接本地文件夹"):
+Every OpenTV project lives in a self-contained directory (default `~/OpenTVProjects/<projectId>`, or any folder linked via "Link a local folder"):
 
 ```text
 <projectRoot>/
@@ -48,7 +48,7 @@ OpenTV watches the project directory with `fs.watch` and emits SSE `canvas:updat
 
 ### Entity Extraction, Local Assets & Graph Authoring
 - `opentv_import_asset` — Import a local image/video/audio/script file into `assets/` in one step (or reference an existing `assetRelativePath`) and optionally attach to a node or spawn a pre-populated media node.
-- `opentv_extract_entities` — Extract `StoryEntity[]` (`character` with assigned `voiceId`, `scene`, `prop`) from a script/text prompt or node, persist into `project.entities`, and optionally spawn Character Turnaround Sheet (`角色三视图`) nodes.
+- `opentv_extract_entities` — Extract `StoryEntity[]` (`character` with assigned `voiceId`, `scene`, `prop`) from a script/text prompt or node, persist into `project.entities`, and optionally spawn Character Turnaround Sheet  nodes.
 - `opentv_add_node` — Add one node (`text`, `script`, `director`, `image`, `video`, `audio`, `editor`) with position and `data` (`label`, `prompt`, `model`, `mode`, `aspectRatio`, `durationSec`, `voiceId`, `speakerVoice`, `audioTrackKind`, `presets`, etc.).
 - `opentv_update_node` — Update node `data`, `position`, or `activeTakeIndex` (with optional `expectedRevision`).
 - `opentv_delete_node` — Remove a node and its attached edges.
@@ -71,7 +71,7 @@ OpenTV watches the project directory with `fs.watch` and emits SSE `canvas:updat
 
 - `opentv://skills/director` — This director playbook.
 - `opentv://skills/short-drama` — 9:16 vertical short drama production guide.
-- `opentv://skills/comic-drama` — Motion comic (漫剧) production guide.
+- `opentv://skills/comic-drama` — Motion comic production guide.
 - `opentv://project/current/canvas` — Live snapshot of the most recently opened/active project and canvas JSON.
 
 ## 4. Standard Director Workflow

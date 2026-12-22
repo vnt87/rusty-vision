@@ -119,7 +119,7 @@ function formatPriceLabel(priceUsd: number | undefined, priceUnit: ModelDescript
     case 'second':
       return `$${priceUsd.toFixed(3)}/s`;
     case 'image':
-      return `$${priceUsd.toFixed(3)}/张`;
+      return `$${priceUsd.toFixed(3)}/image`;
     case '1m-tokens':
       return `$${priceUsd.toFixed(2)}/1M tok`;
     case '1k-chars':
@@ -127,7 +127,7 @@ function formatPriceLabel(priceUsd: number | undefined, priceUnit: ModelDescript
     case 'character':
       return `$${priceUsd}/char`;
     default:
-      return `$${priceUsd.toFixed(3)}/次`;
+      return `$${priceUsd.toFixed(3)}/run`;
   }
 }
 
@@ -1024,7 +1024,7 @@ export async function generateAtlasImage(opts: {
   if (upscaler) {
     const outscale = opts.outscale ?? payload.outscale ?? 2;
     if (!validUpscaleSpec(withUpscaleSchema(upscaler, schema), opts.resolution ?? payload.resolution, outscale)) {
-      throw new Error('图片高清放大不支持当前规格，请重新选择放大倍率。');
+      throw new Error('Image upscaling does not support these settings. Choose another scale.');
     }
     payload = { model, image: refs[0] ?? payload.image, outscale, output_format: payload.output_format };
   } else if (schema) {
@@ -1185,7 +1185,7 @@ export async function generateAtlasVideo(opts: {
     } else if (model.includes('minimax/h3') && model.includes('reference-to-video')) {
       payload.refers = encodedRefs;
     } else if (opts.referenceOnly && schema?.start_image_url && !schema.reference_images) {
-      throw new Error('当前视频模型仅支持首尾帧，请选择支持多参考图的视频模型。');
+      throw new Error('This video model only supports first and last frames. Choose a model that accepts several reference images.');
     } else if (!opts.referenceOnly && schema?.start_image_url && encodedRefs.length >= 2) {
       payload.start_image_url = payload.start_image_url ?? encodedRefs[0];
       payload.end_image_url = payload.end_image_url ?? encodedRefs[1];
@@ -1224,7 +1224,7 @@ export async function generateAtlasVideo(opts: {
   if (upscaler) {
     const target = requestedResolution ?? payload.target_resolution ?? '1080p';
     if (!validUpscaleSpec(withUpscaleSchema(upscaler, schema), target)) {
-      throw new Error('视频高清放大不支持当前规格，请重新选择输出分辨率。');
+      throw new Error('Video upscaling does not support these settings. Choose another output resolution.');
     }
     const videoField = schema?.video_url && !schema.video ? 'video_url' : 'video';
     payload = { model, [videoField]: payload[videoField], target_resolution: String(target).trim().toLowerCase() };
@@ -1344,7 +1344,7 @@ export async function generateAtlasAudio(opts: {
 
   let voiceId: string | undefined;
   if (isTts) {
-    if (!opts.prompt.trim()) throw new Error('Speech text is empty. 请先填写台词。');
+    if (!opts.prompt.trim()) throw new Error('Speech text is empty. Enter the lines first.');
     const entry = withSpeechSchema(curated ?? {
       id: model, providerId: 'atlascloud', providerKind: 'atlascloud', modality: 'audio', categories,
       costTier: 'standard', name: model, displayName: model,
@@ -1354,7 +1354,7 @@ export async function generateAtlasAudio(opts: {
     voiceId = entry.capabilities?.acceptsVoiceId
       ? requested : voices.find(item => item.toLowerCase() === requested?.toLowerCase());
     if (!voiceId && (requested || voices.length || entry.capabilities?.voiceRequired)) {
-      throw new Error('Choose a supported voice for this shot. 请为本镜选择可用音色。');
+      throw new Error('Choose a supported voice for this shot.');
     }
     if (voiceId) payload.voice = voiceId;
     else delete payload.voice;

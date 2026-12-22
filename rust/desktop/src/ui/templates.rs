@@ -71,12 +71,7 @@ pub fn card(index: usize, template: &Template) -> Stateful<Div> {
                 .p_3()
                 .v_flex()
                 .gap_1()
-                .child(
-                    div()
-                        .font_bold()
-                        .text_sm()
-                        .child(template.english_name().to_owned()),
-                )
+                .child(div().font_bold().text_sm().child(template.name.clone()))
                 .child(div().text_xs().text_color(rgb(MUTED)).child(tf(
                     "{} · {} · {} nodes",
                     &[
@@ -125,11 +120,7 @@ impl Templates {
         let Some(template) = self.templates.get(index) else {
             return;
         };
-        let (api, id, name) = (
-            self.api.clone(),
-            template.id.clone(),
-            template.english_name().to_owned(),
-        );
+        let (api, id, name) = (self.api.clone(), template.id.clone(), template.name.clone());
         self.status = t("Creating the project…").into();
         cx.spawn(async move |this, cx| {
             let created = cx

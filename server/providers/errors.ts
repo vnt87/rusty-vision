@@ -27,8 +27,8 @@ export class VideoRecoveryAccessError extends Error {
 
   constructor(status: 401 | 403) {
     super(status === 401
-      ? 'Sign in to recover the video / 请登录后取回视频'
-      : 'Switch to the original account and workspace / 请切回原账号和工作区');
+      ? 'Sign in to recover the video'
+      : 'Switch to the original account and workspace');
     this.name = 'VideoRecoveryAccessError';
     this.status = status;
   }
@@ -51,8 +51,8 @@ export class VideoPendingError extends Error {
       ? `Submission result for cloud video task ${taskId} is pending confirmation. Do not submit another order. Check the original task in Jobs later.`
       : (timedOut ? 'Local wait timed out. ' : '') +
       `Cloud video task ${taskId} may still be processing and may incur charges. Check the original task in Jobs. Do not submit another order. ` +
-      (timedOut ? '本地等待超时。' : '') +
-      `云端视频任务（${taskId}）可能仍在处理中，仍可能扣费。请在任务队列继续查询原任务，请勿重复下单。`,
+      (timedOut ? 'Local wait timed out. ' : '') +
+      `Cloud video task ${taskId} may still be running and may still be charged. Query the original task in Jobs; do not order again.`,
     );
     this.name = 'VideoPendingError';
     this.taskId = taskId;

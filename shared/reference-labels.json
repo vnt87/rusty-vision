@@ -1,7 +1,7 @@
 {
-  "video": { "labelZh": "参考视频", "labelEn": "Reference video" },
-  "audio": { "labelZh": "参考音频", "labelEn": "Reference audio" },
-  "mode": { "labelZh": "全能参考", "labelEn": "Reference" },
-  "videoInput": { "descZh": "用作参考视频", "descEn": "Use as reference video" },
-  "audioInput": { "descZh": "用作参考音频", "descEn": "Use as reference audio" }
+  "video": { "labelVi": "Video tham chiếu", "labelEn": "Reference video" },
+  "audio": { "labelVi": "Âm thanh tham chiếu", "labelEn": "Reference audio" },
+  "mode": { "labelVi": "Tham chiếu đa năng", "labelEn": "Reference" },
+  "videoInput": { "descVi": "Dùng làm video tham chiếu", "descEn": "Use as reference video" },
+  "audioInput": { "descVi": "Dùng làm âm thanh tham chiếu", "descEn": "Use as reference audio" }
 }

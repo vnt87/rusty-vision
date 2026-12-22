@@ -648,7 +648,7 @@
   ]
  },
  {
-  "prompt": "科幻飞船实验舱，单人，蹲伏潜伏",
+  "prompt": "Khoang thí nghiệm trên phi thuyền khoa học viễn tưởng, một người, khom người ẩn nấp",
   "lighting": "cyber",
   "preset": "scifi-airlock-door",
   "props": [
@@ -828,7 +828,7 @@
   ]
  },
  {
-  "prompt": "古风亭台对峙 俯拍",
+  "prompt": "Đối đầu nơi đình đài cổ trang, chụp từ trên cao",
   "lighting": "golden",
   "preset": "tang-pavilion-base",
   "props": [
@@ -1479,7 +1479,7 @@
   ]
  },
  {
-  "prompt": "咖啡馆里两人坐下谈判",
+  "prompt": "Hai người ngồi đàm phán trong quán cà phê",
   "lighting": "studio",
   "preset": "interior-stage-room",
   "props": [

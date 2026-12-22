@@ -44,7 +44,7 @@ export type NormalizedAudioMode =
   | 'text-to-sfx'
   | 'text-to-music';
 
-export type NodeValidationLocale = 'zh-CN' | 'en-US' | 'ja-JP' | 'ko-KR';
+export type NodeValidationLocale = 'vi-VN' | 'en-US';
 
 export type NodeValidationReasonCode =
   | 'text_missing_input'
@@ -117,158 +117,158 @@ export interface ResolvedNodeValidationInput {
 
 const VALIDATION_MESSAGES: Record<
   Exclude<NodeValidationReasonCode, keyof typeof referenceLinkCopy>,
-  { zh: string; en: string } & Partial<Record<NodeValidationLocale, string>>
+  { vi: string; en: string } & Partial<Record<NodeValidationLocale, string>>
 > = {
   text_missing_input: {
-    zh: '文本节点缺少有效输入，请先填写正文/提示词、选择预设或连接有内容的上游节点。',
+    vi: 'Nút văn bản thiếu đầu vào hợp lệ. Hãy điền nội dung/câu lệnh, chọn mẫu sẵn hoặc nối một nút có nội dung.',
     en: 'Text node is missing valid input. Enter text/prompt, choose a preset, or connect an upstream node with content.',
   },
   script_missing_input: {
-    zh: '剧本节点缺少有效输入，请先填写故事创意/提示词或连接有内容的上游节点。',
+    vi: 'Nút kịch bản thiếu đầu vào hợp lệ. Hãy điền ý tưởng/câu lệnh hoặc nối một nút có nội dung.',
     en: 'Script node is missing valid input. Enter a story prompt or connect an upstream text node.',
   },
   director_missing_input: {
-    zh: '导演节点缺少有效输入，请先填写剧情创意/提示词或连接有内容的上游节点。',
+    vi: 'Nút đạo diễn thiếu đầu vào hợp lệ. Hãy điền ý tưởng cốt truyện/câu lệnh hoặc nối một nút có nội dung.',
     en: 'Director node is missing valid input. Enter a story prompt or connect an upstream text node.',
   },
   image_t2i_missing_prompt: {
-    zh: '文生图模式缺少有效提示词，请输入画面描述或连接上游文本节点。',
+    vi: 'Chế độ văn bản thành ảnh thiếu câu lệnh. Hãy mô tả hình ảnh hoặc nối một nút văn bản.',
     en: 'Text-to-image requires a prompt or an upstream text node.',
   },
   image_reference_model_conflict: {
-    zh: '当前模型只支持文生图。请改用支持图生图的模型，或移除参考图。',
+    vi: 'Mô hình hiện tại chỉ hỗ trợ văn bản thành ảnh. Hãy đổi sang mô hình ảnh thành ảnh, hoặc gỡ ảnh tham chiếu.',
     en: 'This model only accepts text. Choose an image editing model or remove the reference image.',
   },
   image_i2i_missing_source: {
-    zh: '图生图需要连接上游图片节点或上传原图。',
+    vi: 'Ảnh thành ảnh cần nối một nút hình ảnh hoặc tải ảnh gốc lên.',
     en: 'Image-to-image requires an upstream image node or an uploaded source image.',
   },
   image_upscale_missing_source: {
-    zh: '图片高清放大需要连接上游图片节点或上传原图。',
+    vi: 'Phóng to ảnh cần nối một nút hình ảnh hoặc tải ảnh gốc lên.',
     en: 'Image upscale requires an upstream image node or an uploaded source image.',
   },
   upscale_invalid_spec: {
-    zh: '高清放大不支持当前规格，请重新选择放大倍率或输出分辨率。',
+    vi: 'Phóng to không hỗ trợ quy cách này. Hãy chọn lại hệ số phóng hoặc độ phân giải.',
     en: 'Unsupported upscale setting. Select a supported scale or output resolution.',
   },
   video_t2v_missing_prompt: {
-    zh: '文生视频模式缺少有效提示词，请输入画面描述或连接上游文本节点。',
+    vi: 'Chế độ văn bản thành video thiếu câu lệnh. Hãy mô tả hình ảnh hoặc nối một nút văn bản.',
     en: 'Text-to-video requires a prompt or an upstream text node.',
   },
   video_i2v_missing_first_frame: {
-    zh: '首帧生视频需要连接上游图片节点或上传首帧图片。',
+    vi: 'Video từ khung đầu cần nối một nút hình ảnh hoặc tải ảnh khung đầu lên.',
     en: 'Image-to-video requires an upstream image node or an uploaded first-frame image.',
   },
   video_frame_reference_conflict: {
-    zh: '图生视频不支持首帧或尾帧与参考图混用。请移除多余参考图、关闭角色一致性参考，或切换到多参考图模式（如 Magi-2 的全能参考）。',
+    vi: 'Ảnh thành video không cho trộn khung đầu/cuối với ảnh tham chiếu. Hãy gỡ ảnh tham chiếu thừa, tắt tham chiếu nhân vật, hoặc đổi sang chế độ nhiều ảnh tham chiếu (như tham chiếu đa năng của Magi-2).',
     en: 'cannot mix first or last frames with reference images. Remove extra images, disable character references, or use reference-to-video (e.g. Magi-2).',
   },
   video_flf_mode_required: {
-    zh: videoErrorCopy.firstLastModeRequired['zh-CN'],
+    vi: videoErrorCopy.firstLastModeRequired['vi-VN'],
     en: videoErrorCopy.firstLastModeRequired['en-US'],
   },
   video_flf_missing_frames: {
-    zh: '首尾帧模式需要提供首帧和尾帧图片，请连接上游图片节点或上传首尾帧。',
+    vi: 'Chế độ khung đầu và cuối cần cả hai ảnh. Hãy nối nút hình ảnh hoặc tải lên.',
     en: 'First-last-frame mode requires both first and last frame images.',
   },
   video_flf_missing_first_frame: {
-    zh: '首尾帧模式缺少首帧图片，请补充连接或上传首帧图片。',
+    vi: 'Chế độ khung đầu và cuối đang thiếu ảnh khung đầu. Hãy nối hoặc tải lên.',
     en: 'First-last-frame mode is missing the first frame image.',
   },
   video_flf_missing_last_frame: {
-    zh: '首尾帧模式缺少尾帧图片，请提供首帧和尾帧两张图片。',
+    vi: 'Chế độ khung đầu và cuối đang thiếu ảnh khung cuối. Hãy cung cấp đủ hai ảnh.',
     en: 'First-last-frame mode is missing the last frame image. Provide both first and last frames.',
   },
-  video_ref_unsupported: { zh: videoErrorCopy.video_ref_unsupported['zh-CN'], en: videoErrorCopy.video_ref_unsupported['en-US'] },
-  video_ref_invalid: { zh: videoErrorCopy.video_ref_invalid['zh-CN'], en: videoErrorCopy.video_ref_invalid['en-US'] },
-  video_ref_role: { zh: videoErrorCopy.video_ref_role['zh-CN'], en: videoErrorCopy.video_ref_role['en-US'] },
+  video_ref_unsupported: { vi: videoErrorCopy.video_ref_unsupported['vi-VN'], en: videoErrorCopy.video_ref_unsupported['en-US'] },
+  video_ref_invalid: { vi: videoErrorCopy.video_ref_invalid['vi-VN'], en: videoErrorCopy.video_ref_invalid['en-US'] },
+  video_ref_role: { vi: videoErrorCopy.video_ref_role['vi-VN'], en: videoErrorCopy.video_ref_role['en-US'] },
   video_ref_missing_image: {
-    zh: '全能参考视频模式需要连接上游图片节点或上传参考图。',
+    vi: 'Chế độ video tham chiếu đa năng cần nối nút hình ảnh hoặc tải ảnh tham chiếu lên.',
     en: 'Reference-to-video requires an upstream image node or an uploaded reference image.',
   },
   video_extend_missing_video: {
-    zh: '视频续写模式需要连接上游视频节点或上传源视频。',
+    vi: 'Chế độ viết tiếp video cần nối một nút video hoặc tải video nguồn lên.',
     en: 'Video extend requires an upstream video node or an uploaded source video.',
   },
   ...videoErrorCopy.upscale,
   video_upscale_missing_video: {
-    zh: '视频超分模式需要连接上游视频节点或上传源视频。',
+    vi: 'Chế độ phóng to video cần nối một nút video hoặc tải video nguồn lên.',
     en: 'Video upscale requires an upstream video node or an uploaded source video.',
   },
   video_v2v_missing_video: {
-    zh: '视频重绘模式需要连接上游视频节点或上传源视频。',
+    vi: 'Chế độ vẽ lại video cần nối một nút video hoặc tải video nguồn lên.',
     en: 'Video-to-video requires an upstream video node or an uploaded source video.',
   },
   video_lipsync_missing_video_and_audio: {
-    zh: 'Lip-Sync 模式需要上游同时连接视频片段与音频/配音节点。',
+    vi: 'Chế độ Lip-Sync cần nối đồng thời một đoạn video và một nút âm thanh/lồng tiếng.',
     en: 'Lip-Sync requires both a source video and an audio track.',
   },
   video_lipsync_missing_video: {
-    zh: 'Lip-Sync 模式缺少源视频，请连接上游视频节点或上传视频。',
+    vi: 'Chế độ Lip-Sync thiếu video nguồn. Hãy nối nút video hoặc tải video lên.',
     en: 'Lip-Sync is missing a source video.',
   },
   video_lipsync_missing_audio: {
-    zh: 'Lip-Sync 模式缺少音频，请连接上游音频/配音节点或上传音频。',
+    vi: 'Chế độ Lip-Sync thiếu âm thanh. Hãy nối nút âm thanh/lồng tiếng hoặc tải âm thanh lên.',
     en: 'Lip-Sync is missing an audio track.',
   },
   video_lipsync_input_conflict: {
-    zh: '唇形同步有多路输入。请断开多余连线或移除多余素材，只保留一个视频和一条配音。',
+    vi: 'Khớp khẩu hình đang có nhiều đầu vào. Hãy ngắt đường nối hoặc gỡ tư liệu thừa, chỉ giữ một video và một giọng lồng.',
     en: 'Lip-Sync has multiple inputs. Disconnect extra sources or remove extra assets to keep one video and one audio track.',
   },
   video_lipsync_model_conflict: {
-    zh: '当前模型与唇形同步模式不匹配。请选择支持唇形同步的模型，避免丢失配音。',
+    vi: 'Mô hình hiện tại không hợp chế độ khớp khẩu hình. Hãy chọn mô hình hỗ trợ khớp khẩu hình để không mất tiếng lồng.',
     en: 'The selected model conflicts with Lip-Sync mode. Choose a Lip-Sync model to keep the audio track.',
   },
   audio_tts_missing_text: {
-    zh: '配音模式缺少有效台词，请输入台词/提示词或连接上游文本节点。',
+    vi: 'Chế độ lồng tiếng thiếu lời thoại. Hãy nhập lời thoại/câu lệnh hoặc nối một nút văn bản.',
     en: 'Text-to-speech requires dialogue text, a prompt, or an upstream text node.',
   },
   audio_sfx_missing_prompt: {
-    zh: '音效生成模式缺少有效描述，请输入音效提示词或连接上游文本节点。',
+    vi: 'Chế độ tạo hiệu ứng thiếu mô tả. Hãy nhập mô tả âm thanh hoặc nối một nút văn bản.',
     en: 'SFX mode requires a sound effect prompt or an upstream text node.',
   },
   audio_bgm_missing_prompt: {
-    zh: '背景音乐模式缺少有效描述，请输入音乐提示词或连接上游文本节点。',
+    vi: 'Chế độ nhạc nền thiếu mô tả. Hãy nhập mô tả nhạc hoặc nối một nút văn bản.',
     en: 'Music/BGM mode requires a music prompt or an upstream text node.',
   },
   editor_missing_media: {
-    zh: '剪辑器节点缺少上游视频或图片片段。',
+    vi: 'Nút trình dựng thiếu đoạn video hoặc hình ảnh đầu vào.',
     en: 'Editor node requires at least one upstream video or image clip.',
   },
   media_input_cross_project: {
-    zh: `这个工具只能使用当前项目的素材。请在 ${BRAND.displayName} 中将跨项目引用的素材复制到当前项目，改用副本后重试。`,
+    vi: `Công cụ này chỉ dùng được tài nguyên của dự án hiện tại. Hãy sao chép tài nguyên từ dự án khác vào dự án này trong ${BRAND.displayName}, dùng bản sao rồi thử lại.`,
     en: `This tool cannot use media from another project. In ${BRAND.displayName}, copy the media into the current project, select the copy and try again.`,
   },
   media_input_missing: {
-    zh: '上游输入素材文件不存在或已被移走，请重新上传或替换有效素材后重试。',
+    vi: 'Tệp tư liệu đầu vào không tồn tại hoặc đã bị chuyển đi. Hãy tải lại hoặc thay tệp hợp lệ rồi thử lại.',
     en: 'An upstream input media file is missing on disk. Re-upload or replace it before running.',
   },
   media_input_empty: {
-    zh: '上游输入素材为空文件（0 字节），请替换为有效素材后重试。',
+    vi: 'Tệp tư liệu đầu vào rỗng (0 byte). Hãy thay tệp hợp lệ rồi thử lại.',
     en: 'An upstream input media file is empty (0 bytes). Replace it with a valid file before running.',
   },
   media_input_corrupt: {
-    zh: '上游输入素材已损坏或无法解码，请替换为有效素材后重试。',
+    vi: 'Tệp tư liệu đầu vào bị hỏng hoặc không giải mã được. Hãy thay tệp hợp lệ rồi thử lại.',
     en: 'An upstream input media file is corrupted or unreadable. Replace it with a valid file before running.',
   },
 };
 
 export function formatMediaInputDiagnostics(
   diagnostics: readonly MediaInputDiagnostic[],
-  locale: NodeValidationLocale = 'zh-CN',
+  locale: NodeValidationLocale = 'en-US',
 ): {
   code: 'media_input_cross_project' | 'media_input_missing' | 'media_input_empty' | 'media_input_corrupt';
   message: string;
 } {
   if (diagnostics.some(item => item.reason === 'cross_project')) {
     const code = 'media_input_cross_project';
-    const { zh, en } = VALIDATION_MESSAGES[code];
-    return { code, message: zh + ' ' + en };
+    const { vi, en } = VALIDATION_MESSAGES[code];
+    return { code, message: vi + ' ' + en };
   }
-  const kindLabelZh: Record<MediaInputKind, string> = {
-    image: '图片',
-    video: '视频',
-    audio: '音频',
+  const kindLabelVi: Record<MediaInputKind, string> = {
+    image: 'hình ảnh',
+    video: 'video',
+    audio: 'âm thanh',
   };
   const kindLabelEn: Record<MediaInputKind, string> = {
     image: 'image',
@@ -300,7 +300,7 @@ export function formatMediaInputDiagnostics(
   if (diagnostics.length === 1) {
     const diag = diagnostics[0];
     const label = diag.name?.trim() || mediaBaseName(diag.relativePath) || diag.relativePath;
-    if (locale !== 'zh-CN') {
+    if (locale !== 'vi-VN') {
       const kindEn = kindLabelEn[diag.kind];
       const fileWord = diag.kind === 'audio' ? 'audio file' : kindEn;
       switch (diag.reason) {
@@ -327,38 +327,38 @@ export function formatMediaInputDiagnostics(
           };
       }
     }
-    const kindZh = kindLabelZh[diag.kind];
+    const kindVi = kindLabelVi[diag.kind];
     switch (diag.reason) {
       case 'empty':
         return {
           code,
-          message: `输入${kindZh}「${label}」为空文件（0 字节），无法用于当前节点，请替换为有效${kindZh}后重试。`,
+          message: `Tệp ${kindVi} đầu vào “${label}” rỗng (0 byte) nên nút này không dùng được. Hãy thay tệp ${kindVi} hợp lệ rồi thử lại.`,
         };
       case 'missing':
         return {
           code,
           message:
             diag.kind === 'image'
-              ? `输入图片「${label}」原图文件不存在或已被移走，请重新上传或替换为有效图片后重试。`
-              : `输入${kindZh}「${label}」文件不存在或已被移走，请重新上传或替换为有效${kindZh}后重试。`,
+              ? `Ảnh đầu vào “${label}” không tồn tại hoặc đã bị chuyển đi. Hãy tải lại hoặc thay ảnh hợp lệ rồi thử lại.`
+              : `Tệp ${kindVi} đầu vào “${label}” không tồn tại hoặc đã bị chuyển đi. Hãy tải lại hoặc thay tệp ${kindVi} hợp lệ rồi thử lại.`,
         };
       case 'wrong_kind':
         return {
           code,
-          message: `输入${kindZh}「${label}」不是有效的${kindZh}文件（无法解码对应媒体流），请替换为有效${kindZh}后重试。`,
+          message: `Đầu vào “${label}” không phải tệp ${kindVi} hợp lệ (không giải mã được luồng). Hãy thay tệp ${kindVi} hợp lệ rồi thử lại.`,
         };
       case 'corrupt':
       case 'unreadable':
         return {
           code,
-          message: `输入${kindZh}「${label}」已损坏或无法解码，无法用于当前节点，请替换为有效${kindZh}后重试。`,
+          message: `Đầu vào “${label}” bị hỏng hoặc không giải mã được nên nút này không dùng được. Hãy thay tệp ${kindVi} hợp lệ rồi thử lại.`,
         };
     }
   }
 
   const parts = diagnostics.map((diag) => {
     const label = diag.name?.trim() || mediaBaseName(diag.relativePath) || diag.relativePath;
-    if (locale !== 'zh-CN') {
+    if (locale !== 'vi-VN') {
       const reasonText =
         diag.reason === 'empty'
           ? 'empty 0 bytes'
@@ -371,21 +371,21 @@ export function formatMediaInputDiagnostics(
     }
     const reasonText =
       diag.reason === 'empty'
-        ? '空文件 0 字节'
+        ? 'tệp rỗng 0 byte'
         : diag.reason === 'missing'
-          ? '文件不存在'
+          ? 'tệp không tồn tại'
           : diag.reason === 'wrong_kind'
-            ? `非有效${kindLabelZh[diag.kind]}`
-            : '已损坏或无法解码';
-    return `${kindLabelZh[diag.kind]}「${label}」（${reasonText}）`;
+            ? `không phải ${kindLabelVi[diag.kind]} hợp lệ`
+            : 'bị hỏng hoặc không giải mã được';
+    return `${kindLabelVi[diag.kind]} “${label}” (${reasonText})`;
   });
 
   return {
     code,
     message:
-      locale !== 'zh-CN'
+      locale !== 'vi-VN'
         ? `Invalid input media — replace before running: ${parts.join(', ')}.`
-        : `以下输入素材无效，请先替换后再运行：${parts.join('、')}。`,
+        : `Các tư liệu đầu vào sau không hợp lệ, hãy thay trước khi chạy: ${parts.join(', ')}.`,
   };
 }
 
@@ -396,13 +396,13 @@ export function validationMessage(
   if (code === 'video_ref_https' || code === 'video_ref_local' || code === 'UNSAFE_URL' ||
       code === 'DOWNLOAD_FAILED' || code === 'FFMPEG_UNAVAILABLE') return referenceLinkCopy[code][locale];
   const entry = VALIDATION_MESSAGES[code];
-  return entry[locale] ?? (locale !== 'zh-CN' ? entry.en : entry.zh);
+  return entry[locale] ?? (locale !== 'vi-VN' ? entry.en : entry.vi);
 }
 
 export function imageReferenceModelError(
   model: ModelDescriptor,
   mode?: string,
-  locale: NodeValidationLocale = 'zh-CN',
+  locale: NodeValidationLocale = 'en-US',
 ): string | undefined {
   if (model.modality !== 'image' || normalizeImageMode(mode, model.id) === 'upscale') return;
   const textOnly = model.supportedModes?.length === 1 && model.supportedModes[0] === 'text-to-image' && !model.supportsReferenceImages;
@@ -413,7 +413,7 @@ export function imageReferenceModelError(
 export function videoFrameReferenceError(
   modelId?: string,
   model?: ModelDescriptor,
-  locale: NodeValidationLocale = 'zh-CN',
+  locale: NodeValidationLocale = 'en-US',
 ): string | undefined {
   const name = getFrameReferenceConflictModel(resolveModelAlias(modelId ?? ''), model);
   if (name) return `${name} ${validationMessage('video_frame_reference_conflict', locale)}`;
@@ -682,7 +682,7 @@ export function applyNodeOverrides(
 
 export function validateResolvedNodeInputs(
   input: ResolvedNodeValidationInput,
-  locale: NodeValidationLocale = 'zh-CN',
+  locale: NodeValidationLocale = 'en-US',
 ): NodeValidationIssue | null {
   const { node } = input;
   const trimmedPrompt = input.combinedPrompt.trim();
@@ -954,7 +954,7 @@ export function resolveCanvasVideoMode(canvas: CanvasDocument | undefined, node:
   return normalizeVideoMode(mode, model, hasImage || expectsFrame);
 }
 
-export function lipsyncConflictIssue(node: CanvasNode, locale: NodeValidationLocale = 'zh-CN'): NodeValidationIssue {
+export function lipsyncConflictIssue(node: CanvasNode, locale: NodeValidationLocale = 'en-US'): NodeValidationIssue {
   const code = 'video_lipsync_input_conflict';
   return { code, message: validationMessage(code, locale), nodeId: node.id, nodeType: node.type, mode: 'lipsync' };
 }
@@ -962,7 +962,7 @@ export function lipsyncConflictIssue(node: CanvasNode, locale: NodeValidationLoc
 export function lipsyncInputConflict(
   canvas: CanvasDocument | undefined,
   node: CanvasNode,
-  locale: NodeValidationLocale = 'zh-CN',
+  locale: NodeValidationLocale = 'en-US',
   plannedUpstreamNodeIds?: ReadonlySet<string>,
 ): NodeValidationIssue | null {
   if (node.type !== 'video' || canvasPortMode(node) !== 'lipsync') return null;
@@ -1258,7 +1258,7 @@ export function validateCanvasNodeMediaHealth(
   }
   if (invalid.length === 0) return null;
 
-  const { code, message } = formatMediaInputDiagnostics(invalid, options.locale ?? 'zh-CN');
+  const { code, message } = formatMediaInputDiagnostics(invalid, options.locale ?? 'en-US');
   return {
     code,
     message,
@@ -1388,12 +1388,12 @@ export function validateCanvasNodeInputs(
       referenceRoleConflict(canvas, effectiveNode, videoMode, planned))) {
     const code = 'video_ref_role';
     return { nodeId: effectiveNode.id, nodeType: effectiveNode.type, code, mode: videoMode,
-      message: validationMessage(code, options.locale ?? 'zh-CN') };
+      message: validationMessage(code, options.locale ?? 'en-US') };
   }
   if (protocol === 'runway-video') {
     const code = videoMode === 'first-last-frame' ? explicitFrameIssue(imageEntries) : 'video_flf_mode_required';
     if (code) return { nodeId: effectiveNode.id, nodeType: effectiveNode.type, code, mode: videoMode,
-      message: validationMessage(code, options.locale ?? 'zh-CN') };
+      message: validationMessage(code, options.locale ?? 'en-US') };
   }
 
   const refs = videoMode === 'reference-to-video' ? referencePlan(canvas, effectiveNode, planned, options.entities,
@@ -1401,7 +1401,7 @@ export function validateCanvasNodeInputs(
   if (refs?.batched && referenceProtocol(protocol)) {
     const code = 'video_ref_unsupported';
     return { nodeId: effectiveNode.id, nodeType: effectiveNode.type, code, mode: videoMode,
-      message: validationMessage(code, options.locale ?? 'zh-CN') };
+      message: validationMessage(code, options.locale ?? 'en-US') };
   }
   const resolvedIssue = validateResolvedNodeInputs(
     {
@@ -1417,7 +1417,7 @@ export function validateCanvasNodeInputs(
       directVideoCount: refs?.videos.length ?? directVideoCount,
       directAudioCount: refs?.audio.length ?? directAudioCount,
     },
-    options.locale ?? 'zh-CN',
+    options.locale ?? 'en-US',
   );
   if (resolvedIssue) return resolvedIssue;
 
@@ -1428,23 +1428,23 @@ export function formatWorkflowValidationIssue(
   issue: NodeValidationIssue,
   node: CanvasNode,
   totalNodes: number,
-  locale: NodeValidationLocale = 'zh-CN',
+  locale: NodeValidationLocale = 'en-US',
 ): NodeValidationIssue {
   if (totalNodes <= 1) return issue;
   const label = node.data.label?.trim() || node.id;
   return {
     ...issue,
     message:
-      locale !== 'zh-CN'
+      locale !== 'vi-VN'
         ? `Node "${label}": ${issue.message}`
-        : `节点「${label}」：${issue.message}`,
+        : `Nút “${label}”: ${issue.message}`,
   };
 }
 
 export function* workflowInputIssues(
   canvas: CanvasDocument | undefined,
   nodeIds?: readonly string[],
-  locale: NodeValidationLocale = 'zh-CN',
+  locale: NodeValidationLocale = 'en-US',
   entities?: readonly StoryEntity[],
   models?: readonly ModelDescriptor[],
   mediaHealth?: MediaHealthMap,

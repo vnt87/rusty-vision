@@ -44,7 +44,7 @@ export const payloadSchema = z.object({
     localH3Install: z.boolean().optional(),
     autoUpdateDownload: z.boolean().optional(),
   }).optional(),
-  notices: z.array(z.object({ en: message, zh: message.optional() })).max(3).optional(),
+  notices: z.array(z.object({ en: message, vi: message.optional() })).max(3).optional(),
   minAppVersion: version.optional(),
   recommendedMinVersion: version.optional(),
 });

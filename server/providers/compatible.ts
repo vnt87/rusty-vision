@@ -509,7 +509,7 @@ export async function arkImageInput(input: string | Buffer, validateOnly = false
   return validateOnly ? source.format : toAtlasMediaInput(source.bytes, `image/${source.format}`);
 }
 
-const unreadableImage = 'Cannot read source image. 请检查原图文件。';
+const unreadableImage = 'Cannot read source image.';
 
 export async function readCompatibleImage(input: string | Buffer, validateOnly = false, videoEdit = false) {
   if (!videoEdit) return imageSource(input, validateOnly, Error);
@@ -536,7 +536,7 @@ async function imageSource(input: string | Buffer, validateOnly: boolean, InputE
       const file = await open(value, 'r').catch(() => { throw new InputError(unreadableImage); });
       try {
         const info = await file.stat();
-        if (!info.isFile() || info.size > maxImageBytes) throw new InputError('Invalid source image. 请选择不超过 30 MB 的图片。');
+        if (!info.isFile() || info.size > maxImageBytes) throw new InputError('Invalid source image. Choose an image of at most 30 MB.');
         if (validateOnly) fileSize = info.size;
         bytes = validateOnly ? (await file.read(Buffer.alloc(Math.min(info.size, 12)))).buffer : await file.readFile();
       } finally {
@@ -551,7 +551,7 @@ async function imageSource(input: string | Buffer, validateOnly: boolean, InputE
     : header.startsWith('RIFF') && header.endsWith('WEBP') ? 'webp' : header.startsWith('GIF8') ? 'gif'
     : header.startsWith('BM') ? 'bmp' : /^(II\x2a\x00|MM\x00\x2a)/.test(header) ? 'tiff'
     : /ftyp(heic|heix)/.test(header) ? 'heic' : /ftyp(mif1|heif)/.test(header) ? 'heif' : undefined;
-  if (!format || bytes.length > maxImageBytes) throw new InputError('Invalid or oversized source image. 请选择不超过 30 MB 的有效图片。');
+  if (!format || bytes.length > maxImageBytes) throw new InputError('Invalid or oversized source image. Choose a valid image of at most 30 MB.');
   return { bytes, format, size: fileSize ?? bytes.length };
 }
 

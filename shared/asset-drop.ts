@@ -245,7 +245,7 @@ function normalizeParsedShots(rawShots: Array<Record<string, unknown>>): ScriptS
   return rawShots.map((item, idx) => ({
     id: String(item.id || `shot-${idx + 1}`),
     index: Number(item.index ?? idx + 1) || idx + 1,
-    title: String(item.title || `镜头 ${idx + 1}`),
+    title: String(item.title || `Cảnh ${idx + 1}`),
     scene: String(item.scene || item.description || item.visualPrompt || item.visual_prompt || ''),
     camera: item.camera ? String(item.camera) : undefined,
     lighting: item.lighting ? String(item.lighting) : undefined,
@@ -289,7 +289,7 @@ export function buildTextNodeDataFromContent(
     ? firstLine.length > 28
       ? `${firstLine.slice(0, 28)}…`
       : firstLine
-    : '文本素材';
+    : 'Tài nguyên văn bản';
   const label = filename ? extractStem(filename) : fallbackLabel;
 
   if (ext === '.json' && cleaned) {
@@ -307,7 +307,7 @@ export function buildTextNodeDataFromContent(
         const formatted = shots
           .map(
             (s) =>
-              `Shot ${s.index} [${s.title}] (${s.durationSec}s): ${s.scene}${s.dialogue ? ` | 台词: "${s.dialogue}"` : ''}`,
+              `Shot ${s.index} [${s.title}] (${s.durationSec}s): ${s.scene}${s.dialogue ? ` | Dialogue: "${s.dialogue}"` : ''}`,
           )
           .join('\n');
         return {
@@ -391,11 +391,11 @@ export function deriveImportProjectName(
   entries: ReadonlyArray<{ cls: DroppedAssetClassification }>,
   locale: string,
 ): string {
-  const fallback = locale === 'zh-CN' ? '导入画布' : 'Imported Canvas';
+  const fallback = locale === 'vi-VN' ? 'Canvas đã nhập' : 'Imported Canvas';
   if (entries.length === 0) return fallback;
   const first = entries[0].cls.label.trim().slice(0, 28) || fallback;
   if (entries.length === 1) return first;
-  return locale === 'zh-CN'
-    ? `${first} 等 ${entries.length} 个素材`
+  return locale === 'vi-VN'
+    ? `${first} và ${entries.length - 1} tài nguyên khác`
     : `${first} (+${entries.length - 1})`;
 }

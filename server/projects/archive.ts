@@ -60,13 +60,13 @@ function sessionDocument(data: Buffer, newProjectId?: string): AgentSession | un
 
 // Protect web links before scanning prose. Tool summaries can be truncated
 // stringified JSON, so parsing nested strings alone would miss paths.
-const webLink = /(https?:\/\/[^\s"'<>，。；（）]+|\/api\/[^\s"'<>，。；（）]+)/gi;
+const webLink = /(https?:\/\/[^\s"'<>,;()]+|\/api\/[^\s"'<>,;()]+)/gi;
 const pathField = /(?:path|dir|file|url|cwd|src|dest|source|target|input|output|root|home)$/i;
 // In prose, limit Unix paths to system roots and require a host and share
 // for UNC paths. Keep spaces within directory names such as "Alice SSD".
 const unixRoot = /\/(?:Users|home|Volumes|private|var|tmp|opt|etc|mnt|media|root|srv|Applications|Library|System|usr)\//;
 const windowsRoot = /(?:[a-z]:[\\/]+|\\{2,4}[\w.-]+\\+(?=[^\s\\]))/;
-const pathWord = /[^\s\\/"'<>()[\]{},，。；：（）【】「」、]+/.source;
+const pathWord = /[^\s\\/"'<>()[\]{},;:]+/.source;
 const pathTail = String.raw`(?:${pathWord}(?: +${pathWord})*[\\/]+)*(?:${pathWord})?`;
 const localPath = new RegExp(
   String.raw`(?<![a-z0-9_/\\])(?:file:///?|${unixRoot.source}|${windowsRoot.source})${pathTail}`,
@@ -736,7 +736,7 @@ async function importProject(store: ProjectStore, zip: ZipFile, opts: ProjectImp
     const importedMeta: ProjectMetadata = {
       ...parsedMeta,
       id: newProjectId,
-      name: opts.name?.trim() || parsedMeta.name || '导入的项目',
+      name: opts.name?.trim() || parsedMeta.name || 'Imported project',
       rootDir: destRoot,
       linkedExternal: false,
       updatedAt: now,
@@ -747,7 +747,7 @@ async function importProject(store: ProjectStore, zip: ZipFile, opts: ProjectImp
         schemaVersion: PROJECT_SCHEMA_VERSION,
         id: 'canvas-1',
         projectId: newProjectId,
-        name: '画布 1',
+        name: 'Canvas 1',
         nodes: [],
         edges: [],
         viewport: { x: 0, y: 0, zoom: 1 },
@@ -762,7 +762,7 @@ async function importProject(store: ProjectStore, zip: ZipFile, opts: ProjectImp
       importedMeta.canvases = [
         {
           id: 'canvas-1',
-          name: '画布 1',
+          name: 'Canvas 1',
           file: 'canvases/canvas-1.canvas.json',
           order: 0,
           nodeCount: 0,
@@ -875,7 +875,7 @@ async function importCanvas(
     }));
 
   return store.createCanvas(projectId, {
-    name: opts.name?.trim() || sourceCanvas.name || parsedMeta.name || '模板画布',
+    name: opts.name?.trim() || sourceCanvas.name || parsedMeta.name || 'Template canvas',
     nodes: remappedNodes,
     edges: remappedEdges,
     agentSource: opts.agentSource,

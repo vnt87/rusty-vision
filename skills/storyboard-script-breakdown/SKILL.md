@@ -3,7 +3,7 @@ name: storyboard-script-breakdown
 description: Break a script, synopsis, or novel excerpt into three auditable tables (Global Bible, Rhythm & Runtime Budget, Shot-by-Shot Script) with verified duration math, then optionally populate OpenTV canvas script/shot nodes after user confirmation.
 ---
 
-# Storyboard Script Breakdown & Runtime Audit (影视分镜脚本拆解)
+# Storyboard Script Breakdown & Runtime Audit
 
 Convert a narrative script or treatment into a production-ready three-table storyboard blueprint where total shot durations match the target runtime exactly.
 

@@ -478,7 +478,7 @@ export function getClientConfigs(
       stdioConfigText: deepseekStdio,
       httpConfigText: deepseekHttp,
       nativePlugin: {
-        pathHint: '~/.dsh/profiles/web/cordis.patch.yml (or integrations/dsh/)',
+        pathHint: '~/.dsh/profiles/web/cordis.patch.yml',
         startCommand: `node --experimental-strip-types ${JSON.stringify(path.join(repoDir, 'integrations', 'dsh', 'start.ts'))}`,
         configText: `# 1) Install the native ${BRAND.displayName} DSH Cordis plugin (Sidebar + Canvas + MCP + Action Cards):
 # npm run pack --prefix ${JSON.stringify(path.join(repoDir, 'integrations', 'dsh'))}

@@ -22,12 +22,12 @@ function migrateProjectFile(kind: keyof ProjectFiles, data: Record<string, unkno
   let version = Object.hasOwn(data, 'schemaVersion') ? data.schemaVersion : 1;
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
     throw new ProjectSchemaError(
-      '项目文件已损坏，schemaVersion 必须为正整数。Corrupt project file. schemaVersion must be a positive integer.',
+      'Corrupt project file. schemaVersion must be a positive integer.',
     );
   }
   if (version > PROJECT_SCHEMA_VERSION) {
     throw new ProjectSchemaError(
-      `该项目由更新版本的 ${BRAND.displayName} 创建，请升级后打开。This project was created with a newer version of ${BRAND.displayName}. Please upgrade before opening it.`,
+      `This project was created with a newer version of ${BRAND.displayName}. Please upgrade before opening it.`,
     );
   }
   while (version < PROJECT_SCHEMA_VERSION) {
@@ -48,10 +48,10 @@ export function parseProjectFile<K extends keyof ProjectFiles>(
   try {
     parsed = JSON.parse(raw);
   } catch {
-    throw new MalformedProjectFileError('项目文件已损坏。Corrupt project file. Invalid JSON.');
+    throw new MalformedProjectFileError('Corrupt project file. Invalid JSON.');
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new MalformedProjectFileError('项目文件已损坏。Corrupt project file. Expected a JSON object.');
+    throw new MalformedProjectFileError('Corrupt project file. Expected a JSON object.');
   }
   const data = migrateProjectFile(kind, parsed as Record<string, unknown>);
   // The index stays a flat path map on disk. Never enumerate its version as an asset.

@@ -8,7 +8,7 @@ import { buildExternalAgentEnv } from '../../agents/environment.ts';
 import { searchDirs } from '../../toolchain.ts';
 import type { AgentAdapter, AgentContext, DetectResult, FieldEdit, SwitchTarget } from '../types.ts';
 
-const restartHint = '请重启 Antigravity 桌面版，并在新终端中启动 agy。';
+const restartHint = 'Restart the Antigravity desktop app and start agy from a new terminal.';
 
 function paths(ctx: AgentContext) {
   const windows = ctx.platform === 'win32';
@@ -166,25 +166,25 @@ async function inspect(ctx: AgentContext, probeVersion: boolean): Promise<Detect
   const useLegacy = app?.version ? before(30) : hasLegacy && !hasCurrent;
   const explicitGemini = preferences?.modelProvider === 'gemini';
   const notes = [
-    `桌面版：${app ? app.version ?? '已检测到，版本未知' : '未检测到'}。agy：${agy ? agy.version ?? '已检测到，版本未知' : '未检测到'}。`,
-    `${app?.version ? '使用' : '未识别桌面版本，按现有文件推断使用'}${useLegacy ? '旧版 ~/.antigravity/settings.json' : '新版 ~/.gemini/config/config.json'}。`,
-    '使用 OpenDesign GO 期间，Antigravity 无法使用 Google 登录。没有模型目录接口时，上下文窗口统一显示 200K。',
+    `Desktop app: ${app ? app.version ?? 'detected, version unknown' : 'not detected'}. agy: ${agy ? agy.version ?? 'detected, version unknown' : 'not detected'}. `,
+    `${app?.version ? 'Using' : 'Desktop version not recognised; inferred from existing files, using'} ${useLegacy ? 'the old ~/.antigravity/settings.json' : 'the new ~/.gemini/config/config.json'}.`,
+    'While using OpenDesign GO, Antigravity cannot use Google sign-in. Without a model catalog API the context window is shown as 200K.',
     restartHint,
   ];
   const reasons: string[] = [];
-  if (app?.version && before(15)) reasons.push('企业网关需要 Antigravity 2.15 或更高版本。');
+  if (app?.version && before(15)) reasons.push('The enterprise gateway needs Antigravity 2.15 or later.');
   if (!app && agy?.version) {
     const [major, minor, patch] = agy.version.split('.').map(Number);
     if (major < 1 || (major === 1 && (minor < 2 || (minor === 2 && patch < 15)))) {
-      reasons.push('请将 agy 升级到 1.2.15 或更高版本。');
+      reasons.push('Upgrade agy to 1.2.15 or later.');
     }
   }
-  if (managed) reasons.push('检测到组织配置 admin_settings.json，可能覆盖用户网关。');
+  if (managed) reasons.push('An organisation admin_settings.json was found and may override your gateway.');
   if (Object.entries(env).some(([name, value]) => name.startsWith('AGY_LLM_GATEWAY_') && !!value?.trim())) {
-    reasons.push('AGY_LLM_GATEWAY_* 环境变量可能覆盖用户网关。');
+    reasons.push('The AGY_LLM_GATEWAY_* environment variables may override your gateway.');
   }
   if (explicitGemini) {
-    const warning = 'agy 已单独设置 Gemini 模式，不会跟随网关。';
+    const warning = 'agy has its own Gemini mode set and will not follow the gateway.';
     if (app) notes.push(warning);
     else reasons.push(warning);
   }
@@ -219,7 +219,7 @@ async function readConfig(ctx: AgentContext, file: string) {
     return config;
   } catch {
     // JSON.parse errors can contain excerpts of the user's API key.
-    throw new Error('无法读取 Antigravity 配置，请检查 JSON 格式和文件权限。');
+    throw new Error('Cannot read the Antigravity settings. Check the JSON format and file permissions.');
   }
 }
 
@@ -246,12 +246,12 @@ export const antigravityAdapter: AgentAdapter = {
       const config = await readConfig(ctx, file);
       const problems: string[] = [];
       for (const { path: [section, field], value } of fields(target)) {
-        if (!isDeepStrictEqual(config[section]?.[field], value)) problems.push(`${section}.${field} 不匹配。`);
+        if (!isDeepStrictEqual(config[section]?.[field], value)) problems.push(`${section}.${field} does not match.`);
       }
-      if (config.gateway?.customHeaders !== undefined) problems.push('gateway.customHeaders 未清除。');
+      if (config.gateway?.customHeaders !== undefined) problems.push('gateway.customHeaders was not cleared.');
       return { ok: problems.length === 0, problems };
     } catch {
-      return { ok: false, problems: ['无法读取或解析 Antigravity 配置。'] };
+      return { ok: false, problems: ['Cannot read or parse the Antigravity settings.'] };
     }
   },
 };

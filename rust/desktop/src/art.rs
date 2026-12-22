@@ -11,7 +11,7 @@ fn repo(path: &str) -> Option<PathBuf> {
 
 /// A wide still, such as `neon-rain`.
 pub fn still(name: &str) -> Option<PathBuf> {
-    repo(&format!("web/public/stills/{name}.webp"))
+    repo(&format!("rust/desktop/assets/stills/{name}.webp"))
 }
 
 /// The poster of a ready-made canvas.

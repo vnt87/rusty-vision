@@ -17,7 +17,7 @@ export const NODE_CONNECTION_WHITELIST: Record<NodeType, readonly NodeType[]> = 
 export interface PortSpec {
   id: string;
   channel: PortChannel;
-  labelZh: string;
+  labelVi: string;
   labelEn: string;
   multiple?: boolean;
 }
@@ -28,20 +28,20 @@ export function getNodeInputPorts(nodeType: NodeType, mode?: string): PortSpec[]
   switch (nodeType) {
     case 'text':
       return [
-        { id: 'prompt', channel: 'text', labelZh: '提示词', labelEn: 'Prompt', multiple: true },
-        { id: 'ref_image', channel: 'image', labelZh: '参考图', labelEn: 'Ref Image', multiple: true },
-        { id: 'video', channel: 'video', labelZh: '参考视频', labelEn: 'Ref Video', multiple: true },
+        { id: 'prompt', channel: 'text', labelVi: 'Câu lệnh', labelEn: 'Prompt', multiple: true },
+        { id: 'ref_image', channel: 'image', labelVi: 'Ảnh tham chiếu', labelEn: 'Ref Image', multiple: true },
+        { id: 'video', channel: 'video', labelVi: 'Video tham chiếu', labelEn: 'Ref Video', multiple: true },
       ];
     case 'script':
       return [
-        { id: 'prompt', channel: 'text', labelZh: '创意/文本', labelEn: 'Brief', multiple: true },
-        { id: 'ref_image', channel: 'image', labelZh: '参考图', labelEn: 'Ref Image', multiple: true },
-        { id: 'video', channel: 'video', labelZh: '参考视频', labelEn: 'Ref Video', multiple: true },
+        { id: 'prompt', channel: 'text', labelVi: 'Ý tưởng/văn bản', labelEn: 'Brief', multiple: true },
+        { id: 'ref_image', channel: 'image', labelVi: 'Ảnh tham chiếu', labelEn: 'Ref Image', multiple: true },
+        { id: 'video', channel: 'video', labelVi: 'Video tham chiếu', labelEn: 'Ref Video', multiple: true },
       ];
     case 'director':
       return [
-        { id: 'prompt', channel: 'text', labelZh: '故事/指令', labelEn: 'Brief', multiple: true },
-        { id: 'ref_image', channel: 'image', labelZh: '参考图', labelEn: 'Reference Image', multiple: true },
+        { id: 'prompt', channel: 'text', labelVi: 'Truyện/chỉ dẫn', labelEn: 'Brief', multiple: true },
+        { id: 'ref_image', channel: 'image', labelVi: 'Ảnh tham chiếu', labelEn: 'Reference Image', multiple: true },
       ];
     case 'image':
       if (
@@ -52,20 +52,20 @@ export function getNodeInputPorts(nodeType: NodeType, mode?: string): PortSpec[]
         normalizedMode === 'multi_ref_i2i'
       ) {
         return [
-          { id: 'ref_image', channel: 'image', labelZh: '参考图', labelEn: 'Reference Image', multiple: true },
-          { id: 'prompt', channel: 'text', labelZh: '提示词', labelEn: 'Prompt', multiple: true },
+          { id: 'ref_image', channel: 'image', labelVi: 'Ảnh tham chiếu', labelEn: 'Reference Image', multiple: true },
+          { id: 'prompt', channel: 'text', labelVi: 'Câu lệnh', labelEn: 'Prompt', multiple: true },
         ];
       }
       return [
-        { id: 'prompt', channel: 'text', labelZh: '提示词', labelEn: 'Prompt', multiple: true },
-        { id: 'ref_image', channel: 'image', labelZh: '参考图', labelEn: 'Reference Image', multiple: true },
+        { id: 'prompt', channel: 'text', labelVi: 'Câu lệnh', labelEn: 'Prompt', multiple: true },
+        { id: 'ref_image', channel: 'image', labelVi: 'Ảnh tham chiếu', labelEn: 'Reference Image', multiple: true },
       ];
     case 'video':
       if (normalizedMode === 'first-last-frame' || normalizedMode === 'first_last_frame') {
         return [
-          { id: 'first_frame', channel: 'image', labelZh: '首帧', labelEn: 'First Frame' },
-          { id: 'last_frame', channel: 'image', labelZh: '尾帧', labelEn: 'Last Frame' },
-          { id: 'prompt', channel: 'text', labelZh: '提示词', labelEn: 'Prompt', multiple: true },
+          { id: 'first_frame', channel: 'image', labelVi: 'Khung đầu', labelEn: 'First Frame' },
+          { id: 'last_frame', channel: 'image', labelVi: 'Khung cuối', labelEn: 'Last Frame' },
+          { id: 'prompt', channel: 'text', labelVi: 'Câu lệnh', labelEn: 'Prompt', multiple: true },
         ];
       }
       if (
@@ -74,9 +74,9 @@ export function getNodeInputPorts(nodeType: NodeType, mode?: string): PortSpec[]
         normalizedMode === 'lip_sync'
       ) {
         return [
-          { id: 'video', channel: 'video', labelZh: '视频', labelEn: 'Video' },
-          { id: 'audio', channel: 'audio', labelZh: '配音', labelEn: 'Audio' },
-          { id: 'prompt', channel: 'text', labelZh: '提示词', labelEn: 'Prompt', multiple: true },
+          { id: 'video', channel: 'video', labelVi: 'Video', labelEn: 'Video' },
+          { id: 'audio', channel: 'audio', labelVi: 'Lồng tiếng', labelEn: 'Audio' },
+          { id: 'prompt', channel: 'text', labelVi: 'Câu lệnh', labelEn: 'Prompt', multiple: true },
         ];
       }
       if (
@@ -85,9 +85,9 @@ export function getNodeInputPorts(nodeType: NodeType, mode?: string): PortSpec[]
         normalizedMode === 'v2v'
       ) {
         return [
-          { id: 'video', channel: 'video', labelZh: '参考视频', labelEn: 'Reference video' },
-          { id: 'ref_image', channel: 'image', labelZh: '风格参考图', labelEn: 'Style Reference', multiple: true },
-          { id: 'prompt', channel: 'text', labelZh: '提示词', labelEn: 'Prompt', multiple: true },
+          { id: 'video', channel: 'video', labelVi: 'Video tham chiếu', labelEn: 'Reference video' },
+          { id: 'ref_image', channel: 'image', labelVi: 'Ảnh tham chiếu phong cách', labelEn: 'Style Reference', multiple: true },
+          { id: 'prompt', channel: 'text', labelVi: 'Câu lệnh', labelEn: 'Prompt', multiple: true },
         ];
       }
       if (
@@ -97,8 +97,8 @@ export function getNodeInputPorts(nodeType: NodeType, mode?: string): PortSpec[]
         normalizedMode === 'video_extend'
       ) {
         return [
-          { id: 'video', channel: 'video', labelZh: '源视频', labelEn: 'Source Video' },
-          { id: 'prompt', channel: 'text', labelZh: '提示词', labelEn: 'Prompt', multiple: true },
+          { id: 'video', channel: 'video', labelVi: 'Video nguồn', labelEn: 'Source Video' },
+          { id: 'prompt', channel: 'text', labelVi: 'Câu lệnh', labelEn: 'Prompt', multiple: true },
         ];
       }
       if (
@@ -107,33 +107,33 @@ export function getNodeInputPorts(nodeType: NodeType, mode?: string): PortSpec[]
         normalizedMode === 'ref2v'
       ) {
         return [
-          { id: 'ref_image', channel: 'image', labelZh: '参考图', labelEn: 'Reference Image', multiple: true },
+          { id: 'ref_image', channel: 'image', labelVi: 'Ảnh tham chiếu', labelEn: 'Reference Image', multiple: true },
           { id: 'ref_video', channel: 'video', ...referenceLabels.video, multiple: true },
           { id: 'ref_audio', channel: 'audio', ...referenceLabels.audio, multiple: true },
-          { id: 'prompt', channel: 'text', labelZh: '提示词', labelEn: 'Prompt', multiple: true },
+          { id: 'prompt', channel: 'text', labelVi: 'Câu lệnh', labelEn: 'Prompt', multiple: true },
         ];
       }
       return [
-        { id: 'first_frame', channel: 'image', labelZh: '首帧', labelEn: 'First Frame' },
-        { id: 'ref_image', channel: 'image', labelZh: '参考图', labelEn: 'Reference Image', multiple: true },
-        { id: 'prompt', channel: 'text', labelZh: '提示词', labelEn: 'Prompt', multiple: true },
+        { id: 'first_frame', channel: 'image', labelVi: 'Khung đầu', labelEn: 'First Frame' },
+        { id: 'ref_image', channel: 'image', labelVi: 'Ảnh tham chiếu', labelEn: 'Reference Image', multiple: true },
+        { id: 'prompt', channel: 'text', labelVi: 'Câu lệnh', labelEn: 'Prompt', multiple: true },
       ];
     case 'audio':
       return [
-        { id: 'prompt', channel: 'text', labelZh: '台词/文本', labelEn: 'Script/Text', multiple: true },
-        { id: 'audio', channel: 'audio', labelZh: '参考音频', labelEn: 'Ref Audio', multiple: true },
-        { id: 'video', channel: 'video', labelZh: '参考视频', labelEn: 'Ref Video', multiple: true },
+        { id: 'prompt', channel: 'text', labelVi: 'Lời thoại/văn bản', labelEn: 'Script/Text', multiple: true },
+        { id: 'audio', channel: 'audio', labelVi: 'Âm thanh tham chiếu', labelEn: 'Ref Audio', multiple: true },
+        { id: 'video', channel: 'video', labelVi: 'Video tham chiếu', labelEn: 'Ref Video', multiple: true },
       ];
     case 'editor':
       return [
-        { id: 'video', channel: 'video', labelZh: '视频轨', labelEn: 'Video Clips', multiple: true },
-        { id: 'audio', channel: 'audio', labelZh: '音轨', labelEn: 'Audio Tracks', multiple: true },
-        { id: 'ref_image', channel: 'image', labelZh: '画面图', labelEn: 'Stills', multiple: true },
+        { id: 'video', channel: 'video', labelVi: 'Rãnh video', labelEn: 'Video Clips', multiple: true },
+        { id: 'audio', channel: 'audio', labelVi: 'Rãnh âm thanh', labelEn: 'Audio Tracks', multiple: true },
+        { id: 'ref_image', channel: 'image', labelVi: 'Ảnh tĩnh', labelEn: 'Stills', multiple: true },
       ];
     case 'stage3d':
       return [
-        { id: 'prompt', channel: 'text', labelZh: '场景指令', labelEn: 'Stage Brief', multiple: true },
-        { id: 'ref_image', channel: 'image', labelZh: '参考图', labelEn: 'Reference Image', multiple: true },
+        { id: 'prompt', channel: 'text', labelVi: 'Chỉ dẫn bối cảnh', labelEn: 'Stage Brief', multiple: true },
+        { id: 'ref_image', channel: 'image', labelVi: 'Ảnh tham chiếu', labelEn: 'Reference Image', multiple: true },
       ];
   }
 }
@@ -144,24 +144,24 @@ export function getNodeOutputPorts(nodeType: NodeType): PortSpec[] {
     case 'script':
     case 'director':
       return [
-        { id: 'out_text', channel: 'text', labelZh: '文本输出', labelEn: 'Text Output', multiple: true },
+        { id: 'out_text', channel: 'text', labelVi: 'Văn bản ra', labelEn: 'Text Output', multiple: true },
       ];
     case 'image':
       return [
-        { id: 'out_image', channel: 'image', labelZh: '图片输出', labelEn: 'Image Output', multiple: true },
+        { id: 'out_image', channel: 'image', labelVi: 'Ảnh ra', labelEn: 'Image Output', multiple: true },
       ];
     case 'stage3d':
       return [
-        { id: 'out_image', channel: 'image', labelZh: '机位画面', labelEn: 'Camera View', multiple: true },
+        { id: 'out_image', channel: 'image', labelVi: 'Hình từ máy quay', labelEn: 'Camera View', multiple: true },
       ];
     case 'video':
     case 'editor':
       return [
-        { id: 'out_video', channel: 'video', labelZh: '视频输出', labelEn: 'Video Output', multiple: true },
+        { id: 'out_video', channel: 'video', labelVi: 'Video ra', labelEn: 'Video Output', multiple: true },
       ];
     case 'audio':
       return [
-        { id: 'out_audio', channel: 'audio', labelZh: '音频输出', labelEn: 'Audio Output', multiple: true },
+        { id: 'out_audio', channel: 'audio', labelVi: 'Âm thanh ra', labelEn: 'Audio Output', multiple: true },
       ];
   }
 }

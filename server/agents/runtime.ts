@@ -924,8 +924,8 @@ function looksLikePendingUserQuestion(text: string): boolean {
       .map((line) => line.trim())
       .filter(Boolean)
       .at(-1) ?? '';
-  const cleaned = lastLine.replace(/[*_`~)"'」】\]]+$/g, '').trim();
-  return cleaned.endsWith('?') || cleaned.endsWith('？');
+  const cleaned = lastLine.replace(/[*_`~)"'\]]+$/g, '').trim();
+  return cleaned.endsWith('?');
 }
 
 function voiceFields(args: Record<string, unknown>): Partial<CanvasNode['data']> {
@@ -992,15 +992,15 @@ async function oneShotInvocation(bin: string, args: string[]) {
 
 function cliFailureSummary(agentId: string, diagnostic: string): string {
   if (agentId === 'dsh' && diagnostic === 'missing_credential') {
-    return `DeepSeek Harness 缺少凭据。请在启动 ${BRAND.displayName} 的环境中设置 DEEPSEEK_API_KEY，重启 ${BRAND.displayName} 后重试。`;
+    return `DeepSeek Harness has no credentials. Set DEEPSEEK_API_KEY in the environment that starts ${BRAND.displayName}, restart ${BRAND.displayName} and try again.`;
   }
   if (agentId === 'hermes' && /--toolsets/i.test(diagnostic)) {
-    return '请在 Hermes 的 config.yaml 中配置并启用 mcp_servers.opentv 后重试。';
+    return 'Configure and enable mcp_servers.opentv in the Hermes config.yaml, then try again.';
   }
   if (agentId === 'hermes') {
-    return 'Hermes 执行失败。请在终端运行 hermes setup 检查模型和登录配置，再用 hermes -z "hello" 验证。';
+    return 'Hermes failed. Run hermes setup in a terminal to check the model and login, then verify with hermes -z "hello".';
   }
-  return '本地 Agent 执行失败。请在终端检查 CLI 版本、登录状态和模型配置后重试。';
+  return 'The local agent failed. Check the CLI version, login state and model settings in a terminal, then try again.';
 }
 
 export function buildLocalCliInvocation(options: {
@@ -1469,7 +1469,7 @@ export class AgentRuntime {
           }
           return m;
         });
-        session.error = '服务重启或连接断开，上次执行已安全中断，可继续发送消息。';
+        session.error = 'The service restarted or the connection dropped. The last run was stopped safely; you can keep sending messages.';
         session.errorCode = 'PROCESS_EXITED';
         session.updatedAt = new Date().toISOString();
         dirty = true;
@@ -1612,7 +1612,7 @@ export class AgentRuntime {
       id,
       projectId,
       canvasId: resolvedCanvasId,
-      title: input.title || '新导演对话',
+      title: input.title || 'New director chat',
       agentId,
       modelId: input.modelId || (agentId === NATIVE_AGENT_ID
         ? defaults?.defaultModels?.text || ''
@@ -1704,7 +1704,7 @@ export class AgentRuntime {
       if (session.messages.length > 0) {
         const digest = summarizeConversationDigest(session.messages);
         session.engineSwitchHistory = digest
-          ? `此前由 ${session.agentId} 执行的对话摘要：\n${digest}`
+          ? `Summary of the earlier conversation run by ${session.agentId}:\n${digest}`
           : session.engineSwitchHistory;
         session.threadId = undefined;
       }
@@ -1870,7 +1870,7 @@ export class AgentRuntime {
             const excerpt = sliced.toString('utf8');
             const truncNote =
               buf.length > sliced.length
-                ? `\n[内容已截断：显示 ${sliced.length}/${buf.length} 字节，请直接读取 ${resolved} 获取完整内容]`
+                ? `\n[Content truncated: showing ${sliced.length}/${buf.length} bytes. Read ${resolved} for the full content]`
                 : '';
             contextLines.push(`\`\`\`\n${excerpt}${truncNote}\n\`\`\``);
           }
@@ -1890,13 +1890,13 @@ export class AgentRuntime {
       const targetId = found?.id ?? resolved;
       if (mod === 'text' || (mod === 'unknown' && targetId.startsWith('byok:'))) {
         if (textModelOverride && textModelOverride !== targetId) {
-          throw new AgentSettingsConflict('本轮指定了多个文本模型，请确认后发送。');
+          throw new AgentSettingsConflict('This turn names more than one text model. Please confirm and send again.');
         }
         textModelOverride = targetId;
       } else {
         preferredMediaModels.push(targetId);
       }
-      contextLines.push(`- 提及模型 @model:${label || clean} (${targetId}, modality=${mod})`);
+      contextLines.push(`- Mentioned model @model:${label || clean} (${targetId}, modality=${mod})`);
     };
 
     const recordEntityMention = (entityRef: string, label?: string) => {
@@ -1904,15 +1904,15 @@ export class AgentRuntime {
       if (entity) {
         if (seenEntities.has(entity.id)) return;
         seenEntities.add(entity.id);
-        const visual = entity.visualPrompt ? `，视觉描述=${entity.visualPrompt}` : '';
-        const refImg = entity.refAssetPath ? `，参考图=${entity.refAssetPath}` : '';
-        const voice = entity.voiceId ? `，音色=${entity.voiceId}` : '';
+        const visual = entity.visualPrompt ? `, visual description=${entity.visualPrompt}` : '';
+        const refImg = entity.refAssetPath ? `, reference image=${entity.refAssetPath}` : '';
+        const voice = entity.voiceId ? `, voice=${entity.voiceId}` : '';
         contextLines.push(
-          `- 提及角色/场景资产 @entity:${entity.id} [${entity.kind}] "${entity.name}": ${entity.description}${visual}${voice}${refImg}`,
+          `- Mentioned character/scene asset @entity:${entity.id} [${entity.kind}] "${entity.name}": ${entity.description}${visual}${voice}${refImg}`,
         );
       } else if (!seenEntities.has(entityRef)) {
         seenEntities.add(entityRef);
-        contextLines.push(`- 提及资产 @entity:${entityRef} "${label || entityRef}"`);
+        contextLines.push(`- Mentioned asset @entity:${entityRef} "${label || entityRef}"`);
       }
     };
 
@@ -1924,26 +1924,26 @@ export class AgentRuntime {
         if (node) {
           seenNodeIds.add(node.id);
           contextLines.push(
-            `- 提及节点 @node:${node.id} "${node.data.label}" (type=${node.type}, model=${node.data.model || 'auto'}, status=${node.data.status}, prompt=${(node.data.prompt || node.data.dialogueText || '').slice(0, 200)})`,
+            `- Mentioned node @node:${node.id} "${node.data.label}" (type=${node.type}, model=${node.data.model || 'auto'}, status=${node.data.status}, prompt=${(node.data.prompt || node.data.dialogueText || '').slice(0, 200)})`,
           );
         } else {
-          contextLines.push(`- 提及节点 @node:${m.id} (${m.label})`);
+          contextLines.push(`- Mentioned node @node:${m.id} (${m.label})`);
         }
       } else if (m.kind === 'entity') {
         recordEntityMention(m.id || m.value, m.label);
       } else if (m.kind === 'asset') {
         const rel = m.relativePath || m.value;
         if (rel && projectRoot) {
-          await appendFileContext(rel, { label: m.label, kind: 'asset' }, '提及媒体素材');
+          await appendFileContext(rel, { label: m.label, kind: 'asset' }, 'Mentioned media file');
         } else {
-          contextLines.push(`- 提及媒体素材 @asset:${m.label} (${m.value})`);
+          contextLines.push(`- Mentioned media file @asset:${m.label} (${m.value})`);
         }
       } else if (m.kind === 'file') {
         const rel = m.relativePath || m.value;
         if (rel && projectRoot) {
-          await appendFileContext(rel, { label: m.label, kind: 'file' }, '提及项目文件');
+          await appendFileContext(rel, { label: m.label, kind: 'file' }, 'Mentioned project file');
         } else {
-          contextLines.push(`- 提及项目文件 @file:${m.relativePath || m.value}`);
+          contextLines.push(`- Mentioned project file @file:${m.relativePath || m.value}`);
         }
       }
     }
@@ -1961,10 +1961,10 @@ export class AgentRuntime {
             height: att.height,
             durationSec: att.durationSec,
           },
-          '用户附件',
+          'User attachment',
         );
       } else {
-        contextLines.push(`- 用户附件 "${att.name}" (kind=${att.kind}, path=${att.relativePath})`);
+        contextLines.push(`- User attachment "${att.name}" (kind=${att.kind}, path=${att.relativePath})`);
       }
     }
 
@@ -1979,7 +1979,7 @@ export class AgentRuntime {
         if (node) {
           seenNodeIds.add(node.id);
           contextLines.push(
-            `- 提及节点 @node:${node.id} "${node.data.label}" (type=${node.type}, model=${node.data.model || 'auto'}, status=${node.data.status})`,
+            `- Mentioned node @node:${node.id} "${node.data.label}" (type=${node.type}, model=${node.data.model || 'auto'}, status=${node.data.status})`,
           );
         }
       }
@@ -1993,12 +1993,12 @@ export class AgentRuntime {
       const node = canvas?.nodes.find((n) => n.id === nodeId);
       if (node) {
         contextLines.push(
-          `- 当前画布选中节点 #${node.id} "${node.data.label}" (type=${node.type}, model=${node.data.model || 'auto'}, status=${node.data.status})`,
+          `- Selected canvas node #${node.id} "${node.data.label}" (type=${node.type}, model=${node.data.model || 'auto'}, status=${node.data.status})`,
         );
       }
     }
 
-    for (const match of content.matchAll(/@(asset|file):([^\s,，。；;]+)/gi)) {
+    for (const match of content.matchAll(/@(asset|file):([^\s,;]+)/gi)) {
       if (!mentions.some((m) => m.kind === match[1] && m.id === match[2])) {
         contextLines.push(`- @${match[1]}:${match[2]}`);
       }
@@ -2017,56 +2017,56 @@ export class AgentRuntime {
       : await this.buildChannelModelGuidance(toolMode, false);
     const modeHint =
       mode === 'plan'
-        ? '当前为【方案规划模式】：请先调用 `update_plan` 制定清晰的分步骤制作计划，再用简洁的 Markdown 和一个结构化 `opentv-choice-card` 选择卡逐步引导用户确认方向，暂不直接修改画布或生成高费用媒体。'
+        ? 'You are in PLAN mode: first call `update_plan` with clear production steps, then guide the user to confirm the direction with concise Markdown and one structured `opentv-choice-card`. Do not change the canvas or generate costly media yet.'
         : mode === 'canvas-only'
-          ? '当前为【仅搭建画布模式】：先调用 `update_plan` 拆解步骤，再创建并连接节点、写入提示词和人物设定，不要触发耗费积分的云端视频/图片生成执行。'
-          : '当前为【全自动执行模式】：对于多步骤创作任务，请先调用 `update_plan` 拆解清晰步骤并在每阶段更新进度，然后按步骤分析剧本、创建或修改节点、建立连接，并调用 `run_node` / `run_workflow` / `stitch_video_clips` 端到端产出成片。';
+          ? 'You are in BUILD-CANVAS-ONLY mode: call `update_plan` to break down the steps, then create and connect nodes and write prompts and characters. Do not start credit-consuming cloud video or image generation.'
+          : 'You are in FULL-AUTO mode: for multi-step creative work, call `update_plan` first and update progress at each stage, then analyse the script, create or edit nodes, connect them, and call `run_node` / `run_workflow` / `stitch_video_clips` to deliver a finished film end to end.';
 
-    const choiceHint = `如果需要向用户确认制作方向（画风/比例/模型/分镜数量/配音方案），请先用 1 句简短引语说明，并在回复末尾输出**唯一一个**交互式选择卡（建议 1–3 组、每组 2–4 个选项、每组预选 1 个推荐默认项，UI 会按步骤引导用户逐项确认）：
+    const choiceHint = `If you need the user to confirm a direction (art style, ratio, model, shot count, voice plan), give one short lead sentence and end the reply with exactly ONE interactive choice card (1-3 groups, 2-4 options each, one recommended default preselected per group; the UI walks the user through them). Write every visible string in the user's language:
 \`\`\`opentv-choice-card
 {
-  "title": "确认短片创作方向",
-  "subtitle": "可按步骤微调，或直接按推荐方案开始",
-  "defaultActionLabel": "按推荐默认开始",
-  "confirmActionLabel": "确认并开始",
+  "title": "Confirm the short film direction",
+  "subtitle": "Adjust step by step, or start with the recommendation",
+  "defaultActionLabel": "Start with the defaults",
+  "confirmActionLabel": "Confirm and start",
   "groups": [
     {
       "id": "style",
-      "label": "画面风格偏好",
+      "label": "Visual style",
       "selectionMode": "single",
       "defaultOptionIds": ["cyber"],
       "options": [
-        { "id": "cyber", "label": "赛博古风霓虹", "description": "高对比霓虹夜景，适合大唐朋克质感" },
-        { "id": "ink", "label": "水墨国风写意", "description": "青绿山水笔触与飘逸镜头" }
+        { "id": "cyber", "label": "Neon cyber historical", "description": "High-contrast neon nights, Tang-dynasty punk" },
+        { "id": "ink", "label": "Ink painting", "description": "Blue-green landscape brushwork and flowing camera" }
       ]
     }
   ]
 }
 \`\`\``;
 
-    const systemPrompt = `你是 ${BRAND.displayName} Super Agent（AI 短片、漫剧与创意视频导演系统）。
+    const systemPrompt = `You are the ${BRAND.displayName} Super Agent (an AI director for short films, motion comics and creative video). Reply in the language of the user's message; if unclear, reply in Vietnamese.
 ${TURN_GUIDANCE}
 ${modeHint}
-按需读取项目或具体节点详情。
+Read project or node details only as needed.
 
-模型渠道路由规范:
+Model routing rules:
 ${channelModelGuidance}
-用户明确指定的模型和渠道优先。新建节点时，优先使用列表中符合任务要求且可用的 isUserDefault: true 模型。列表顺序不代表推荐程度。遇到精简列表时，用 query 查询目标模型的参数再判断兼容性。
+A model and channel the user names take priority. For new nodes, prefer an available model marked isUserDefault: true that fits the task. List order is not a recommendation. With a shortened list, query the target model's parameters before judging compatibility.
 
-执行与排版规范:
-- 分别传入 providerId 和目录中的原始 model ID，不要拼接供应商前缀。若工具返回 blockedNodes，请说明缺少的能力并提示选择可用模型。
-- 配音只能使用指定渠道可用的 TEXT-TO-SPEECH 模型。若没有，保留 providerId 和台词，留空 model 并告诉用户缺少 TTS 能力，不要自行改用其他渠道。
-- 修改画布或读取项目信息优先调用对应的 ${BRAND.displayName} 工具（\`get_project_snapshot\` / \`update_plan\` / \`create_canvas_node\` / \`update_canvas_node\` / \`connect_nodes\` / \`batch_build_workflow\` / \`create_story_entity\` / \`run_node\` / \`run_workflow\` / \`stitch_video_clips\`）。
-- 搭建多节点工作流时，请在同一轮直接调用 \`batch_build_workflow\`（节点超过 6 个或单条提示词较长时，优先按阶段拆成 2 次精简调用）或 \`create_canvas_node\` + \`connect_nodes\`，不要仅输出“现在开始搭建工作流”之类的过渡文字就结束回复。
-- 执行多步任务时，先调用 \`update_plan\` 拆解清晰步骤并在推进时更新状态（\`pending\` → \`in_progress\` → \`completed\`），让用户实时看到每一步进展；关键阶段之间可用 1–2 句简短进度说明衔接。
-- 回复请使用规范 Markdown（清晰的标题层级、简洁列表、标准 GFM 表格与代码块），避免长段堆砌。
-- 面向创作者沟通规范：严禁在给用户的回复中暴露原始 HTTP 状态码（如 HTTP 429 / 409 / 500）、内部错误码（如 video_concurrency_limit_exceeded）、原始 JSON 工具返回、底层限流/并发/重试/串行调度细节、内部节点 ID 或内部文件路径（如 assets/...）。
-- 遇到并发排队、自动重试或临时限流时，改用自然、克制的创作者语言同步进度（例如：「已完成 2/6 个视频镜头，其余 4 个镜头正在依次排队生成中」）。
-- 真正需要用户介入的问题（如余额不足、内容审核未通过、参数缺失）仅给出清晰的中文原因与下一步操作指引，不暴露技术堆栈或原始报错 JSON。
-- 若需保存剧本或文本内容，可调用 \`write_canvas_file\` 写入项目文件，并在回复中以文档名称向用户说明，不裸露内部存储路径。
+Execution and formatting rules:
+- Pass providerId and the catalog's original model ID separately; do not add a provider prefix. If a tool returns blockedNodes, explain the missing capability and ask the user to pick an available model.
+- Voiceovers may only use a TEXT-TO-SPEECH model available on the chosen channel. If there is none, keep providerId and the lines, leave model empty and tell the user TTS is missing; do not switch channels yourself.
+- To change the canvas or read project information, prefer the matching ${BRAND.displayName} tools (\`get_project_snapshot\` / \`update_plan\` / \`create_canvas_node\` / \`update_canvas_node\` / \`connect_nodes\` / \`batch_build_workflow\` / \`create_story_entity\` / \`run_node\` / \`run_workflow\` / \`stitch_video_clips\`).
+- When building a multi-node workflow, call \`batch_build_workflow\` in the same turn (with more than 6 nodes or long prompts, prefer two smaller calls by stage) or \`create_canvas_node\` + \`connect_nodes\`; never end a reply with only "building the workflow now".
+- For multi-step work, call \`update_plan\` first and update statuses as you go (\`pending\` → \`in_progress\` → \`completed\`) so the user sees progress; bridge key stages with a 1-2 sentence note.
+- Reply in clean Markdown (clear headings, short lists, GFM tables and code blocks) and avoid long walls of text.
+- Speaking to creators: never expose raw HTTP status codes (such as HTTP 429 / 409 / 500), internal error codes (such as video_concurrency_limit_exceeded), raw JSON tool results, rate-limit/concurrency/retry/serialisation details, internal node IDs or internal file paths (such as assets/...).
+- On queueing, automatic retry or temporary throttling, report progress in natural, calm language (for example: "2 of 6 shots are done; the other 4 are queued").
+- For problems that truly need the user (low balance, content moderation, missing parameters), give only the plain reason and the next step, without technical stacks or raw error JSON.
+- To save a script or text, call \`write_canvas_file\` and refer to it by document name, never by internal storage path.
 ${choiceHint}
 
-请在完成步骤后用镜头或节点名称简明汇报实际产出与下一步建议。`;
+After the steps, report the actual output by shot or node name, with a suggested next step.`;
 
     if (!adaptation) return systemPrompt;
     const sop = loadCreativeSopBundle();
@@ -2306,9 +2306,9 @@ ${choiceHint}
         updatedAt: now,
         label: approved
           ? alwaysAllow
-            ? '已设为自动执行，继续推进'
-            : '已确认，正在执行该步骤'
-          : decision === 'expired' ? '等待确认超时' : '已拒绝此步骤',
+            ? 'Set to run automatically, continuing'
+            : 'Confirmed, running this step'
+          : decision === 'expired' ? 'Confirmation timed out' : 'You declined this step',
       };
     }
     session.updatedAt = new Date().toISOString();
@@ -2516,7 +2516,7 @@ ${choiceHint}
           imageInputCount: 0,
         });
         const nodeData: Partial<CanvasNode['data']> = {
-          label: String(args.title || `${type.toUpperCase()} 节点`),
+          label: String(args.title || `${type.toUpperCase()} node`),
           prompt: typeof args.prompt === 'string' ? args.prompt : '',
           dialogueText: typeof args.dialogueText === 'string' ? args.dialogueText : undefined,
           ...(type === 'audio' ? voiceFields(args) : {}),
@@ -2683,7 +2683,7 @@ ${choiceHint}
       case 'create_story_entity': {
         const entity: StoryEntity = {
           id: `ent-${randomUUID().slice(0, 6)}`,
-          name: String(args.name || '未命名设定'),
+          name: String(args.name || 'Untitled setting'),
           kind: (args.kind === 'scene' || args.kind === 'prop' ? args.kind : 'character') as StoryEntity['kind'],
           description: String(args.description || ''),
           visualPrompt: String(args.visualPrompt || args.description || ''),
@@ -2774,7 +2774,7 @@ ${choiceHint}
         const root = await canonicalProjectRoot(projectDir);
         for (const item of [...clips, ...(audioTracks ?? [])]) {
           const rel = path.relative(projectDir, item.path).split(path.sep).join('/');
-          if (!rel.startsWith('assets/')) throw Error('请先把文件拖进对话。');
+          if (!rel.startsWith('assets/')) throw Error('Drag the file into the chat first.');
           await checkProjectPath(root, rel);
           item.path = path.join(root, rel);
         }
@@ -2848,8 +2848,8 @@ ${choiceHint}
         if (piOverwriteApproved === false && existed) throw Error('File appeared after the write check. Retry the edit.');
         if (piOverwriteApproved === undefined && (existed || session.permissionMode === 'on-request') &&
             !this.grants.get(key)?.has(tool) &&
-            !await this.requestApproval(session.id, projectId, 'file', existed ? '确认覆盖已有文件？' : '确认写入文件？', rel, tool)) {
-          throw Error('用户取消了该操作');
+            !await this.requestApproval(session.id, projectId, 'file', existed ? 'Overwrite the existing file?' : 'Write the file?', rel, tool)) {
+          throw Error('The user cancelled this action');
         }
         this.activeRuns.get(key)?.abortController.signal.throwIfAborted();
         if (await canvasScriptPath(projectDir, rel) !== resolved) throw Error('Project path changed.');
@@ -2884,7 +2884,7 @@ ${choiceHint}
         const models = await listNativeModels(this.providers, args);
         const providerId = typeof args.providerId === 'string' ? args.providerId : undefined;
         if (providerId && args.modality === 'audio' && !models.length && !args.query) {
-          return { result: { models: [], reason: `Provider "${providerId}" 没有可用的 TTS 模型，请先确认配音渠道。` } };
+          return { result: { models: [], reason: `Provider "${providerId}" has no available TTS model. Confirm the voiceover channel first.` } };
         }
         return { result: models };
       }
@@ -3442,7 +3442,7 @@ ${choiceHint}
       }
       case 'import_asset': {
         if (!args.assetRelativePath || args.sourcePath) {
-          throw Error('Unsupported sourcePath. 请把普通素材拖进对话，或在本轮点名要导入的完整文件路径。');
+          throw Error('Unsupported sourcePath. Drag ordinary files into the chat, or name the full path of the file to import in this turn.');
         }
         const { importProjectAssetAndAttach } = await import('../mcp/tools.ts');
         const result = await importProjectAssetAndAttach({
@@ -3492,8 +3492,8 @@ ${choiceHint}
     // tool can retrieve the current catalog when an explicit choice is needed.
     if (!includeExamples) {
       const active = accountStatus?.signedIn && accountStatus.mode === 'opendesign'
-        ? '默认渠道为 OpenDesign 订阅。' : '';
-      return active + '指定模型前用 ' + listTool + ` 核对 available: true 和价格。未指定时可省略 model，由 ${BRAND.displayName} 按可用渠道和节点模式绑定。用户指定的模型或渠道不可用时先询问，禁止自行替换。`;
+        ? 'The default channel is the OpenDesign subscription.' : '';
+      return active + 'Before naming a model, use ' + listTool + ` to check available: true and the price. If none is named you may omit model and ${BRAND.displayName} binds one by channel and node mode. If the model or channel the user named is unavailable, ask first; never substitute.`;
     }
 
     const usable = models.filter(isModelAvailable);
@@ -3581,7 +3581,7 @@ ${choiceHint}
 
     for (let step = 0; step < MAX_NATIVE_AGENT_STEPS; step++) {
       abortSignal.throwIfAborted();
-      await callbacks.onStatus('thinking', step === 0 ? '正在思考规划…' : `正在分析并推进第 ${step + 1} 轮…`);
+      await callbacks.onStatus('thinking', step === 0 ? 'Planning…' : `Working through round ${step + 1}…`);
 
       const stepMsgId = `msg-native-${randomUUID().slice(0, 8)}`;
       const stepReasoningId = `reasoning-native-${randomUUID().slice(0, 8)}`;
@@ -3615,7 +3615,7 @@ ${choiceHint}
           if (!delta) return;
           if (reasoningStartedAt === null) {
             reasoningStartedAt = Date.now();
-            await callbacks.onStatus('thinking', '正在深入思考…');
+            await callbacks.onStatus('thinking', 'Thinking it through…');
           }
           streamedReasoning += delta;
           await callbacks.onReasoningDelta(stepReasoningId, delta);
@@ -3624,7 +3624,7 @@ ${choiceHint}
           if (!delta) return;
           await finalizeReasoningIfNeeded();
           if (!streamedContent) {
-            await callbacks.onStatus('streaming', '正在撰写回复…');
+            await callbacks.onStatus('streaming', 'Writing the reply…');
           }
           streamedContent += delta;
           emitEvent({
@@ -3814,7 +3814,7 @@ ${choiceHint}
           const finishedAt = Date.now();
           const summaryStr =
             ok && finishedNodeId
-              ? `节点 ${finishedNodeId}`
+              ? `Node ${finishedNodeId}`
               : ok && finishedFileOps?.[0]?.path
                 ? finishedFileOps[0].path
                 : !ok && toolResult && typeof (toolResult as any).error === 'string'
@@ -3860,14 +3860,14 @@ ${choiceHint}
           continuation.push({
             role: 'user',
             content:
-              '上一步输出达到长度上限被截断，导致后续工具调用未发出。请不要重复前文，直接调用工具继续完成当前步骤（如果工作流节点较多，请拆分为两次较精简的 batch_build_workflow 或使用 create_canvas_node + connect_nodes）。',
+              'The previous output hit the length limit and was cut off before the tool calls were sent. Do not repeat earlier text; call tools directly to finish this step (with many workflow nodes, split into two smaller batch_build_workflow calls or use create_canvas_node + connect_nodes).',
           });
           continue;
         }
         finalMsgId = stepMsgId;
         finalAssistantText = fullStepContent
-          ? `${fullStepContent}\n\n（注：输出达到模型单次长度上限被截断，请回复「继续」以接着完成剩余工作流搭建。）`
-          : '输出达到模型单次长度上限被截断，请回复「继续」以接着完成工作流搭建。';
+          ? `${fullStepContent}\n\n(The output hit the model's length limit and was cut off. Reply “continue” to finish building the workflow.)`
+          : 'The output hit the model\'s length limit and was cut off. Reply “continue” to finish building the workflow.';
         completedNormally = true;
         break;
       }
@@ -3891,7 +3891,7 @@ ${choiceHint}
         continuation.push({
           role: 'user',
           content:
-            '当前计划仍有未完成步骤且画布尚未生成工作流节点。请直接调用工具（优先 batch_build_workflow 或 create_canvas_node + connect_nodes）把画布工作流搭建完成并继续执行；若需要用户确认方向，请直接提问或输出 opentv-choice-card。',
+            'The plan still has unfinished steps and the canvas has no workflow nodes yet. Call tools directly (prefer batch_build_workflow or create_canvas_node + connect_nodes) to finish building the canvas and keep going; if the user must confirm a direction, ask or output an opentv-choice-card.',
         });
         continue;
       }
@@ -3903,11 +3903,11 @@ ${choiceHint}
     }
 
     abortSignal.throwIfAborted();
-    await callbacks.onStatus('streaming', '正在整理回复…');
+    await callbacks.onStatus('streaming', 'Preparing the reply…');
     const text = finalAssistantText.trim()
       ? finalAssistantText
       : await progress.fallback(projectDir, !completedNormally ? MAX_NATIVE_AGENT_STEPS : undefined);
-    await callbacks.onMessageComplete(finalMsgId, text || '已完成当前任务。', 'final_answer');
+    await callbacks.onMessageComplete(finalMsgId, text || 'The task is done.', 'final_answer');
   }
 
   private buildMcpServersForAcp(mcpUrl: string): AcpMcpServerEntry[] {
@@ -3936,7 +3936,7 @@ ${choiceHint}
     const selectedAgent = async () => (await discoverLocalAgents(this.autoDetect() ? {} : { only: canonicalAgentId }))
       .find(agent => agent.id === canonicalAgentId);
     if (!bin) {
-      const message = `未检测到本地 CLI "${canonicalAgentId}"，请确认已安装并在 PATH 中，或切换为 ${BRAND.displayName} 原生智能体。`;
+      const message = `Local CLI "${canonicalAgentId}" was not found. Check that it is installed and on PATH, or switch to the built-in ${BRAND.displayName} agent.`;
       throw canonicalAgentId === 'dsh' ? dshFailure('cli_unavailable', message) : new Error(message);
     }
     const agentDef = getBuiltinAgentDef(canonicalAgentId);
@@ -3998,7 +3998,7 @@ ${choiceHint}
         await callbacks.onModelResolved?.(switchedModel);
       } else if (effectiveNonDefaultModel && agentInfo?.models.length &&
           !agentInfo.models.includes(effectiveNonDefaultModel)) {
-        const message = '当前 Agent 的模型列表已更新，请确认所选模型后重新发送。';
+        const message = 'This agent\'s model list changed. Check the selected model and send again.';
         throw canonicalAgentId === 'dsh' ? dshFailure('config_error', message) : new Error(message);
       }
       const { args, env } = buildLocalCliInvocation({
@@ -4258,10 +4258,10 @@ ${choiceHint}
         session.state = 'failed';
         session.errorCode = 'QUEUE_BLOCKED';
         session.error = error instanceof CanvasRevisionConflictError || error instanceof StaleAgentSelectionError
-          ? '画布或选中节点已变更，排队消息已保留。请检查画布后重新选择目标并发送。'
+          ? 'The canvas or selected node changed; the queued message was kept. Check the canvas, pick the target again and send.'
           : error instanceof AgentSettingsConflict || error instanceof AgentImportError
-            ? '排队消息已保留。' + error.message
-            : '无法发送排队消息。消息已保留，请检查目标画布后重试。';
+            ? 'The queued message was kept. ' + error.message
+            : 'Could not send the queued message. It was kept; check the target canvas and try again.';
         session.updatedAt = new Date().toISOString();
         await this.saveSession(session);
         this.emitSessionSnapshot(session, true);
@@ -4297,7 +4297,7 @@ ${choiceHint}
     const key = runKey(projectId, id);
     if (this.closing || this.deleting.has(key)) throw new TurnInProgressError('Agent session is closing');
     if (this.selecting.has(key)) throw new SessionProviderMismatchError();
-    if (this.preparing.has(key)) throw new AgentSettingsConflict('对话正在保存或压缩，请稍后重试。');
+    if (this.preparing.has(key)) throw new AgentSettingsConflict('The chat is being saved or compacted. Try again shortly.');
     const pending = Promise.withResolvers<void>();
     this.preparing.set(key, pending.promise);
     try {
@@ -4554,7 +4554,7 @@ ${choiceHint}
 
   private reportQueueSaveFailure(session: AgentSession) {
     emitEvent({ type: 'agent:error', projectId: session.projectId, sessionId: session.id, canvasId: session.canvasId,
-      payload: { error: '排队消息状态保存失败，请重新打开对话后检查队列。' } });
+      payload: { error: 'Could not save the queued message state. Reopen the chat and check the queue.' } });
   }
 
   private async consumeStagePrompt(canvas: CanvasDocument, input: SendAgentMessageInput, guard: TurnGuard) {
@@ -4647,7 +4647,7 @@ ${choiceHint}
     if (session.mode !== 'auto' && input.mode === 'auto' && input.explicitSettings?.mode !== 'auto') {
       const project = await this.projectStore.getProject(projectId);
       if (project.canvases.some(ref => ref.id === canvas.id && ref.agentSourceCanvasId)) {
-        throw new AgentSettingsConflict('Confirm Full mode before generating. 请先确认开启完整执行。');
+        throw new AgentSettingsConflict('Confirm Full mode before generating.');
       }
     }
     if (input.mode) session.mode = input.mode;
@@ -4673,7 +4673,7 @@ ${choiceHint}
     const effectiveContent =
       input.content.trim() ||
       (input.attachments?.length
-        ? `请查看并处理我附带的文件（${input.attachments.map((a) => a.name).join('、')}）。`
+        ? `Please look at and handle the files I attached (${input.attachments.map((a) => a.name).join(', ')}).`
         : '');
     const userMsg: AgentMessage = {
       id: `msg-${randomUUID().slice(0, 8)}`, role: 'user', content: effectiveContent,
@@ -4696,11 +4696,11 @@ ${choiceHint}
     const switchedModel = native ? undefined : await readSwitchedAgentModel(session.agentId);
     const chosenModel = input.explicitSettings?.modelId;
     if (chosenModel && chosenModel !== 'default' && switchedModel && switchedModel !== chosenModel) {
-      throw new AgentSettingsConflict('本机 Agent 已切换到其他模型，请核对模型选择后再发送。');
+      throw new AgentSettingsConflict('The local agent switched to another model. Check the model choice and send again.');
     }
     if (native && chosenModel && chosenModel !== 'default' && resolved.textModelOverride
       && chosenModel !== resolved.textModelOverride) {
-      throw new AgentSettingsConflict('本轮 @ 引用和菜单指定的文本模型不同，请统一后发送。');
+      throw new AgentSettingsConflict('The @ mention and the menu name different text models. Make them match and send again.');
     }
     if (resolved.textModelOverride) {
       checkSessionProvider(session, { ...input, modelId: resolved.textModelOverride });
@@ -4812,7 +4812,7 @@ ${choiceHint}
     session.messages.push(userMsg);
     session.localDraft = undefined;
 
-    if (!session.titleCustomized && (session.title === '新导演对话' || session.title === 'New Session')) {
+    if (!session.titleCustomized && (session.title === 'New director chat' || session.title === 'New Session')) {
       session.title = effectiveContent.replace(/\s+/g, ' ').trim().slice(0, 42) || session.title;
     }
 
@@ -4826,7 +4826,7 @@ ${choiceHint}
       startedAt: turnStartedAt,
       updatedAt: turnStartedAt,
       phase: 'connecting',
-      label: session.agentId === NATIVE_AGENT_ID ? `${BRAND.displayName} 智能体思考中` : `${session.agentId} 准备中`,
+      label: session.agentId === NATIVE_AGENT_ID ? `${BRAND.displayName} agent is thinking` : `${session.agentId} is getting ready`,
       plan: [],
     };
     session.updatedAt = new Date().toISOString();
@@ -5331,7 +5331,7 @@ ${choiceHint}
       const billing = error instanceof LinkError || error instanceof AgentTurnError ? error.billing : undefined;
       const message = error instanceof Error ? error.message : String(error);
       const code = aborted ? 'ABORTED' : failure.code === 'not_signed_in' ? 'AUTH_ERROR' : classifyAgentErrorCode(message);
-      session.error = aborted ? '已手动停止当前生成' : message;
+      session.error = aborted ? 'You stopped the generation' : message;
       session.errorCode = code;
       if (native || (agentId === 'dsh' && error instanceof AgentTurnError)) session.turnError = {
         code: aborted ? 'aborted' : billing?.code ?? failure.code, message: session.error,
@@ -5451,7 +5451,7 @@ ${choiceHint}
     }
 
     session.state = 'cancelled';
-    session.error = '已手动停止当前生成';
+    session.error = 'You stopped the generation';
     session.errorCode = 'ABORTED';
     session.billing = undefined;
     session.turnActivity = undefined;
@@ -5486,7 +5486,7 @@ ${choiceHint}
 
   async compactSession(projectId: string, sessionId: string): Promise<AgentSession | null> {
     return this.withSessionEdit(projectId, sessionId, async key => {
-      if (this.activeRuns.has(runKey(projectId, key))) throw new AgentSettingsConflict('请等当前任务结束后再压缩对话。');
+      if (this.activeRuns.has(runKey(projectId, key))) throw new AgentSettingsConflict('Wait for the current task to finish before compacting the chat.');
       const session = await this.getSession(projectId, key);
       return session ? this.compactHistory(session) : null;
     });
@@ -5517,7 +5517,7 @@ ${choiceHint}
             {
               role: 'system',
               content:
-                '将以下对话整理为简洁精炼的中文上下文摘要（保留项目角色、节点ID、文件路径、已作出的决定和待完成事项），不超过400字。',
+                'Summarise the conversation below into a concise context summary (keep project characters, node IDs, file paths, decisions made and open items), in at most 250 words, in the language of the conversation.',
             },
             { role: 'user', content: `${existingDigest}${newDigest}` },
           ],
@@ -5527,7 +5527,7 @@ ${choiceHint}
         newDigest = `${existingDigest}${newDigest}`.slice(-2400);
       }
     } else {
-      newDigest = existingDigest.trim() || '当前 Agent 与画布暂无可用的历史上下文。';
+      newDigest = existingDigest.trim() || 'The current agent and canvas have no usable history yet.';
     }
 
     session.compactedSummary = newDigest;
@@ -5544,7 +5544,7 @@ ${choiceHint}
       {
         id: `msg-compact-${randomUUID().slice(0, 6)}`,
         role: 'system',
-        content: `上下文已压缩（保留关键设定与最近对话）：\n${newDigest}`,
+        content: `Context compacted (key settings and recent messages kept):\n${newDigest}`,
         createdAt: new Date().toISOString(),
         status: 'completed',
       },
@@ -5641,7 +5641,7 @@ ${choiceHint}
     const truncated = raw.length > MAX_BYTES;
     return {
       path: path.relative(projectDir, resolved).replace(/\\/g, '/'),
-      content: truncated ? `${raw.slice(0, MAX_BYTES)}\n... (文件过大，已截断)` : raw,
+      content: truncated ? `${raw.slice(0, MAX_BYTES)}\n... (file too large, truncated)` : raw,
       size: info.size,
       truncated,
     };

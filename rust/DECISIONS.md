@@ -51,4 +51,10 @@ Consequences: each is smaller than the original's; the differences are listed in
 Status: accepted (2026-12-22)
 Context: the server writes drama adaptations with the vendor account only, which ADR-004 removes.
 Decision: `rust/desktop/sidecar.mjs` replaces `ProviderService.generateAdaptationText` with `generateText`, so the user's default text model is used. The original server code is unchanged.
-Consequences: quality depends on that model; the prompts were tuned for other models and are in Chinese. The override must move into the Rust server when it is ported.
+Consequences: quality depends on that model; the prompts were tuned for other models. The override must move into the Rust server when it is ported.
+
+## ADR-010: Vietnamese and English only, and no upstream web or Electron app
+Status: accepted (2026-12-22)
+Context: this fork serves Vietnamese and English users and ships only the Rust client.
+Decision: remove the React web UI, the Electron app, their tests, docs, sample projects, the macOS voice companion and every other language. Server messages with no language switch are in English.
+Consequences: merging later upstream changes is hard, and porting a removed feature means reading it in `nexu-io/opentv`.

@@ -1021,7 +1021,7 @@ export async function assertValidMediaInputs(
 ): Promise<void> {
   const diagnostics = await validateMediaInputs(items, options);
   if (diagnostics.length === 0) return;
-  const { code, message } = formatMediaInputDiagnostics(diagnostics, options.locale ?? 'zh-CN');
+  const { code, message } = formatMediaInputDiagnostics(diagnostics, options.locale ?? 'en-US');
   throw new NodeValidationError(message, code);
 }
 
@@ -1033,7 +1033,7 @@ async function validateMediaBuffer(
 ): Promise<void> {
   const invalid = (reason: MediaInputInvalidReason) => {
     const { code, message } = formatMediaInputDiagnostics(
-      [{ relativePath: label, name: label, kind, reason, sizeBytes: buffer.length }], options.locale ?? 'zh-CN',
+      [{ relativePath: label, name: label, kind, reason, sizeBytes: buffer.length }], options.locale ?? 'en-US',
     );
     return new NodeValidationError(message, code);
   };
@@ -1066,7 +1066,7 @@ export async function validateProviderMediaInput(
     const fallbackLabel = options.label?.trim() || kind;
     const { code, message } = formatMediaInputDiagnostics(
       [{ relativePath: fallbackLabel, name: fallbackLabel, kind, reason: 'empty', sizeBytes: 0 }],
-      options.locale ?? 'zh-CN',
+      options.locale ?? 'en-US',
     );
     throw new NodeValidationError(message, code);
   }
@@ -1084,7 +1084,7 @@ export async function validateProviderMediaInput(
       const fallbackLabel = options.label?.trim() || kind;
       const { code, message } = formatMediaInputDiagnostics(
         [{ relativePath: fallbackLabel, name: fallbackLabel, kind, reason: 'corrupt' }],
-        options.locale ?? 'zh-CN',
+        options.locale ?? 'en-US',
       );
       throw new NodeValidationError(message, code);
     }

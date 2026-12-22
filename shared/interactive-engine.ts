@@ -595,7 +595,7 @@ export function parseScriptToStory(input: {
   }
   let inChoices = false;
   let paragraph = false;
-  const heading = /^(?:#{2,3}\s*(.+)|((?:第[一二三四五六七八九十百零〇\d]+[幕场章]|场景|scene\b|act\b).*))$/i;
+  const heading = /^(?:#{2,3}\s*(.+)|((?:(?:màn|cảnh|hồi|chương)\s*\d+|scene\b|act\b).*))$/i;
   const lines = scriptText.split(/\r?\n/).map(line => line.trim());
   const structured = lines.some(line => heading.test(line));
   for (const line of lines) {
@@ -607,7 +607,7 @@ export function parseScriptToStory(input: {
       paragraph = inChoices = false;
       continue;
     }
-    const marker = /^\s*[[【](?:选项|选择|choices?|options?)[\]】]\s*[:：]?\s*/i;
+    const marker = /^\s*\[\s*(?:lựa chọn|choices?|options?)\]\s*:?\s*/i;
     if (marker.test(line)) inChoices = true;
     const content = line.replace(marker, '');
     if (!content) continue;
@@ -627,10 +627,10 @@ export function parseScriptToStory(input: {
   const aliases = new Map<string, number>();
   function indexScene(name: string, index: number) {
     aliases.set(name.toLowerCase(), index);
-    const prefix = name.match(/^(?:第[一二三四五六七八九十百零〇\d]+[幕场章]|(?:场景|(?:scene|act)\b)\s*[\d一二三四五六七八九十]*)/i)?.[0];
+    const prefix = name.match(/^(?:(?:màn|cảnh|hồi|chương|scene|act)(?=\s|\d)\s*\d*)/i)?.[0];
     if (!prefix) return;
     aliases.set(prefix.trim().toLowerCase(), index);
-    const short = name.slice(prefix.length).replace(/^\s*[：:.-]?\s*/, '');
+    const short = name.slice(prefix.length).replace(/^\s*[:.-]?\s*/, '');
     if (short) aliases.set(short.toLowerCase(), index);
   }
   if (!scenes.some(scene => scene.choices.length)) {
@@ -655,7 +655,7 @@ export function parseScriptToStory(input: {
   const nodes = scenes.map((scene, index): StoryNode => {
     const id = idAt(index);
     const options = choices[index] ?? [];
-    const ending = !options.length && (index === scenes.length - 1 || targets.has(index) && (targets.has(index + 1) || /结局|ending/i.test(scene.title)));
+    const ending = !options.length && (index === scenes.length - 1 || targets.has(index) && (targets.has(index + 1) || /kết thúc|kết cục|ending/i.test(scene.title)));
     const dialogue = scene.lines.join('\n');
     return {
       id, title: scene.title, code: `S${String(index + 1).padStart(2, '0')}`, dialogue, summary: dialogue.slice(0, 100),

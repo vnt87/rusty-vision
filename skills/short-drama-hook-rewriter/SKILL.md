@@ -3,7 +3,7 @@ name: short-drama-hook-rewriter
 description: Rewrite flat vertical short-drama openings into high-retention 3-second visual hooks, sharpen dialogue subtext, and engineer episode-ending cliffhangers with zero generation spend.
 ---
 
-# Short Drama 3s Hook & Twist Doctor (短剧前3秒钩子与反转医生)
+# Short Drama 3s Hook & Twist Doctor
 
 Sharpen vertical `9:16` short-drama scripts before generating a single frame so the first 3 seconds arrest scrolling and the final 3 seconds compel the next episode.
 

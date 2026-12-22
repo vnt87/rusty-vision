@@ -117,7 +117,7 @@ export async function generateLocalAgentText(
   const agentDef = getBuiltinAgentDef(canonicalAgentId);
   if (!agentDef || !isLocalCodingAgentIdSupportedForNodeText(canonicalAgentId)) {
     throw new Error(
-      `本地 Coding Agent "${req.agentId}" 不支持只读文本节点运行，请切换为 Codex、Claude Code、Antigravity 等受支持的本地 Agent 或云端模型。`,
+      `Local coding agent "${req.agentId}" cannot run read-only text nodes. Switch to a supported local agent (Codex, Claude Code, Antigravity) or a cloud model.`,
     );
   }
   // Text nodes name a single supported CLI. Its aliases are resolved directly,
@@ -127,7 +127,7 @@ export async function generateLocalAgentText(
     : await resolveDiscoveredAgentBinary(canonicalAgentId, () => false);
   if (!bin) {
     throw new Error(
-      `未检测到本地 Coding Agent "${req.agentId}"，请确认已安装并在 PATH 中，或切换为其他可用模型。`,
+      `Local coding agent "${req.agentId}" was not found. Check that it is installed and on PATH, or switch to another model.`,
     );
   }
 
@@ -282,7 +282,7 @@ export async function generateLocalAgentText(
       });
     } else {
       throw new Error(
-        `本地 Coding Agent "${req.agentId}" 缺少只读文本适配层，已拒绝执行。`,
+        `Local coding agent "${req.agentId}" has no read-only text adapter, so the run was refused.`,
       );
     }
   } finally {
@@ -316,7 +316,7 @@ export async function generateLocalAgentText(
 
   if (!content) {
     throw new Error(
-      `本地 Coding Agent "${req.agentId}" 未返回有效文本输出，请检查该 Agent 登录状态后重试。`,
+      `Local coding agent "${req.agentId}" returned no valid text. Check its login state and try again.`,
     );
   }
 

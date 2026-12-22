@@ -53,18 +53,18 @@ function routingConflict(config: unknown) {
   const env = lookup(config, ['env']);
   if (!config || typeof config !== 'object' || Array.isArray(config)
     || (env !== undefined && (!env || typeof env !== 'object' || Array.isArray(env)))) {
-    return 'Claude Code 配置格式无效。';
+    return 'The Claude Code settings format is invalid.';
   }
-  if (lookup(config, ['modelOverrides']) !== undefined) return 'Claude Code 的 modelOverrides 会覆盖模型选择。';
+  if (lookup(config, ['modelOverrides']) !== undefined) return 'Claude Code modelOverrides would override the model choice.';
   if (overrides('apiKeyHelper', lookup(config, ['apiKeyHelper'])) ||
       otherProviders.some(key => overrides(key, lookup(env, [key])))) {
-    return 'Claude Code 已配置其他认证方式或服务商。';
+    return 'Claude Code already has another authentication method or provider configured.';
   }
 }
 
 async function unsupported(ctx: AgentContext) {
   const override = [...routingKeys, ...otherProviders].find(key => overrides(key, ctx.env[key]));
-  if (override) return `环境变量 ${override} 可能覆盖 Claude Code 配置。`;
+  if (override) return `The environment variable ${override} may override the Claude Code settings.`;
   const p = paths(ctx);
   const dir = {
     darwin: '/Library/Application Support/ClaudeCode',
@@ -76,7 +76,7 @@ async function unsupported(ctx: AgentContext) {
     || ['model', 'availableModels', 'modelOverrides'].some(key => lookup(policy, [key]) !== undefined)
     || routingKeys.some(key => overrides(key, lookup(policy, ['env', key])))
     || await ctx.exists(p.join(dir, 'managed-settings.d'))) {
-    return '组织策略可能限制 Claude Code 模型或服务商。';
+    return 'An organisation policy may restrict Claude Code models or providers.';
   }
   const config = await readSettings(ctx, configFile(ctx));
   return config === undefined ? undefined : routingConflict(config);
@@ -85,17 +85,17 @@ async function unsupported(ctx: AgentContext) {
 export const claudeAdapter: AgentAdapter = {
   id: 'claude',
   displayName: 'Claude Code',
-  restartHint: '切换或恢复后，请完全退出 Claude Code 并重新启动。',
+  restartHint: 'After switching or restoring, quit Claude Code completely and start it again.',
   async detect(ctx) {
     const result = await probeCli(ctx, 'claude', '2.0.17', configFile(ctx), [
-      '终端或系统环境变量里的 ANTHROPIC_* 优先于 settings.json，已导出的需要取消后重开终端。',
+      'ANTHROPIC_* variables from the terminal or system take priority over settings.json; unset exported ones and reopen the terminal.',
       'Terminal or system ANTHROPIC_* variables override settings.json. Unset exported variables and reopen the terminal.',
     ]);
     if (result.installed && !result.unsupportedReason) {
       try {
         result.unsupportedReason = await unsupported(ctx);
       } catch {
-        result.unsupportedReason = '无法读取 Claude Code 配置或组织策略。';
+        result.unsupportedReason = 'Cannot read the Claude Code settings or organisation policy.';
       }
     }
     return result;

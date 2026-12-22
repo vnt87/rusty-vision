@@ -11,23 +11,23 @@ import type { ProjectStore } from '../projects/store.ts';
 
 export class AgentImportError extends Error {}
 
-const guidance = '请把普通素材拖进对话，或在当前消息里用引号写出文件的完整路径。不能导入敏感文件。';
-const importCommand = /^(?:请|帮我|请帮我|把|请把|将|请将|please\s+)?(?:导入|添加|使用|用|上传|加载|import\b|add\b|use\b|load\b|attach\b)/i;
+const guidance = 'Drag ordinary files into the chat, or write the full file path in quotes in this message. Sensitive files cannot be imported.';
+const importCommand = /^(?:hãy giúp tôi\s+|giúp tôi\s+|hãy\s+|please\s+)?(?:nhập|thêm|dùng|sử dụng|tải lên|nạp|đính kèm|import\b|add\b|use\b|load\b|attach\b)/iu;
 
 // Only the raw current user turn can grant a local read. The model receives
 // project references, never a tool for opening a path supplied in tool arguments.
 export async function importTurnFiles(store: ProjectStore, projectId: string, text: string, signal: AbortSignal) {
   const input = text.trim();
-  if (!importCommand.test(input) && !/^(?:请)?(?:把|将).+(?:导入|添加|用作)/.test(input) && !/^(?:["'“]?)(?:~?\/|[a-z]:[\\/])/i.test(input)) return text;
-  if (/不要|禁止|别|不许|取消|[?？]|\b(?:not|don't|never|avoid)\b/i.test(input)) return text;
-  const matches = input.matchAll(/(?:^|[\s，、：]|把|将|导入|使用|添加|上传|加载|用)(?:["'“]((?:~?\/|[a-z]:[\\/])[^"'”\r\n]+)["'”]|((?:~?\/|[a-z]:[\\/])[^\s,，、。"'”]+))/gi);
+  if (!importCommand.test(input) && !/^(?:hãy )?đưa .+(?:vào|làm)/iu.test(input) && !/^(?:["'“]?)(?:~?\/|[a-z]:[\\/])/i.test(input)) return text;
+  if (/không|đừng|chớ|cấm|hủy|\?|\b(?:not|don't|never|avoid)\b/iu.test(input)) return text;
+  const matches = input.matchAll(/(?:^|[\s,:]|nhập|thêm|dùng|tải lên)(?:["'“]((?:~?\/|[a-z]:[\\/])[^"'”\r\n]+)["'”]|((?:~?\/|[a-z]:[\\/])[^\s,"'”]+))/giu);
   let result = input;
   for (const match of matches) {
     const raw = match[1] ?? match[2];
     // Slash commands in prose are not filenames. Quoted paths still validate.
     if (!match[1] && /^\/[\w-]+$/.test(raw)) continue;
     if (store.hosted) {
-      throw new AgentImportError(`${BRAND.displayName} 无法导入服务器本地路径。请上传文件或选择当前项目中的素材。`
+      throw new AgentImportError(`${BRAND.displayName} cannot import server-local paths.`
         + ' / Upload the file or select an asset in the current project. Server paths are unavailable.');
     }
     try {
@@ -76,11 +76,11 @@ export function requiresConfirmation(name: string, args: Record<string, unknown>
 }
 
 function currentCommand(text: string) {
-  return text.trim().replace(/[。！!]$/, '').replace(/^(?:请帮我|请|帮我|please\s+)/i, '').trim();
+  return text.trim().replace(/[.!]$/, '').replace(/^(?:hãy giúp tôi |giúp tôi |hãy |please\s+)/iu, '').trim();
 }
 
-const selectedRun = /^(?:(?:重新)?(?:运行|执行)(?:选中的?|所选)节点|(?:re)?run (?:the )?selected nodes?)$/i;
-const workflowRun = /^(?:(?:基于(?:新|更新后|修改后)?的?(?:剧本|剧情|分镜|故事|脚本)[，,]\s*)?(?:重新)?(?:运行|执行)(?:整个工作流|工作流|全部节点|所有节点)|(?:re)?run (?:the )?(?:whole workflow|workflow|all nodes))$/i;
+const selectedRun = /^(?:(?:chạy|thực thi)(?: lại)?(?: các)? nút (?:đã|đang) chọn|(?:re)?run (?:the )?selected nodes?)$/iu;
+const workflowRun = /^(?:(?:dựa trên (?:kịch bản|cốt truyện|phân cảnh|câu chuyện)(?: mới| đã sửa)?,\s*)?(?:chạy|thực thi)(?: lại)? (?:toàn bộ quy trình|cả quy trình|quy trình|tất cả (?:các )?nút)|(?:re)?run (?:the )?(?:whole workflow|workflow|all nodes))$/iu;
 
 // A selection is a reference, never implicit permission to expand the run.
 export function workflowPreflight(guard: TurnGuard, text: string, args: Record<string, unknown>) {
@@ -95,9 +95,9 @@ export function workflowPreflight(guard: TurnGuard, text: string, args: Record<s
 export function requestedVideoVersions(text: string, selected: string[]) {
   if (selected.length !== 1) return 1;
   const command = currentCommand(text).replace(/\.$/, '');
-  const zh = command.replace(/^先确认再运行(?:选中的?|所选)(?:视频)?节点[，,]\s*/, '');
-  const count = /^(?:生成|制作)\s*([两二三四五六七八九十]|10|[2-9])\s*个?版本?(?:视频)?$/.exec(zh)?.[1];
-  if (count) return Number(count) || '零一二三四五六七八九十'.indexOf(count.replace('两', '二'));
+  const vi = command.replace(/^xác nhận rồi mới chạy (?:các )?nút(?: video)? (?:đã|đang) chọn,\s*/iu, '');
+  const count = /^(?:tạo|làm)\s*(10|[2-9]|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)\s*(?:phiên bản|bản)(?: video)?$/iu.exec(vi)?.[1];
+  if (count) return Number(count) || ['hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'].indexOf(count.toLowerCase()) + 2;
   const en = /^(?:generate|make|create) ([a-z]+|10|[2-9]) (?:video )?(?:versions|variants|takes)$/i.exec(command)?.[1];
   if (!en) return 1;
   const words = ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
@@ -109,22 +109,22 @@ export function requestedVideoVersions(text: string, selected: string[]) {
 export function turnAuthorization(text: string, selected: string[], nodes: CanvasNode[], canvasId?: string, scope?: 'all' | 'selected') {
   const remaining = new Set<string>();
   const command = currentCommand(text);
-  const action = /^(删除|删掉|移除|生成|运行|执行|delete\b|remove\b|generate\b|run\b)\s*(.+)$/i.exec(command);
-  const deletion = Boolean(action && /^(删除|删掉|移除|delete|remove)$/i.test(action[1]));
+  const action = /^(xóa|gỡ|tạo|chạy|thực thi|delete\b|remove\b|generate\b|run\b)\s*(.+)$/iu.exec(command);
+  const deletion = Boolean(action && /^(xóa|gỡ|delete|remove)$/iu.test(action[1]));
   const target = action?.[2].trim() ?? '';
-  const group = /^(?:这|选中的?|所选)?([一二三四五六七八九十]|\d+)?(?:个|段|张)?(视频|图片|图像|节点)$/.exec(target);
-  if (group || /^(?:这个节点|选中节点|选中的节点|this node|(?:the )?selected nodes?)$/i.test(target)) {
+  const group = /^(?:(?:các|những)\s+)?(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)?\s*(video|ảnh|hình ảnh|nút)(?:\s+(?:này|đã chọn|đang chọn))?$/iu.exec(target);
+  if (group || /^(?:nút này|nút đã chọn|nút đang chọn|this node|(?:the )?selected nodes?)$/iu.test(target)) {
     const count = group?.[1];
-    const size = count ? Number(count) || '零一二三四五六七八九十'.indexOf(count) : undefined;
-    const kind = group?.[2] === '视频' ? 'video' : /图片|图像/.test(target) ? 'image' : undefined;
+    const size = count ? Number(count) || ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'].indexOf(count.toLowerCase()) : undefined;
+    const kind = group?.[2].toLowerCase() === 'video' ? 'video' : /ảnh|hình/iu.test(target) ? 'image' : undefined;
     const candidates = nodes.filter(n => (!kind || n.type === kind) &&
-      (selected.length ? selected.includes(n.id) : Boolean(size && kind && target.startsWith('这'))));
+      (selected.length ? selected.includes(n.id) : Boolean(size && kind && target.toLowerCase().endsWith('này'))));
     if (candidates.length && (size ? candidates.length === size : selected.length === candidates.length) &&
-        (!/这个|this node/i.test(target) || candidates.length === 1)) {
+        (!/^(?:video|ảnh|hình ảnh|nút) này$|this node/iu.test(target) || candidates.length === 1)) {
       for (const node of candidates) remaining.add(node.id);
     }
-  } else if (action && !/[?？"“”'\n]|不要|取消|禁止|\b(?:not|never)\b/i.test(target)) {
-    const parts = target.replace(/^(?:节点|(?:the )?nodes?\s+)/i, '').split(/[,，、]|\s+and\s+/i);
+  } else if (action && !/[?"“”'\n]|không|đừng|chớ|hủy|cấm|\b(?:not|never)\b/iu.test(target)) {
+    const parts = target.replace(/^(?:(?:các )?nút\s+|(?:the )?nodes?\s+)/iu, '').split(/,|\s+and\s+|\s+và\s+/iu);
     for (const part of parts) {
       const matches = nodes.filter(n => [n.id, n.data.label].includes(part.trim()));
       if (matches.length !== 1) { remaining.clear(); break; }

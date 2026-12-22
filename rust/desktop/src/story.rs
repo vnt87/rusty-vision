@@ -421,8 +421,7 @@ impl Story {
     }
 }
 
-/// What a validation finding means, in the original's English wording. The
-/// server's own messages are Chinese.
+/// What a validation finding means, in the original's English wording.
 pub fn issue_text(code: &str) -> &'static str {
     match code {
         "missing_entry" => "Choose an entry scene.",

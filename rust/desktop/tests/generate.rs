@@ -54,7 +54,7 @@ fn binary_reply(first: &str) -> Option<(&'static str, Vec<u8>)> {
 
 /// What the stand-in writes when asked to break down or draft a story.
 fn adaptation_reply(body: &str) -> Option<String> {
-    if body.contains("请深度拆解") {
+    if body.contains("Deeply break down") {
         let analysis = json!({
             "logline": "A fox finds a letter.",
             "characters": [{ "id": "char_1", "name": "Fox", "appearance": "red fur" }],

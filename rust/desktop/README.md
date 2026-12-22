@@ -32,4 +32,4 @@ cargo test                                     # starts the real server with no 
 cargo clippy --all-targets -- -D warnings
 ```
 
-The interface follows the Windows language (English, Chinese, Japanese or Korean); change it under Settings → Defaults. Strings are in `lang.txt`, one `English|中文|日本語|한국어` row each.
+The interface is in Vietnamese and English. It follows the Windows language (Vietnamese, otherwise English); change it under Settings → Defaults. Strings are in `lang.txt`, one `English|Tiếng Việt` row each.

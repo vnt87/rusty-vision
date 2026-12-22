@@ -3,7 +3,7 @@ name: action-choreography-director
 description: Choreograph spatially coherent fight, martial arts, and chase sequences on OpenTV using start/end keyframe pairs, FLUX 3 First-Last Frame or HappyWan I2V, Video Extend, and punchy SFX cues.
 ---
 
-# Action Choreography & First-Last Frame Director (动作调度与首尾帧编排)
+# Action Choreography & First-Last Frame Director
 
 Build readable, physically grounded combat, pursuit, and stunt sequences without morphing limbs or broken screen geography.
 

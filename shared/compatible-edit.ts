@@ -1,7 +1,7 @@
 import copy from './compatible-edit.json' with { type: 'json' };
 import type { ModelDescriptor } from './types.ts';
 
-export const editCopy = { ...copy, 'ja-JP': copy['en-US'], 'ko-KR': copy['en-US'] };
+export const editCopy = copy;
 
 // Only the resolved protocol is authoritative. An unknown alias can claim edits
 // in /models without having a sender configured for it.

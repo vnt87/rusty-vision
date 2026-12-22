@@ -3,7 +3,7 @@ name: prompt-diagnose-aspect-reframe
 description: Diagnose weak image/video node prompts for ambiguity or motion artifacts, and cleanly reframe compositions and node aspectRatio settings across 9:16, 16:9, and 1:1 without spending credits.
 ---
 
-# Prompt Diagnosis & Aspect-Ratio Reframer (提示词诊断与画幅重构)
+# Prompt Diagnosis & Aspect-Ratio Reframer
 
 Improve hit-rate on first-try image and video runs by debugging prompt flaws and adapting framing cleanly when repurposing projects between vertical (`9:16`), widescreen (`16:9`), and square (`1:1`).
 

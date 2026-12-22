@@ -971,20 +971,20 @@ export function pickPreferredLocalAgent(
   return runnable.find((a) => !a.discoveryError) ?? runnable[0];
 }
 
-export function formatReasoningLabel(level: string, isZh = false): string {
+export function formatReasoningLabel(level: string, isVi = false): string {
   const norm = (level || 'default').trim().toLowerCase();
-  const mapZh: Record<string, string> = {
-    default: '默认',
-    off: '关闭',
-    none: '关闭',
-    minimal: '极简',
-    low: '低',
-    medium: '中',
-    high: '高',
-    xhigh: '极高',
-    extra: '极高',
-    max: '最高',
-    ultra: '极致',
+  const mapVi: Record<string, string> = {
+    default: 'Mặc định',
+    off: 'Tắt',
+    none: 'Tắt',
+    minimal: 'Tối thiểu',
+    low: 'Thấp',
+    medium: 'Vừa',
+    high: 'Cao',
+    xhigh: 'Rất cao',
+    extra: 'Rất cao',
+    max: 'Cao nhất',
+    ultra: 'Cực đại',
   };
   const mapEn: Record<string, string> = {
     default: 'Default',
@@ -999,7 +999,7 @@ export function formatReasoningLabel(level: string, isZh = false): string {
     max: 'Max',
     ultra: 'Ultra',
   };
-  return (isZh ? mapZh[norm] : mapEn[norm]) ?? (level.charAt(0).toUpperCase() + level.slice(1));
+  return (isVi ? mapVi[norm] : mapEn[norm]) ?? (level.charAt(0).toUpperCase() + level.slice(1));
 }
 
 export function getAgentModelItems(agent: Pick<LocalAgentInfo, 'models' | 'modelItems'> | undefined): AgentModelOption[] {
@@ -1113,7 +1113,7 @@ export function isInternalAgentToolName(value?: string): boolean {
 
 function extractNodeNameFromText(text?: string): string | undefined {
   if (!text) return undefined;
-  const m = /^Node\s+([^\s·:：,，;；()（）]+)/i.exec(text.trim());
+  const m = /^Node\s+([^\s·:,;()]+)/i.exec(text.trim());
   return m?.[1]?.trim() || undefined;
 }
 
@@ -1143,7 +1143,7 @@ function buildApprovalTechnicalDetail(rawTool: string | undefined, rawDetail: st
  */
 export function describeAgentApproval(
   approval: Pick<AgentApproval, 'kind' | 'title' | 'detail' | 'summary' | 'target' | 'tool'>,
-  isZh = true,
+  isVi = true,
 ): AgentApprovalDisplay {
   const rawDetail = typeof approval.detail === 'string' ? approval.detail.trim() : '';
   const parsed = tryParseApprovalJson(rawDetail);
@@ -1168,37 +1168,37 @@ export function describeAgentApproval(
     const nodes = Array.isArray(parsed?.nodes) ? parsed.nodes.length : 0;
     const edges = Array.isArray(parsed?.edges) ? parsed.edges.length : 0;
     return {
-      heading: isZh ? '搭建画布工作流' : 'Build canvas workflow',
-      summary: isZh
+      heading: isVi ? 'Dựng quy trình trên bảng vẽ' : 'Build canvas workflow',
+      summary: isVi
         ? nodes > 0
-          ? `将在当前画布创建 ${nodes} 个节点并建立 ${edges} 条连线。`
-          : '将在当前画布批量创建工作流节点并建立连接。'
+          ? `Sẽ tạo ${nodes} nút và ${edges} dây nối trên bảng vẽ hiện tại.`
+          : 'Sẽ tạo hàng loạt nút quy trình và nối chúng trên bảng vẽ hiện tại.'
         : nodes > 0
           ? `Create ${nodes} nodes and ${edges} connections on the active canvas.`
           : 'Create and connect workflow nodes on the active canvas.',
-      target: nodes > 0 ? (isZh ? `${nodes} 个节点` : `${nodes} nodes`) : friendlyTarget,
+      target: nodes > 0 ? (isVi ? `${nodes} nút` : `${nodes} nodes`) : friendlyTarget,
       technicalDetail,
     };
   }
 
   if (normTool === 'create_canvas_node' || normTool === 'add_node' || normTool === 'opentv_add_node') {
     const type = firstString(parsed?.type) || 'canvas';
-    const typeLabelZh: Record<string, string> = {
-      text: '文本节点',
-      script: '剧本节点',
-      director: '导演节点',
-      image: '生图节点',
-      video: '视频节点',
-      audio: '音频节点',
-      editor: '剪辑节点',
+    const typeLabelVi: Record<string, string> = {
+      text: 'nút văn bản',
+      script: 'nút kịch bản',
+      director: 'nút đạo diễn',
+      image: 'nút tạo ảnh',
+      video: 'nút video',
+      audio: 'nút âm thanh',
+      editor: 'nút dựng phim',
     };
-    const friendlyType = isZh ? (typeLabelZh[type] ?? `${type} 节点`) : `${type} node`;
+    const friendlyType = isVi ? (typeLabelVi[type] ?? `nút ${type}`) : `${type} node`;
     return {
-      heading: isZh ? `添加${friendlyType}` : `Add ${friendlyType}`,
+      heading: isVi ? `Thêm ${friendlyType}` : `Add ${friendlyType}`,
       summary: promptPreview
         ? clipApprovalText(promptPreview, 130)
-        : isZh
-          ? `将在画布上创建「${nodeTitle || friendlyType}」。`
+        : isVi
+          ? `Sẽ tạo “${nodeTitle || friendlyType}” trên bảng vẽ.`
           : `Create "${nodeTitle || friendlyType}" on the canvas.`,
       target: nodeTitle || friendlyType,
       technicalDetail,
@@ -1208,10 +1208,10 @@ export function describeAgentApproval(
   if (['opentv_create_canvas', 'create_canvas', 'opentv_instantiate_template', 'instantiate_template'].includes(normTool)) {
     const fromTemplate = normTool.endsWith('instantiate_template');
     return {
-      heading: isZh ? '新建画布' : 'Create canvas',
+      heading: isVi ? 'Tạo bảng vẽ' : 'Create canvas',
       summary: fromTemplate
-        ? (isZh ? '将在当前项目中从模板新建画布。' : 'Create a canvas from a template in the current project.')
-        : (isZh ? '将在当前项目中新建空画布。' : 'Create a blank canvas in the current project.'),
+        ? (isVi ? 'Sẽ tạo bảng vẽ mới từ mẫu trong dự án hiện tại.' : 'Create a canvas from a template in the current project.')
+        : (isVi ? 'Sẽ tạo bảng vẽ trống trong dự án hiện tại.' : 'Create a blank canvas in the current project.'),
       target: firstString(parsed?.name, parsed?.templateId),
       technicalDetail,
     };
@@ -1219,8 +1219,8 @@ export function describeAgentApproval(
 
   if (normTool === 'opentv_update_node' || normTool === 'update_node') {
     return {
-      heading: isZh ? '更新画布节点' : 'Update canvas node',
-      summary: isZh ? '将修改节点的位置或设置。' : 'Change the node’s position or settings.',
+      heading: isVi ? 'Cập nhật nút' : 'Update canvas node',
+      summary: isVi ? 'Sẽ đổi vị trí hoặc cài đặt của nút.' : 'Change the node’s position or settings.',
       target: nodeId,
       technicalDetail,
     };
@@ -1230,10 +1230,10 @@ export function describeAgentApproval(
     const disconnect = normTool.endsWith('disconnect_nodes');
     const pair = parsed?.source && parsed?.target ? `${parsed.source} → ${parsed.target}` : undefined;
     return {
-      heading: disconnect ? (isZh ? '断开节点连线' : 'Disconnect nodes') : (isZh ? '连接画布节点' : 'Connect nodes'),
+      heading: disconnect ? (isVi ? 'Ngắt nối các nút' : 'Disconnect nodes') : (isVi ? 'Nối các nút' : 'Connect nodes'),
       summary: disconnect
-        ? (isZh ? '将移除连线，保留两端的节点。' : 'Remove the connection and keep both nodes.')
-        : (isZh ? '将在两个节点之间添加连线。' : 'Add a connection between the two nodes.'),
+        ? (isVi ? 'Sẽ bỏ dây nối và giữ lại hai nút.' : 'Remove the connection and keep both nodes.')
+        : (isVi ? 'Sẽ thêm dây nối giữa hai nút.' : 'Add a connection between the two nodes.'),
       target: firstString(parsed?.edgeId, pair),
       technicalDetail,
     };
@@ -1242,10 +1242,10 @@ export function describeAgentApproval(
   if (normTool === 'opentv_import_asset' || normTool === 'import_asset') {
     const source = firstString(parsed?.sourcePath, parsed?.assetRelativePath, parsed?.filename);
     return {
-      heading: isZh ? '导入项目素材' : 'Import project asset',
+      heading: isVi ? 'Nhập tệp vào dự án' : 'Import project asset',
       summary: parsed?.createNode
-        ? (isZh ? '将导入素材并创建画布节点。' : 'Import the asset and create a canvas node.')
-        : (isZh ? '将素材导入当前项目。' : 'Import the asset into the current project.'),
+        ? (isVi ? 'Sẽ nhập tệp và tạo nút trên bảng vẽ.' : 'Import the asset and create a canvas node.')
+        : (isVi ? 'Sẽ nhập tệp vào dự án hiện tại.' : 'Import the asset into the current project.'),
       target: source ? basenameOfApprovalPath(source) : undefined,
       technicalDetail,
     };
@@ -1253,10 +1253,10 @@ export function describeAgentApproval(
 
   if (normTool === 'opentv_stage_update' || normTool === 'stage_update') {
     return {
-      heading: isZh ? '编辑 3D 场景' : 'Edit 3D stage',
+      heading: isVi ? 'Sửa cảnh 3D' : 'Edit 3D stage',
       summary: nodeId
-        ? (isZh ? '将修改场景节点的设置。' : 'Update the stage settings.')
-        : (isZh ? '将在画布上创建或更新场景节点。' : 'Create or update a stage node on the canvas.'),
+        ? (isVi ? 'Sẽ đổi cài đặt của nút cảnh.' : 'Update the stage settings.')
+        : (isVi ? 'Sẽ tạo hoặc cập nhật nút cảnh trên bảng vẽ.' : 'Create or update a stage node on the canvas.'),
       target: nodeId,
       technicalDetail,
     };
@@ -1264,9 +1264,9 @@ export function describeAgentApproval(
 
   if (normTool === 'delete_node' || normTool === 'opentv_delete_node') {
     return {
-      heading: isZh ? '移除画布节点' : 'Remove canvas node',
-      summary: isZh
-        ? `将从当前画布移除节点 ${nodeId || ''} 及其相连的连线。`.trim()
+      heading: isVi ? 'Xóa nút' : 'Remove canvas node',
+      summary: isVi
+        ? `Sẽ xóa nút ${nodeId || ''} và các dây nối của nó khỏi bảng vẽ.`.trim()
         : `Remove node ${nodeId || ''} and its edges from the canvas.`.trim(),
       target: nodeId || friendlyTarget,
       technicalDetail,
@@ -1276,15 +1276,15 @@ export function describeAgentApproval(
   if (normTool === 'run_workflow' || normTool === 'opentv_run_workflow') {
     const count = Array.isArray(parsed?.nodeIds) ? parsed.nodeIds.length : 0;
     return {
-      heading: isZh ? '运行画布工作流' : 'Run canvas workflow',
-      summary: isZh
+      heading: isVi ? 'Chạy quy trình' : 'Run canvas workflow',
+      summary: isVi
         ? count > 0
-          ? `将按依赖顺序运行指定的 ${count} 个节点。`
-          : parsed?.all === true ? '将运行当前画布的全部节点。' : '将运行当前画布的工作流。'
+          ? `Sẽ chạy ${count} nút đã chỉ định theo thứ tự phụ thuộc.`
+          : parsed?.all === true ? 'Sẽ chạy mọi nút trên bảng vẽ.' : 'Sẽ chạy quy trình của bảng vẽ.'
         : count > 0
           ? `Run ${count} workflow nodes in dependency order.`
           : parsed?.all === true ? 'Run all nodes on the current canvas.' : 'Run the workflow on the current canvas.',
-      target: count > 0 ? (isZh ? `${count} 个节点` : `${count} nodes`) : friendlyTarget,
+      target: count > 0 ? (isVi ? `${count} nút` : `${count} nodes`) : friendlyTarget,
       technicalDetail,
     };
   }
@@ -1296,11 +1296,11 @@ export function describeAgentApproval(
         ? parsed.clipPaths.length
         : 0;
     return {
-      heading: isZh ? '合成视频' : 'Stitch final video',
-      summary: isZh
+      heading: isVi ? 'Ghép video' : 'Stitch final video',
+      summary: isVi
         ? clipCount > 0
-          ? `将拼接 ${clipCount} 段视频与音轨并导出最终成片。`
-          : '将拼接项目视频片段与音轨并导出成片。'
+          ? `Sẽ ghép ${clipCount} đoạn video cùng âm thanh và xuất phim hoàn chỉnh.`
+          : 'Sẽ ghép các đoạn video và âm thanh của dự án rồi xuất phim.'
         : clipCount > 0
           ? `Concatenate ${clipCount} clips and audio tracks into a final MP4.`
           : 'Stitch project video clips and audio into a final MP4.',
@@ -1313,13 +1313,13 @@ export function describeAgentApproval(
     const model = firstString(parsed?.model);
     const displayNode = nodeTitle || nodeId;
     return {
-      heading: isZh ? '生成节点素材' : 'Generate node output',
+      heading: isVi ? 'Tạo nội dung cho nút' : 'Generate node output',
       summary: promptPreview
         ? clipApprovalText(promptPreview, 130)
-        : isZh
+        : isVi
           ? displayNode
-            ? `即将运行节点「${displayNode}」生成实际媒体内容。`
-            : '即将运行画布节点生成实际媒体内容。'
+            ? `Sắp chạy nút “${displayNode}” để tạo nội dung thật.`
+            : 'Sắp chạy nút trên bảng vẽ để tạo nội dung thật.'
           : displayNode
             ? `Run node "${displayNode}" to generate media output.`
             : 'Run canvas node to generate media output.',
@@ -1331,9 +1331,9 @@ export function describeAgentApproval(
   if (normTool === 'opentv_export_project' || normTool === 'export_project') {
     const output = firstString(parsed?.outputPath, parsed?.filename, parsed?.format, friendlyTarget);
     return {
-      heading: isZh ? '导出项目文件' : 'Export project',
-      summary: isZh
-        ? '将把当前项目打包导出为可分享或归档的文件。'
+      heading: isVi ? 'Xuất dự án' : 'Export project',
+      summary: isVi
+        ? 'Sẽ đóng gói dự án hiện tại thành tệp để chia sẻ hoặc lưu trữ.'
         : 'Export the current project into a packaged archive.',
       target: output ? basenameOfApprovalPath(output) : undefined,
       technicalDetail,
@@ -1343,11 +1343,11 @@ export function describeAgentApproval(
   if (normTool === 'opentv_cancel_job' || normTool === 'cancel_job') {
     const jobId = firstString(parsed?.jobId, parsed?.id, friendlyTarget);
     return {
-      heading: isZh ? '取消运行任务' : 'Cancel running job',
-      summary: isZh
+      heading: isVi ? 'Hủy tác vụ' : 'Cancel running job',
+      summary: isVi
         ? jobId
-          ? `将中止正在执行的任务「${jobId}」。`
-          : '将中止当前正在执行的后台任务。'
+          ? `Sẽ dừng tác vụ “${jobId}”.`
+          : 'Sẽ dừng tác vụ nền đang chạy.'
         : jobId
           ? `Cancel the running job "${jobId}".`
           : 'Cancel the currently running background job.',
@@ -1359,9 +1359,9 @@ export function describeAgentApproval(
   if (normTool === 'opentv_build_3d_sculta' || normTool === 'build_3d_sculta') {
     const targetName = firstString(parsed?.name, parsed?.title, parsed?.stageId, nodeId, friendlyTarget);
     return {
-      heading: isZh ? '构建 3D 场景模型' : 'Build 3D scene',
-      summary: isZh
-        ? '将根据当前脚本与布局构建 3D 场景模型。'
+      heading: isVi ? 'Dựng mô hình cảnh 3D' : 'Build 3D scene',
+      summary: isVi
+        ? 'Sẽ dựng mô hình cảnh 3D theo kịch bản và bố cục hiện tại.'
         : 'Compile and build the 3D scene model from the current layout.',
       target: targetName,
       technicalDetail,
@@ -1371,9 +1371,9 @@ export function describeAgentApproval(
   if (normTool === 'opentv_render_3d_views' || normTool === 'render_3d_views') {
     const targetName = firstString(parsed?.name, parsed?.stageId, nodeId, friendlyTarget);
     return {
-      heading: isZh ? '渲染 3D 视角图' : 'Render 3D views',
-      summary: isZh
-        ? '将从 3D 场景渲染多角度参考画面并保存到项目。'
+      heading: isVi ? 'Kết xuất góc nhìn 3D' : 'Render 3D views',
+      summary: isVi
+        ? 'Sẽ kết xuất ảnh tham chiếu nhiều góc từ cảnh 3D và lưu vào dự án.'
         : 'Render camera views from the 3D scene and save them to the project.',
       target: targetName,
       technicalDetail,
@@ -1392,11 +1392,11 @@ export function describeAgentApproval(
       ? basenameOfApprovalPath(filePath)
       : friendlyTarget || (plainDetailPath ? basenameOfApprovalPath(plainDetailPath) : undefined);
     return {
-      heading: isZh ? '写入项目文件' : 'Edit project file',
-      summary: isZh
+      heading: isVi ? 'Ghi tệp dự án' : 'Edit project file',
+      summary: isVi
         ? base
-          ? `即将保存更改到「${base}」。`
-          : '即将向当前项目工作区写入文件更改。'
+          ? `Sắp lưu thay đổi vào “${base}”.`
+          : 'Sắp ghi thay đổi tệp vào thư mục dự án.'
         : base
           ? `Apply proposed changes to "${base}".`
           : 'Apply proposed file changes in the project workspace.',
@@ -1410,11 +1410,11 @@ export function describeAgentApproval(
     const singleLine = cmdText.replace(/\s+/g, ' ').trim();
     const firstToken = singleLine ? basenameOfApprovalPath(singleLine.split(' ')[0] || '') : undefined;
     return {
-      heading: isZh ? '执行本地命令' : 'Run command',
+      heading: isVi ? 'Chạy lệnh trên máy' : 'Run command',
       summary: singleLine
         ? clipApprovalText(singleLine, 110)
-        : isZh
-          ? '将在当前项目目录运行终端命令。'
+        : isVi
+          ? 'Sẽ chạy lệnh trong thư mục dự án.'
           : 'Run a command in the project workspace.',
       target: friendlyTarget || firstToken,
       technicalDetail: cmdText || technicalDetail,
@@ -1423,47 +1423,47 @@ export function describeAgentApproval(
 
   const rawSummary = approval.summary?.trim();
   const safeSummary =
-    rawSummary && !rawSummary.startsWith('{') && !rawSummary.startsWith('[') && !(isZh && isEnglishSchemaDescription(rawSummary))
+    rawSummary && !rawSummary.startsWith('{') && !rawSummary.startsWith('[') && !(isVi && isEnglishSchemaDescription(rawSummary))
       ? rawSummary
       : undefined;
   const fallbackSummary =
     safeSummary ||
-    (isZh ? '确认后将执行这一步操作，完成后继续下一步。' : 'Approve this step to proceed.');
+    (isVi ? 'Xác nhận để thực hiện bước này rồi tiếp tục bước sau.' : 'Approve this step to proceed.');
   return {
-    heading: approval.title?.trim() && !isInternalAgentToolName(approval.title) ? approval.title.trim() : (isZh ? '确认执行操作' : 'Confirm action'),
+    heading: approval.title?.trim() && !isInternalAgentToolName(approval.title) ? approval.title.trim() : (isVi ? 'Xác nhận thao tác' : 'Confirm action'),
     summary: clipApprovalText(fallbackSummary, 140),
     target: friendlyTarget || nodeTitle || (filePath ? basenameOfApprovalPath(filePath) : undefined),
     technicalDetail,
   };
 }
-function humanizeRawAgentError(raw: string, isZh: boolean): string | undefined {
+function humanizeRawAgentError(raw: string, isVi: boolean): string | undefined {
   const trimmed = raw.trim();
   if (!trimmed) return undefined;
   if (isOpenDesignVideoDownloadError(trimmed)) return /\bHTTP\s*401\b|session[_\s]*expired|auth[_\s]*expired/i.test(trimmed)
-    ? videoDownloadAuthExpiredMessage(isZh) : videoDownloadFailureMessage(isZh);
+    ? videoDownloadAuthExpiredMessage(isVi) : videoDownloadFailureMessage(isVi);
   if (/\bvideo_concurrency_limit_exceeded\b/i.test(trimmed)) {
-    return mediaLimitMessage('video_concurrency_limit_exceeded', isZh);
+    return mediaLimitMessage('video_concurrency_limit_exceeded', isVi);
   }
   if (/\btier_limit_exceeded\b/i.test(trimmed)) {
-    return mediaLimitMessage('tier_limit_exceeded', isZh);
+    return mediaLimitMessage('tier_limit_exceeded', isVi);
   }
   if (trimmed === mediaLimitMessage('insufficient_balance', false) ||
       /\binsufficient_balance\b|\bHTTP\s*402\b/i.test(trimmed) || requiredCreditsLabel.test(trimmed))
-    return mediaLimitMessage('insufficient_balance', isZh);
+    return mediaLimitMessage('insufficient_balance', isVi);
   if (/\bCANVAS_REVISION_CONFLICT\b/i.test(trimmed)) {
-    return mediaLimitMessage('CANVAS_REVISION_CONFLICT', isZh);
+    return mediaLimitMessage('CANVAS_REVISION_CONFLICT', isVi);
   }
   if (/\brequest_state_unknown\b|\bHTTP\s*409\b/i.test(trimmed)) {
-    return isZh
-      ? '云端任务状态确认中，请稍候或核对后再试，避免重复扣费。'
+    return isVi
+      ? 'Đang xác nhận trạng thái tác vụ trên đám mây. Hãy chờ hoặc kiểm tra rồi thử lại để tránh bị tính phí hai lần.'
       : 'Confirming cloud task status. Wait a moment or check workspace orders before retrying.';
   }
   if (/\bHTTP\s*429\b|\brate_limited\b|\btoo many requests\b/i.test(trimmed)) {
-    return mediaLimitMessage('rate_limited', isZh);
+    return mediaLimitMessage('rate_limited', isVi);
   }
   if (/\bHTTP\s*5\d\d\b/i.test(trimmed)) {
-    return isZh
-      ? '云端服务暂时繁忙，请稍后重试。'
+    return isVi
+      ? 'Dịch vụ đám mây đang bận, hãy thử lại sau.'
       : 'Cloud service is temporarily busy. Please try again shortly.';
   }
   return undefined;
@@ -1471,34 +1471,34 @@ function humanizeRawAgentError(raw: string, isZh: boolean): string | undefined {
 
 export function formatConsumerAgentError(
   rawError: string,
-  isZh = true,
+  isVi = true,
 ): { summary: string; detail?: string } {
   const trimmed = (rawError || '').trim();
   if (/thread\s+[0-9a-f-]+\s+already has an active writer/i.test(trimmed)) {
     return {
-      summary: isZh
-        ? '上一步仍在后台收尾，请稍等片刻后点击「继续执行」。'
+      summary: isVi
+        ? 'Bước trước vẫn đang hoàn tất ở nền. Chờ một lát rồi bấm “Tiếp tục”.'
         : 'The previous step is still wrapping up in the background. Click Continue in a moment to resume.',
       detail: trimmed,
     };
   }
   if (/ECONNREFUSED|Failed to fetch|NetworkError/i.test(trimmed)) {
     return {
-      summary: isZh
-        ? '与本地 Agent 服务的连接已中断，请检查服务状态后点击「继续执行」。'
+      summary: isVi
+        ? 'Mất kết nối với dịch vụ agent trên máy. Kiểm tra dịch vụ rồi bấm “Tiếp tục”.'
         : 'Connection to the local Agent service was interrupted. Check Agent status and click Continue.',
       detail: trimmed,
     };
   }
   if (/MissingProviderCredentialsError|API key is missing|No enabled provider/i.test(trimmed)) {
     return {
-      summary: isZh
-        ? '当前模型提供商尚未配置凭证，请先在设置中登录 OpenDesign 或填写 API Key。'
+      summary: isVi
+        ? 'Nhà cung cấp mô hình chưa có thông tin xác thực. Hãy đăng nhập OpenDesign hoặc nhập API Key trong Cài đặt.'
         : 'No model provider credentials configured. Sign in to OpenDesign or add an API key in Settings.',
       detail: trimmed,
     };
   }
-  const friendlyLimit = humanizeRawAgentError(trimmed, isZh);
+  const friendlyLimit = humanizeRawAgentError(trimmed, isVi);
   if (friendlyLimit) {
     return {
       summary: friendlyLimit,
@@ -1510,71 +1510,71 @@ export function formatConsumerAgentError(
 
 export const CANVAS_EDIT_DECLINED = 'Canvas edit was not approved. Retry and click “Approve”.';
 
-const TOOL_LABELS_ZH: Record<string, string> = {
-  [CANVAS_EDIT_DECLINED]: '画布修改未获批准。请重试并点击「确认执行」。',
-  'Inspected canvas workflow': '检查画布工作流',
-  'Updated execution plan': '更新执行计划',
-  'Checked available AI models': '查看可用 AI 模型',
-  'Listed project assets': '列出项目素材',
-  'Listed studio projects': '查看项目列表',
-  'Listed project canvases': '查看画布列表',
-  'Browsed workflow templates': '浏览工作流模板',
-  'Created project': '创建项目',
-  'Inspected project details': '读取项目信息',
-  'Exported project archive': '导出项目包',
-  'Created canvas': '新建画布',
-  'Updated canvas node': '更新画布节点',
-  'Removed canvas node': '移除画布节点',
-  'Connected workflow nodes': '连接画布节点',
-  'Disconnected workflow nodes': '断开节点连线',
-  'Built canvas workflow': '搭建画布工作流',
-  'Generated node output': '生成节点素材',
-  'Run canvas workflow': '运行画布工作流',
-  'Generate node output': '生成节点输出',
-  'Executed canvas workflow': '执行画布工作流',
-  'Stitched final video': '合成最终视频',
-  'Extracted characters & story entities': '提取角色与场景设定',
-  'Applied workflow template': '应用工作流模板',
-  'Cancelled background job': '取消后台任务',
-  'Executed command': '执行本地命令',
-  'Created file': '新建文件',
-  'Updated project files': '修改项目文件',
-  'Deleted file': '删除文件',
-  'Listed directory': '列出目录文件',
-  'Read file': '读取文件',
-  'Searched workspace': '搜索工作区',
-  'Web tool': '联网查询',
-  'Wrote canvas file': '写入画布脚本',
-  'opentv write canvas file': '写入画布脚本',
+const TOOL_LABELS_VI: Record<string, string> = {
+  [CANVAS_EDIT_DECLINED]: 'Thay đổi bảng vẽ chưa được chấp thuận. Hãy thử lại và bấm “Xác nhận”.',
+  'Inspected canvas workflow': 'Xem quy trình trên bảng vẽ',
+  'Updated execution plan': 'Cập nhật kế hoạch',
+  'Checked available AI models': 'Xem các mô hình AI dùng được',
+  'Listed project assets': 'Liệt kê tệp của dự án',
+  'Listed studio projects': 'Xem danh sách dự án',
+  'Listed project canvases': 'Xem danh sách bảng vẽ',
+  'Browsed workflow templates': 'Duyệt mẫu quy trình',
+  'Created project': 'Tạo dự án',
+  'Inspected project details': 'Đọc thông tin dự án',
+  'Exported project archive': 'Xuất gói dự án',
+  'Created canvas': 'Tạo bảng vẽ',
+  'Updated canvas node': 'Cập nhật nút',
+  'Removed canvas node': 'Xóa nút',
+  'Connected workflow nodes': 'Nối các nút',
+  'Disconnected workflow nodes': 'Ngắt nối các nút',
+  'Built canvas workflow': 'Dựng quy trình trên bảng vẽ',
+  'Generated node output': 'Tạo nội dung cho nút',
+  'Run canvas workflow': 'Chạy quy trình',
+  'Generate node output': 'Tạo đầu ra cho nút',
+  'Executed canvas workflow': 'Chạy quy trình trên bảng vẽ',
+  'Stitched final video': 'Ghép video hoàn chỉnh',
+  'Extracted characters & story entities': 'Trích nhân vật và bối cảnh',
+  'Applied workflow template': 'Áp dụng mẫu quy trình',
+  'Cancelled background job': 'Hủy tác vụ nền',
+  'Executed command': 'Chạy lệnh trên máy',
+  'Created file': 'Tạo tệp',
+  'Updated project files': 'Sửa tệp dự án',
+  'Deleted file': 'Xóa tệp',
+  'Listed directory': 'Liệt kê thư mục',
+  'Read file': 'Đọc tệp',
+  'Searched workspace': 'Tìm trong thư mục làm việc',
+  'Web tool': 'Tra cứu trên web',
+  'Wrote canvas file': 'Ghi tệp kịch bản',
+  'opentv write canvas file': 'Ghi tệp kịch bản',
 };
 
-export function localizeAgentToolLabel(label: string, isZh: boolean): string {
+export function localizeAgentToolLabel(label: string, isVi: boolean): string {
   if (label === 'Stitched final video with FFmpeg') label = 'Stitched final video';
-  if (!isZh || !label) return label;
-  const exact = TOOL_LABELS_ZH[label];
+  if (!isVi || !label) return label;
+  const exact = TOOL_LABELS_VI[label];
   if (exact) return exact;
-  if (label.startsWith('Added node: ')) return `添加节点：${label.slice('Added node: '.length)}`;
-  if (label.startsWith('Updated node: ')) return `更新节点：${label.slice('Updated node: '.length)}`;
-  if (label.startsWith('Created project: ')) return `创建项目：${label.slice('Created project: '.length)}`;
-  if (label.startsWith('Created canvas: ')) return `新建画布：${label.slice('Created canvas: '.length)}`;
+  if (label.startsWith('Added node: ')) return `Thêm nút: ${label.slice('Added node: '.length)}`;
+  if (label.startsWith('Updated node: ')) return `Cập nhật nút: ${label.slice('Updated node: '.length)}`;
+  if (label.startsWith('Created project: ')) return `Tạo dự án: ${label.slice('Created project: '.length)}`;
+  if (label.startsWith('Created canvas: ')) return `Tạo bảng vẽ: ${label.slice('Created canvas: '.length)}`;
   const builtMatch = /^Built workflow \((\d+) nodes\)$/.exec(label);
-  if (builtMatch) return `搭建工作流（${builtMatch[1]} 个节点）`;
-  if (label.startsWith('Wrote ')) return `写入 ${label.slice('Wrote '.length)}`;
-  if (label.startsWith('Created ')) return `新建 ${label.slice('Created '.length)}`;
-  if (label.startsWith('Edited ')) return `编辑 ${label.slice('Edited '.length)}`;
-  if (label.startsWith('Deleted ')) return `删除 ${label.slice('Deleted '.length)}`;
-  if (label.startsWith('Read ')) return `读取 ${label.slice('Read '.length)}`;
-  if (label.startsWith('Listed ')) return `列出 ${label.slice('Listed '.length)}`;
-  if (label.startsWith('Searched web: ')) return `联网搜索：${label.slice('Searched web: '.length)}`;
-  if (label.startsWith('Searched ')) return `搜索 ${label.slice('Searched '.length)}`;
-  if (label.startsWith('Fetched ')) return `抓取 ${label.slice('Fetched '.length)}`;
+  if (builtMatch) return `Dựng quy trình (${builtMatch[1]} nút)`;
+  if (label.startsWith('Wrote ')) return `Ghi ${label.slice('Wrote '.length)}`;
+  if (label.startsWith('Created ')) return `Tạo ${label.slice('Created '.length)}`;
+  if (label.startsWith('Edited ')) return `Sửa ${label.slice('Edited '.length)}`;
+  if (label.startsWith('Deleted ')) return `Xóa ${label.slice('Deleted '.length)}`;
+  if (label.startsWith('Read ')) return `Đọc ${label.slice('Read '.length)}`;
+  if (label.startsWith('Listed ')) return `Liệt kê ${label.slice('Listed '.length)}`;
+  if (label.startsWith('Searched web: ')) return `Tìm trên web: ${label.slice('Searched web: '.length)}`;
+  if (label.startsWith('Searched ')) return `Tìm ${label.slice('Searched '.length)}`;
+  if (label.startsWith('Fetched ')) return `Tải về ${label.slice('Fetched '.length)}`;
   return label;
 }
 
 function summarizeParsedToolJson(
   obj: Record<string, unknown>,
   normTool: string,
-  isZh: boolean,
+  isVi: boolean,
 ): string | undefined {
   const filePath = firstString(obj.relativePath, obj.path, obj.filePath, obj.file_path);
   if (filePath) return filePath.length <= 48 ? filePath : shortTargetName(filePath);
@@ -1587,12 +1587,12 @@ function summarizeParsedToolJson(
   if (nodesArr) {
     const n = nodesArr.length;
     const e = edgesArr?.length ?? 0;
-    if (e > 0) return isZh ? `${n} 个节点 · ${e} 条连线` : `${n} nodes · ${e} edges`;
-    return isZh ? `${n} 个节点` : `${n} nodes`;
+    if (e > 0) return isVi ? `${n} nút · ${e} dây nối` : `${n} nodes · ${e} edges`;
+    return isVi ? `${n} nút` : `${n} nodes`;
   }
 
   if (Array.isArray(obj.entities) && obj.entities.length > 0) {
-    return isZh ? `${obj.entities.length} 个角色/设定` : `${obj.entities.length} entities`;
+    return isVi ? `${obj.entities.length} nhân vật/thiết lập` : `${obj.entities.length} entities`;
   }
   const entityObj = obj.entity && typeof obj.entity === 'object' && !Array.isArray(obj.entity)
     ? (obj.entity as Record<string, unknown>)
@@ -1608,9 +1608,9 @@ function summarizeParsedToolJson(
 
   if (typeof obj.count === 'number' && Number.isFinite(obj.count)) {
     if (normTool === 'opentv_update_plan' || normTool === 'update_plan') {
-      return isZh ? `${obj.count} 项计划` : `${obj.count} steps`;
+      return isVi ? `${obj.count} bước` : `${obj.count} steps`;
     }
-    return isZh ? `${obj.count} 项` : `${obj.count} items`;
+    return isVi ? `${obj.count} mục` : `${obj.count} items`;
   }
 
   return undefined;
@@ -1622,13 +1622,13 @@ function summarizeParsedToolJson(
  */
 export function formatAgentToolSummary(
   ev: Pick<AgentToolEvent, 'tool' | 'summary' | 'outputPreview'>,
-  isZh = true,
+  isVi = true,
 ): string | undefined {
   const raw = ev.summary?.trim();
   if (!raw) return undefined;
-  if (raw === CANVAS_EDIT_DECLINED) return localizeAgentToolLabel(raw, isZh);
+  if (raw === CANVAS_EDIT_DECLINED) return localizeAgentToolLabel(raw, isVi);
 
-  const friendlyError = humanizeRawAgentError(raw, isZh);
+  const friendlyError = humanizeRawAgentError(raw, isVi);
   if (friendlyError) return friendlyError;
 
   const normTool = ev.tool ? normalizeOpenTvToolName(ev.tool) : '';
@@ -1648,7 +1648,7 @@ export function formatAgentToolSummary(
 
   const parsed = tryParseApprovalJson(jsonCandidate) ?? tryParseApprovalJson(ev.outputPreview?.trim() ?? '');
   if (parsed) {
-    return summarizeParsedToolJson(parsed, normTool, isZh);
+    return summarizeParsedToolJson(parsed, normTool, isVi);
   }
 
   // Fallback extraction for truncated JSON strings (only accept complete quoted values)
@@ -1663,9 +1663,9 @@ export function formatAgentToolSummary(
   const countMatch = /"count"\s*:\s*(\d+)/.exec(jsonCandidate);
   if (countMatch?.[1]) {
     if (normTool === 'opentv_update_plan' || normTool === 'update_plan') {
-      return isZh ? `${countMatch[1]} 项计划` : `${countMatch[1]} steps`;
+      return isVi ? `${countMatch[1]} bước` : `${countMatch[1]} steps`;
     }
-    return isZh ? `${countMatch[1]} 项` : `${countMatch[1]} items`;
+    return isVi ? `${countMatch[1]} mục` : `${countMatch[1]} items`;
   }
   const nodeIdMatch = /"nodeId"\s*:\s*"([^"\\]{1,60})"/.exec(jsonCandidate);
   if (nodeIdMatch?.[1]) {

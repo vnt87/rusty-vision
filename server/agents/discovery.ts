@@ -350,7 +350,7 @@ export const BUILTIN_LOCAL_AGENTS: BuiltinAgentDef[] = [
     acpFallbacks: [['acp']],
     defaultModels: ['default'],
     description: 'ByteDance Trae CLI agent.',
-    website: 'https://www.volcengine.com/docs/86677/2227861?lang=zh',
+    website: 'https://www.volcengine.com/docs/86677/2227861',
     loginHint: 'Sign in on first launch',
   },
   {

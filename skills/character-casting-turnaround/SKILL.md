@@ -3,14 +3,14 @@ name: character-casting-turnaround
 description: Extract recurring cast from a script, lock distinctive appearances and TTS voices, build Character Turnaround Sheet nodes with Nano Banana 3 / Seedream 5.0, and wire canvas consistencyLock before generating any shots.
 ---
 
-# Character Casting & Turnaround Consistency (角色选角与三视图一致性)
+# Character Casting & Turnaround Consistency
 
 Prevent character face, wardrobe, and voice drift across multi-shot AI dramas and motion comics by establishing canonical casting sheets and `consistencyLock` first.
 
 ## 1. Execution & Cost Boundary
 
 - **Boundary**: `canvas-confirm`.
-- Phase A extracts entities (`opentv_extract_entities`), imports any user-supplied actor photos (`opentv_import_asset`), creates turnaround `image` nodes (`role: 'character'`), and wires them to downstream shot slots or a dedicated `角色定妆` canvas tab (`opentv_create_canvas`).
+- Phase A extracts entities (`opentv_extract_entities`), imports any user-supplied actor photos (`opentv_import_asset`), creates turnaround `image` nodes (`role: 'character'`), and wires them to downstream shot slots or a dedicated `Character looks` canvas tab (`opentv_create_canvas`).
 - **Pause before running image generation**: Report the cast roster, assigned voices, image model (`google/nano-banana-3/text-to-image` `$0.017/img` or `bytedance/seedream-v5.0-flash/text-to-image` `$0.025/img`), and total cost. Wait for explicit confirmation before calling `opentv_run_node`.
 
 ## 2. Casting & Visual Anchor Rules

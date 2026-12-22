@@ -4,13 +4,13 @@ import { KeychainUnavailableError } from '../providers/desktop-secrets.ts';
 import { authorizationUrl, isLoginPending } from '../providers/opendesign.ts';
 import type { McpDeps } from './tools.ts';
 
-function chinese(deps: McpDeps): boolean {
-  return (deps.locale || Intl.DateTimeFormat().resolvedOptions().locale).toLowerCase().startsWith('zh');
+function vietnamese(deps: McpDeps): boolean {
+  return (deps.locale || Intl.DateTimeFormat().resolvedOptions().locale).toLowerCase().startsWith('vi');
 }
 
 export function accountHint(deps: McpDeps): string {
-  return chinese(deps)
-    ? `调用 opentv_account_login 登录 OpenDesign，或在 ${BRAND.displayName} 设置 → 模型供应商（/settings/providers）配置自带 API Key。`
+  return vietnamese(deps)
+    ? `Gọi opentv_account_login để đăng nhập OpenDesign, hoặc thêm API key của bạn trong ${BRAND.displayName} Cài đặt → Nhà cung cấp mô hình (/settings/providers).`
     : `Call opentv_account_login to sign in to OpenDesign, or add your own API key in ${BRAND.displayName} Settings → Model Providers (/settings/providers).`;
 }
 
@@ -33,7 +33,7 @@ export function accountSummary(
 }
 
 export async function accountResult(deps: McpDeps, login: boolean) {
-  const zh = chinese(deps);
+  const vi = vietnamese(deps);
   const { providers, tracker, trackingContext } = deps;
   const [account, configured] = await Promise.all([
     login
@@ -49,8 +49,8 @@ export async function accountResult(deps: McpDeps, login: boolean) {
     providers.listProviderDiagnostics(),
   ]).catch(error => {
     if (error instanceof KeychainUnavailableError) throw error;
-    throw new Error(zh
-      ? `本地 OpenDesign 账号服务不可用，请检查 vela 和 ${BRAND.displayName} 配置后重试。`
+    throw new Error(vi
+      ? `Dịch vụ tài khoản OpenDesign cục bộ không khả dụng. Hãy kiểm tra vela và cấu hình ${BRAND.displayName} rồi thử lại.`
       : `Local OpenDesign account service unavailable. Check vela and your ${BRAND.displayName} configuration, then retry.`);
   });
 
@@ -62,11 +62,11 @@ export async function accountResult(deps: McpDeps, login: boolean) {
       ? { ...summary, loginError: reason } : summary;
   }
   if (summary.signedIn) {
-    return { ...summary, message: zh ? '已登录 OpenDesign。' : 'Already signed in to OpenDesign.' };
+    return { ...summary, message: vi ? 'Đã đăng nhập OpenDesign.' : 'Already signed in to OpenDesign.' };
   }
   if (account.connectorInstalled === false) {
-    throw new Error(zh
-      ? '未找到本地 vela。请安装 @powerformer/vela-cli 后重试。'
+    throw new Error(vi
+      ? 'Không tìm thấy vela trên máy. Hãy cài @powerformer/vela-cli rồi thử lại.'
       : 'Local vela was not found. Install @powerformer/vela-cli and retry.');
   }
   if (reason === 'cancelled') {
@@ -76,21 +76,21 @@ export async function accountResult(deps: McpDeps, login: boolean) {
     throw new Error('The vela authorization request failed. Check your connection and retry opentv_account_login.');
   }
   if (reason === 'timeout' || account.error === 'timeout') {
-    throw new Error(zh
-      ? '等待 vela 授权链接超时，请重试 opentv_account_login。'
+    throw new Error(vi
+      ? 'Hết thời gian chờ liên kết cấp quyền từ vela. Hãy chạy lại opentv_account_login.'
       : 'Timed out waiting for the vela authorization link. Retry opentv_account_login.');
   }
   const authUrl = authorizationUrl(account.authUrl);
   if (!summary.pending || !authUrl) {
-    throw new Error(zh
-      ? '本地 vela 未返回可用的授权链接。请检查 @powerformer/vela-cli 和网络，再调用 opentv_account_login。'
+    throw new Error(vi
+      ? 'vela không trả về liên kết cấp quyền dùng được. Kiểm tra @powerformer/vela-cli và mạng, rồi gọi lại opentv_account_login.'
       : 'Local vela did not provide a usable authorization link. Check @powerformer/vela-cli and your connection, then retry opentv_account_login.');
   }
   return {
     ...summary,
     authUrl,
-    message: zh
-      ? '请在浏览器打开链接并确认登录，然后调用 opentv_account_status 查询结果。'
+    message: vi
+      ? 'Mở liên kết trong trình duyệt, xác nhận đăng nhập, rồi gọi opentv_account_status để xem kết quả.'
       : 'Open the link in a browser and confirm sign-in, then call opentv_account_status.',
   };
 }

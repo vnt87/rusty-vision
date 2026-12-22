@@ -81,19 +81,19 @@ function getElevenLabsPresetVoices() {
   return elevenLabsVoicesCache;
 }
 
-export function speechVoiceLabel(id: string, isZh: boolean): string {
+export function speechVoiceLabel(id: string, isVi: boolean): string {
   const trimmed = id.trim();
   const eleven = getElevenLabsPresetVoices().get(trimmed);
   if (eleven) {
-    if (!isZh) return eleven[0];
-    const role = eleven[1] === 'f' ? '女声' : eleven[1] === 'm' ? '男声' : '中性';
+    if (!isVi) return eleven[0];
+    const role = eleven[1] === 'f' ? 'Female' : eleven[1] === 'm' ? 'Male' : 'Neutral';
     return `${eleven[0]} (${role})`;
   }
   const parts = /^(zh|en)_(female|male)_(.+)_uranus_bigtts$/.exec(trimmed);
   if (!parts) return trimmed.length > 16 ? `${trimmed.slice(0, 6)}…${trimmed.slice(-4)}` : trimmed;
   const [, language, gender, name] = parts;
-  return isZh
-    ? `${language === 'zh' ? '中文' : '英语'}${gender === 'female' ? '女声' : '男声'} · ${name}`
+  return isVi
+    ? `${language === 'zh' ? 'Mandarin' : 'English'} ${gender === 'female' ? 'female' : 'male'} · ${name}`
     : `${language.toUpperCase()} ${gender} · ${name}`;
 }
 
@@ -168,8 +168,8 @@ export function castVoices(model: string, speakers: Speaker[]): Map<string, stri
     const name = speaker.name.trim();
     if (result.has(name)) continue;
     const hint = [speaker.voiceStyle, speaker.visualPrompt].join(' ');
-    const match = hint.match(/女声|女性|男声|男性|\b(female|male|woman|man|girl|boy)\b/i)?.[0];
-    const gender = match && (/女|female|woman|girl/i.test(match) ? 'female' : 'male');
+    const match = hint.match(/giọng nữ|giọng nam|phụ nữ|đàn ông|\b(female|male|woman|man|girl|boy)\b/i)?.[0];
+    const gender = match && (/nữ|female|woman|girl/i.test(match) ? 'female' : 'male');
     const preferred = gender ? options.filter(v => v.gender === gender) : options;
     const used = [...result.values()];
     const fallback = preferred.find(v => !used.includes(v.value)) ?? preferred[result.size % preferred.length];

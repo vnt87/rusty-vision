@@ -407,7 +407,7 @@ impl Agent {
                 .enumerate()
                 .map(|(index, skill)| {
                     let id = skill.id.clone();
-                    row(("agent-skill", index).into(), skill.title_en.clone()).on_click(
+                    row(("agent-skill", index).into(), skill.title().to_owned()).on_click(
                         cx.listener(move |this, _, _, cx| {
                             this.skill = Some(id.clone());
                             this.pick = None;
@@ -541,7 +541,7 @@ impl Agent {
                 .skills
                 .iter()
                 .find(|s| &s.id == id)
-                .map_or_else(|| id.clone(), |s| s.title_en.clone());
+                .map_or_else(|| id.clone(), |s| s.title().to_owned());
             chip(format!("✦ {name}")).child(
                 theme::tool("drop-skill", "x", "Remove")
                     .xsmall()
@@ -655,6 +655,7 @@ impl Agent {
                 .iter()
                 .enumerate()
                 .map(|(index, &idea)| {
+                    let idea = t(idea);
                     div()
                         .id(("idea", index))
                         .py_1()
@@ -733,7 +734,7 @@ impl Render for Agent {
             .session
             .as_ref()
             .map(|s| s.title.clone())
-            .filter(|t| !t.is_empty() && !t.chars().any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c)))
+            .filter(|t| !t.is_empty() && t != "New director chat" && t != "New Session")
             .unwrap_or_else(|| t("New chat").to_owned());
         let sessions: Vec<_> = self
             .sessions

@@ -7,7 +7,6 @@ import { isSafeRelativeAssetPath } from '../../shared/asset-urls.ts';
 import { applyMediaSwap, fixOutOfBoundsEvents } from '../../shared/interactive-engine.ts';
 import type { InteractiveStoryDocument, StoryVideoRenderResult } from '../../shared/interactive-types.ts';
 import { extractVideoPosterFrame, renderStillKenBurnsClip, resolveMediaBinaries, videoEncoderArgs } from '../media/ffmpeg.ts';
-import { REPO_ROOT } from '../paths.ts';
 
 const fps = 24;
 const { sin, cos, round, sqrt, max, min, abs } = Math;
@@ -435,48 +434,6 @@ async function animatic(ffmpeg: string, story: InteractiveStoryDocument, shot: n
   ], duration, output, { width: frame.width, height: frame.height }, frames());
 }
 
-async function readableFile(file: string) {
-  try {
-    await access(file);
-    return file;
-  } catch {
-    // fail-open: Missing example clips fall back to the generated animatic.
-    return undefined;
-  }
-}
-
-async function neonClip(ffmpeg: string, story: InteractiveStoryDocument, shot: number, output: string) {
-  const base = path.join(REPO_ROOT, 'examples', 'short-drama-neon-rain');
-  const root = path.join(base, 'assets', 'videos');
-  const packagedFinal = await readableFile(path.join(base, 'final.mp4'));
-  const first = await readableFile(path.join(root, 'neon-vid-1-1-f1b770.mp4'));
-  const second = await readableFile(path.join(root, 'neon-vid-2-1-76c373.mp4'));
-  const final = await readableFile(path.join(root, 'final-1797276721489.mp4')) ?? packagedFinal;
-  if (!first && !second && !final) {
-    await animatic(ffmpeg, story, shot, 5, output);
-    return;
-  }
-  const fallback = final ?? first ?? second!;
-  const cuts = [
-    { source: first ?? fallback, start: first ? 0 : 0, zoom: 1, saturation: 1, tint: 0 },
-    { source: second ?? fallback, start: second ? 0 : 1.2, zoom: 1.04, saturation: 0.92, tint: 0.05 },
-    { source: final ?? fallback, start: 1.6, zoom: 1.12, saturation: 0.78, tint: -0.06 },
-    { source: final ?? fallback, start: 3.2, zoom: 1.06, saturation: 1.12, tint: 0.03 },
-    { source: final ?? fallback, start: 5, zoom: 1, saturation: 1.09, tint: -0.04 },
-    { source: first ?? fallback, start: first ? 0.125 : 4.2, zoom: 1.19, saturation: 0.7, tint: 0.09 },
-  ];
-  const cut = cuts[(shot - 1) % cuts.length];
-  const silent = second !== undefined && cut.source === second && final !== undefined;
-  // Use LGPL-compatible hue + colorbalance filters (avoid GPL-only eq filter on desktop FFmpeg).
-  const filter = `setpts=PTS-STARTPTS,fps=24,scale=${round(720 * cut.zoom)}:${round(1280 * cut.zoom)}:force_original_aspect_ratio=increase,`
-    + `crop=720:1280,setsar=1,hue=s=${cut.saturation},colorbalance=bs=${cut.tint}`;
-  await encode(ffmpeg, [
-    '-ss', String(cut.start), '-i', cut.source, ...(silent ? ['-ss', '5', '-i', final!] : []),
-    '-map', '0:v:0', '-map', silent ? '1:a:0' : '0:a:0', '-vf', filter, '-fps_mode', 'cfr',
-    '-af', 'afade=t=in:d=0.05,afade=t=out:st=4.86:d=0.14,apad',
-  ], 5, output, { width: 720, height: 1280 });
-}
-
 async function localAsset(root: string, relative?: string) {
   if (!relative?.startsWith('assets/') || !isSafeRelativeAssetPath(relative)) return;
   const file = path.join(root, relative);
@@ -565,7 +522,7 @@ export async function synthesizeStoryVideos(opts: {
         if (aborted) return;
         const output = path.join(staging, `${job.name}.mp4`);
         try {
-          if (job.useNeon) await neonClip(ffmpeg, story, job.shot, output);
+          if (job.useNeon) await animatic(ffmpeg, story, job.shot, 5, output);
           else if (job.still) {
             await verifyStill(job.still);
             const portrait = story.aspectRatio === '9:16';

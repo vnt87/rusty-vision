@@ -67,7 +67,7 @@ export function checkChargeAccount(account: AccountStatus | undefined, workspace
   const approved = activeCharge.getStore();
   if (approved && (!account?.signedIn || approved.scope !== chargeScope(account) ||
       account.activeWorkspace?.workspaceId !== workspaceId)) {
-    throw new MissingProviderCredentialsError('Billing workspace changed or unavailable. Confirm again. 扣费工作区已变更或不可用，请重新确认。');
+    throw new MissingProviderCredentialsError('Billing workspace changed or unavailable. Confirm again.');
   }
 }
 

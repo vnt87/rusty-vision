@@ -46,11 +46,10 @@ export function createAdaptMcpTools(helpers: CreateAdaptMcpToolsDeps): McpToolDe
       name: 'opentv_adapt_analyze',
       title: 'Analyze Reference Into Reusable Adaptation Source',
       description:
-        `Break down a reference short-drama URL, local video file, built-in sample, or story text using the shared ${BRAND.displayName} breakdown SOP and automatic episode-selection agent. Persists a read-only reusable source in .adaptations/ (visible in /remake) and automatically reuses an exact prior breakdown unless force=true.`,
+        `Break down a reference short-drama URL, local video file, or story text using the shared ${BRAND.displayName} breakdown SOP and automatic episode-selection agent. Persists a read-only reusable source in .adaptations/ (visible in /remake) and automatically reuses an exact prior breakdown unless force=true.`,
       inputShape: {
         videoUrl: z.string().url().optional(),
         filePath: z.string().min(1).optional(),
-        sampleId: z.string().min(1).optional(),
         storyText: z.string().min(1).optional(),
         title: z.string().min(1).max(160).optional(),
         startSec: z.number().finite().nonnegative().optional(),
@@ -60,11 +59,11 @@ export function createAdaptMcpTools(helpers: CreateAdaptMcpToolsDeps): McpToolDe
       },
       handler: async (args, deps) => {
         assertUnscopedForAdaptationMutation(deps, 'Creating a new adaptation source');
-        const sources = [args.videoUrl, args.filePath, args.sampleId, args.storyText].filter(
+        const sources = [args.videoUrl, args.filePath, args.storyText].filter(
           (v) => typeof v === 'string' && v.trim().length > 0,
         );
         if (sources.length !== 1) {
-          throw new Error('Provide exactly one of videoUrl, filePath, sampleId, or storyText.');
+          throw new Error('Provide exactly one of videoUrl, filePath, or storyText.');
         }
 
         let videoFile: { filename: string; buffer: Buffer } | undefined;
@@ -83,7 +82,6 @@ export function createAdaptMcpTools(helpers: CreateAdaptMcpToolsDeps): McpToolDe
         const { analysis, reused } = await adapt.analyzeReference({
           ...(args.videoUrl ? { videoUrl: String(args.videoUrl) } : {}),
           ...(videoFile ? { videoFile } : {}),
-          ...(args.sampleId ? { sampleId: String(args.sampleId) } : {}),
           ...(args.storyText ? { storyText: String(args.storyText) } : {}),
           ...(args.title ? { title: String(args.title) } : {}),
           ...(typeof args.startSec === 'number' ? { startSec: args.startSec } : {}),

@@ -1,26 +1,18 @@
 {
   "engine_not_ready": {
     "en-US": "Local H3 is not ready. Start it in Settings.",
-    "zh-CN": "本地 H3 未就绪。请在设置中启用并启动引擎。",
-    "ja-JP": "ローカル H3 の準備ができていません。設定で起動してください。",
-    "ko-KR": "로컬 H3가 준비되지 않았습니다. 설정에서 시작하세요."
+    "vi-VN": "H3 cục bộ chưa sẵn sàng. Hãy bật và khởi động engine trong Cài đặt."
   },
   "endpoint_unsupported": {
     "en-US": "This endpoint doesn't support images. Switch to an engine that does.",
-    "zh-CN": "此接口不支持生图。请切换到支持生图的引擎。",
-    "ja-JP": "画像生成に対応したエンジンに切り替えてください。",
-    "ko-KR": "이미지 생성을 지원하는 엔진으로 전환하세요."
+    "vi-VN": "Giao diện này không hỗ trợ tạo ảnh. Hãy đổi sang engine hỗ trợ tạo ảnh."
   },
   "invalid_request": {
     "en-US": "Local H3 rejected the request. Check size and model.",
-    "zh-CN": "本地 H3 拒绝了参数。请检查图片尺寸和模型。",
-    "ja-JP": "ローカル H3 が要求を拒否しました。画像サイズとモデルを確認してください。",
-    "ko-KR": "로컬 H3가 요청을 거부했습니다. 이미지 크기와 모델을 확인하세요."
+    "vi-VN": "H3 cục bộ từ chối tham số. Hãy kiểm tra kích thước ảnh và mô hình."
   },
   "connection_failed": {
     "en-US": "Cannot reach local H3. Check the address and port.",
-    "zh-CN": "无法连接本地 H3。请检查服务地址和端口。",
-    "ja-JP": "ローカル H3 に接続できません。アドレスとポートを確認してください。",
-    "ko-KR": "로컬 H3에 연결할 수 없습니다. 주소와 포트를 확인하세요."
+    "vi-VN": "Không kết nối được H3 cục bộ. Hãy kiểm tra địa chỉ và cổng dịch vụ."
   }
 }

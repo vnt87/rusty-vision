@@ -1,24 +1,33 @@
 {
   "id": "tpl-digital-human-lipsync",
-  "name": "数字人口型同步与对白模板",
-  "description": "主播人像生成动态底片 + TTS 对白音频，双轨接入 veed/lipsync 节点精准对口型后输出成片。",
+  "name": "Mẫu người số khớp khẩu hình và lời thoại",
+  "description": "Ảnh chân dung tạo video nền + âm thanh thoại TTS, đưa hai rãnh vào nút veed/lipsync để khớp miệng chính xác rồi xuất phim.",
   "category": "lipsync",
   "kind": "video",
   "aspectRatio": "9:16",
   "author": "OpenTV",
-  "badge": "口型同步",
+  "badge": "Khớp khẩu hình",
   "estCost": "~$0.18",
   "posterGradient": "linear-gradient(135deg, #101624 0%, #1d2846 50%, #3b1d4a 100%)",
   "posterAccent": "#a78bfa",
-  "posterTag": "数字人播报",
-  "tags": ["数字人", "口型同步", "Lip-Sync", "播报"],
+  "posterTag": "Người số thuyết trình",
+  "tags": [
+    "Người số",
+    "Khớp khẩu hình",
+    "Lip-Sync",
+    "Thuyết trình"
+  ],
   "i18n": {
     "en-US": {
       "name": "Digital Presenter · Lip-Sync & Voiceover",
       "description": "Generate an animated presenter portrait + Gemini TTS narration, then fuse both tracks through veed/lipsync and export.",
       "badge": "Lip-Sync",
       "posterTag": "DIGITAL HUMAN",
-      "tags": ["lipsync", "presenter", "tts"]
+      "tags": [
+        "lipsync",
+        "presenter",
+        "tts"
+      ]
     }
   },
   "createdAt": "2026-01-01T00:00:00.000Z",
@@ -26,9 +35,12 @@
     {
       "id": "l-portrait",
       "type": "image",
-      "position": { "x": 80, "y": 120 },
+      "position": {
+        "x": 80,
+        "y": 120
+      },
       "data": {
-        "label": "数字人形象照",
+        "label": "Ảnh chân dung người số",
         "nodeType": "image",
         "status": "idle",
         "model": "google/nano-banana-3/text-to-image",
@@ -39,9 +51,12 @@
     {
       "id": "l-base-video",
       "type": "video",
-      "position": { "x": 490, "y": 80 },
+      "position": {
+        "x": 490,
+        "y": 80
+      },
       "data": {
-        "label": "自然动作底片",
+        "label": "Video nền cử động tự nhiên",
         "nodeType": "video",
         "status": "idle",
         "model": "minimax/h3-developer/image-to-video",
@@ -53,9 +68,12 @@
     {
       "id": "l-tts",
       "type": "audio",
-      "position": { "x": 490, "y": 700 },
+      "position": {
+        "x": 490,
+        "y": 700
+      },
       "data": {
-        "label": "口播台词 TTS",
+        "label": "TTS lời thuyết minh",
         "nodeType": "audio",
         "status": "idle",
         "model": "google/gemini-2.5-flash-tts",
@@ -63,16 +81,19 @@
         "voiceId": "Kore",
         "speakerVoice": "Kore",
         "audioTrackKind": "voiceover",
-        "dialogueText": "大家好，欢迎来到 OpenTV，用十分之一成本做出电影级短剧。",
-        "prompt": "大家好，欢迎来到 OpenTV，用十分之一成本做出电影级短剧。"
+        "dialogueText": "Xin chào mọi người, chào mừng đến với OpenTV, làm phim ngắn chất điện ảnh với một phần mười chi phí.",
+        "prompt": "Xin chào mọi người, chào mừng đến với OpenTV, làm phim ngắn chất điện ảnh với một phần mười chi phí."
       }
     },
     {
       "id": "l-lipsync",
       "type": "video",
-      "position": { "x": 990, "y": 200 },
+      "position": {
+        "x": 990,
+        "y": 200
+      },
       "data": {
-        "label": "Lip-Sync 口型同步",
+        "label": "Lip-Sync khớp khẩu hình",
         "nodeType": "video",
         "status": "idle",
         "model": "veed/lipsync",
@@ -84,9 +105,12 @@
     {
       "id": "l-editor",
       "type": "editor",
-      "position": { "x": 1400, "y": 200 },
+      "position": {
+        "x": 1400,
+        "y": 200
+      },
       "data": {
-        "label": "导出成片",
+        "label": "Xuất phim",
         "nodeType": "editor",
         "status": "idle",
         "aspectRatio": "9:16",
@@ -95,9 +119,25 @@
     }
   ],
   "edges": [
-    { "id": "le-1", "source": "l-portrait", "target": "l-base-video" },
-    { "id": "le-2", "source": "l-base-video", "target": "l-lipsync" },
-    { "id": "le-3", "source": "l-tts", "target": "l-lipsync" },
-    { "id": "le-4", "source": "l-lipsync", "target": "l-editor" }
+    {
+      "id": "le-1",
+      "source": "l-portrait",
+      "target": "l-base-video"
+    },
+    {
+      "id": "le-2",
+      "source": "l-base-video",
+      "target": "l-lipsync"
+    },
+    {
+      "id": "le-3",
+      "source": "l-tts",
+      "target": "l-lipsync"
+    },
+    {
+      "id": "le-4",
+      "source": "l-lipsync",
+      "target": "l-editor"
+    }
   ]
 }

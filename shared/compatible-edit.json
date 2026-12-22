@@ -1,8 +1,8 @@
 {
-  "zh-CN": {
-    "unconfirmed": "尚未确认当前模型支持参考图编辑。请在设置中确认编辑协议。",
-    "missing_endpoint": "当前渠道没有可用于此任务的接口。",
-    "editing_unsupported": "当前模型不支持参考图编辑。"
+  "vi-VN": {
+    "unconfirmed": "Chưa xác nhận mô hình này hỗ trợ sửa ảnh theo ảnh tham chiếu. Hãy xác nhận giao thức sửa ảnh trong Cài đặt.",
+    "missing_endpoint": "Kênh hiện tại không có giao diện cho tác vụ này.",
+    "editing_unsupported": "Mô hình hiện tại không hỗ trợ sửa ảnh theo ảnh tham chiếu."
   },
   "en-US": {
     "unconfirmed": "Reference image editing is unconfirmed for this model. Check the editing protocol in Settings.",

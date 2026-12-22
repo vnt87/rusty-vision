@@ -1,24 +1,33 @@
 {
   "id": "tpl-ab-compare-h3-happywan",
-  "name": "H3 vs HappyWan 同镜双模型对比模板",
-  "description": "同一张关键帧同时分叉到 MiniMax H3 Dev ($0.015/s) 与 Alibaba HappyWan ($0.045/s)，一键 A/B 盲测动态表现与成本。",
+  "name": "Mẫu so sánh hai mô hình H3 và HappyWan trên cùng cảnh quay",
+  "description": "Cùng một khung chính tách sang MiniMax H3 Dev ($0.015/s) và Alibaba HappyWan ($0.045/s), so sánh mù A/B về chuyển động và chi phí.",
   "category": "commercial",
   "kind": "video",
   "aspectRatio": "9:16",
   "author": "OpenTV",
-  "badge": "1/10 成本",
+  "badge": "1/10 chi phí",
   "estCost": "~$0.30",
   "posterGradient": "linear-gradient(135deg, #0b1918 0%, #11342e 52%, #1d4e38 100%)",
   "posterAccent": "#34d399",
-  "posterTag": "模型盲测",
-  "tags": ["A/B对比", "MiniMax H3", "HappyWan", "选型"],
+  "posterTag": "Thử mù mô hình",
+  "tags": [
+    "So sánh A/B",
+    "MiniMax H3",
+    "HappyWan",
+    "Chọn mô hình"
+  ],
   "i18n": {
     "en-US": {
       "name": "H3 vs HappyWan · Side-by-Side Model Benchmark",
       "description": "Fork the exact same keyframe into MiniMax H3 Dev ($0.015/s) and Alibaba HappyWan ($0.045/s) to compare motion quality and unit economics.",
       "badge": "1/10 Cost",
       "posterTag": "A/B BENCHMARK",
-      "tags": ["benchmark", "minimax-h3", "happywan"]
+      "tags": [
+        "benchmark",
+        "minimax-h3",
+        "happywan"
+      ]
     }
   },
   "createdAt": "2026-01-01T00:00:00.000Z",
@@ -26,9 +35,12 @@
     {
       "id": "ab-prompt",
       "type": "text",
-      "position": { "x": 80, "y": 420 },
+      "position": {
+        "x": 80,
+        "y": 420
+      },
       "data": {
-        "label": "镜头创意描述",
+        "label": "Mô tả ý tưởng cảnh quay",
         "nodeType": "text",
         "status": "idle",
         "prompt": "Cyberpunk neon alley in heavy rain, glowing holographic signage reflecting on wet asphalt, dramatic camera push-in."
@@ -37,9 +49,12 @@
     {
       "id": "ab-keyframe",
       "type": "image",
-      "position": { "x": 560, "y": 260 },
+      "position": {
+        "x": 560,
+        "y": 260
+      },
       "data": {
-        "label": "基准关键帧",
+        "label": "Khung chính chuẩn",
         "nodeType": "image",
         "status": "idle",
         "model": "google/nano-banana-3/text-to-image",
@@ -50,9 +65,12 @@
     {
       "id": "ab-h3",
       "type": "video",
-      "position": { "x": 970, "y": 80 },
+      "position": {
+        "x": 970,
+        "y": 80
+      },
       "data": {
-        "label": "方案 A · MiniMax H3 Dev",
+        "label": "Phương án A · MiniMax H3 Dev",
         "nodeType": "video",
         "status": "idle",
         "model": "minimax/h3-developer/image-to-video",
@@ -64,9 +82,12 @@
     {
       "id": "ab-happywan",
       "type": "video",
-      "position": { "x": 970, "y": 700 },
+      "position": {
+        "x": 970,
+        "y": 700
+      },
       "data": {
-        "label": "方案 B · HappyWan",
+        "label": "Phương án B · HappyWan",
         "nodeType": "video",
         "status": "idle",
         "model": "alibaba/happywan/image-to-video",
@@ -77,8 +98,20 @@
     }
   ],
   "edges": [
-    { "id": "abe-1", "source": "ab-prompt", "target": "ab-keyframe" },
-    { "id": "abe-2", "source": "ab-keyframe", "target": "ab-h3" },
-    { "id": "abe-3", "source": "ab-keyframe", "target": "ab-happywan" }
+    {
+      "id": "abe-1",
+      "source": "ab-prompt",
+      "target": "ab-keyframe"
+    },
+    {
+      "id": "abe-2",
+      "source": "ab-keyframe",
+      "target": "ab-h3"
+    },
+    {
+      "id": "abe-3",
+      "source": "ab-keyframe",
+      "target": "ab-happywan"
+    }
   ]
 }

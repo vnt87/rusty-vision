@@ -125,8 +125,8 @@ impl Skills {
         };
         let (api, name, prompt, skill_id) = (
             self.api.clone(),
-            skill.title_en.clone(),
-            skill.starter_prompt_en.clone(),
+            skill.title().to_owned(),
+            skill.starter_prompt().to_owned(),
             skill.id.clone(),
         );
         self.status = t("Creating the project…").into();
@@ -179,7 +179,7 @@ impl Render for Skills {
             .iter()
             .filter(|s| {
                 (self.category.is_empty() || s.category == self.category)
-                    && format!("{} {}", s.title_en, s.summary_en)
+                    && format!("{} {}", s.title(), s.summary())
                         .to_lowercase()
                         .contains(&query)
             })
@@ -208,7 +208,7 @@ impl Render for Skills {
                             .flex()
                             .justify_between()
                             .gap_2()
-                            .child(div().min_w_0().font_bold().child(skill.title_en.clone()))
+                            .child(div().min_w_0().font_bold().child(skill.title().to_owned()))
                             .child(
                                 Switch::new(("skill", index))
                                     .checked(skill.enabled)
@@ -224,7 +224,7 @@ impl Render for Skills {
                             .overflow_hidden()
                             .text_sm()
                             .text_color(rgb(MUTED))
-                            .child(skill.summary_en.clone()),
+                            .child(skill.summary().to_owned()),
                     )
                     .child(
                         div()

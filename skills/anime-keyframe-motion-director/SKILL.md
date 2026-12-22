@@ -3,7 +3,7 @@ name: anime-keyframe-motion-director
 description: Design stylized anime and guofeng comic keyframes with Nano Banana 3 / GPT Image 2.6, lock cel-shaded linework, upscale hero panels, and choreograph crisp 2.5D motion without photorealistic drift.
 ---
 
-# Anime & Guofeng Keyframe Motion Director (二次元/国风动态漫镜头)
+# Anime & Guofeng Keyframe Motion Director
 
 Specialize in turning illustrated comic panels or novel chapters into stylized anime motion shots while keeping ink linework, eyes, and color palettes strictly faithful to 2D art direction.
 

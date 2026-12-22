@@ -3,7 +3,7 @@ name: product-hero-commercial
 description: Turn raw product photos into luxury studio key visuals, macro texture shots, and multi-angle motion showcase nodes using Nano Banana 3 Edit, Image Upscaler, and Reference-to-Video with strict geometry fidelity.
 ---
 
-# Studio Product Hero & Multi-Angle Showcase (商业产品棚拍大片)
+# Studio Product Hero & Multi-Angle Showcase
 
 Transform user-provided product photos (or a detailed SKU brief) into high-craft commercial stills and smooth turntable/macro motion shots without warping logos or packaging geometry.
 

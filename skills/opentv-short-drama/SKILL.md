@@ -1,9 +1,9 @@
 ---
 name: opentv-short-drama
-description: End-to-end 9:16 vertical AI short drama (短剧) production playbook for OpenTV: premise -> entity extraction & consistency lock -> character sheet -> keyframes -> H3/HappyWan/lipsync/extend clips -> multi-speaker TTS/BGM -> FFmpeg + SRT final.mp4.
+description: End-to-end 9:16 vertical AI short drama production playbook for OpenTV: premise -> entity extraction & consistency lock -> character sheet -> keyframes -> H3/HappyWan/lipsync/extend clips -> multi-speaker TTS/BGM -> FFmpeg + SRT final.mp4.
 ---
 
-# OpenTV Short Drama (9:16 竖屏短剧) Playbook
+# OpenTV Short Drama (9:16 vertical) Playbook
 
 Use this playbook whenever the user asks to produce a live-action style or cinematic vertical short drama (`aspectRatio: '9:16'`, target resolution `1080x1920` or `720x1280`).
 
@@ -50,7 +50,7 @@ Check the selected video model's portrait restrictions before choosing how to ge
 
 ## 3. Canvas Graph Blueprint (4-Shot Short Drama)
 
-1. `premise` (`text`) + `director` (`director`) — Or instantiate the built-in `9:16 都市悬疑短剧模板` via `opentv_instantiate_template`.
+1. `premise` (`text`) + `director` (`director`) — Or instantiate the built-in `9:16 urban mystery short drama` template via `opentv_instantiate_template`.
 2. `char-lead` (`image`) — Character turnaround sheet (`role: 'character'`), locked via `consistencyLock`.
 3. `shot-1-img` .. `shot-N-img` (`image`) — Keyframe for each shot, wired from `char-lead` + `director`.
 4. `shot-1-vid` .. `shot-N-vid` (`video`) — Wired from `shot-k-img`, optionally chained into `lipsync` (`veed/lipsync`), `extend` (`alibaba/happywan/video-extend`), or `upscale` (`atlascloud/video-upscaler`).

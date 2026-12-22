@@ -126,7 +126,7 @@ async function callLinkLlmJson(
         signal: AbortSignal.timeout(timeout ?? (model === READER ? 210_000 : 145_000)),
         maxTokens,
       });
-      if (res.finishReason === 'length') throw new Error('模型输出未完成，请重试。');
+      if (res.finishReason === 'length') throw new Error('The model output was cut off. Please try again.');
       if (!res.content?.trim()) {
         throw new Error(`Empty response from ${model}`);
       }
@@ -136,7 +136,7 @@ async function callLinkLlmJson(
     }
   }
   const msg = lastError instanceof Error ? lastError.message : String(lastError);
-  throw new RemakeError(502, 'ADAPT_LLM_FAILED', `AI 拆解/改编服务调用失败：${msg.slice(0, 180)}`);
+  throw new RemakeError(502, 'ADAPT_LLM_FAILED', `The AI breakdown or adaptation call failed: ${msg.slice(0, 180)}`);
 }
 
 function asString(v: unknown, fallback = ''): string {
@@ -186,8 +186,8 @@ function normalizeAnalysisPayload(
         frameCount > 0 && rawFrameIdx >= 1 && rawFrameIdx <= frameCount ? rawFrameIdx : undefined;
       return {
         id: asString(c.id, `char_${idx + 1}`),
-        name: asString(c.name, `角色 ${idx + 1}`),
-        archetype: asString(c.archetype, '出场人物'),
+        name: asString(c.name, `Character ${idx + 1}`),
+        archetype: asString(c.archetype, 'Appearing character'),
         appearance: asString(c.appearance),
         motivation: asString(c.motivation),
         arc: asString(c.arc),
@@ -202,7 +202,7 @@ function normalizeAnalysisPayload(
     .map((r) => ({
       from: asString(r.from),
       to: asString(r.to),
-      label: asString(r.label, '关系待确认'),
+      label: asString(r.label, 'Relationship to confirm'),
       tension: asString(r.tension),
     }))
     .filter((r) => r.from && r.to && r.from !== r.to && charIds.has(r.from) && charIds.has(r.to));
@@ -218,10 +218,10 @@ function normalizeAnalysisPayload(
       (a, b) => Math.abs(a.time - at) - Math.abs(b.time - at))[0] : undefined;
     return {
       index: i + 1,
-      timeRange: timed ? formatClock(start) + '–' + formatClock(end) : asString(rb.timeRange, '第 ' + (i + 1) + ' 拍'),
+      timeRange: timed ? formatClock(start) + '–' + formatClock(end) : asString(rb.timeRange, 'Beat ' + (i + 1)),
       durationSec: timed ? +(end - start).toFixed(2) : Math.max(0, Number(rb.durationSec) || 0),
       stage: normalizeStage(rb.stage, i, rawBeats.length),
-      summary: asString(rb.summary, '细节待确认'),
+      summary: asString(rb.summary, 'Details to confirm'),
       camera: asString(rb.camera),
       emotion: asString(rb.emotion),
       ...(asString(rb.keyLine) ? { keyLine: asString(rb.keyLine) } : {}),
@@ -235,12 +235,12 @@ function normalizeAnalysisPayload(
     .slice(0, 4)
     .map((s, idx) => ({
       id: asString(s.id, `sug_${idx + 1}`),
-      title: asString(s.title, `改编方向 ${idx + 1}`),
-      genreTag: asString(s.genreTag, '短剧改编'),
+      title: asString(s.title, `Adaptation direction ${idx + 1}`),
+      genreTag: asString(s.genreTag, 'Short drama adaptation'),
       hookPitch: asString(s.hookPitch, asString(raw.logline)),
       characterShifts: asStringArray(s.characterShifts).slice(0, 4),
       keptStructure: asString(s.keptStructure),
-      visualStyle: asString(s.visualStyle, '短剧实拍'),
+      visualStyle: asString(s.visualStyle, 'Live-action short drama'),
       recommendedKind: s.recommendedKind === 'comic-drama' ? 'comic-drama' : 'short-drama',
       recommendedVideoModel:
         s.recommendedKind === 'comic-drama'
@@ -279,7 +279,6 @@ function normalizeAnalysisPayload(
 }
 
 export interface AnalyzeReferenceInput {
-  sampleId?: string;
   videoUrl?: string;
   videoFile?: UploadedFilePayload;
   fileHash?: string;
@@ -398,13 +397,12 @@ function sha256(value: string | Buffer): string {
 }
 
 function fingerprint(input: LookupInput): string {
-  const { sampleId, videoUrl, fileHash, storyText } = input;
-  if ([sampleId, videoUrl, fileHash, storyText?.trim()].filter(Boolean).length !== 1) {
-    throw new RemakeError(400, 'INVALID_INPUT', '请提供视频链接、本地视频、样片或短篇故事中的一项。');
+  const { videoUrl, fileHash, storyText } = input;
+  if ([videoUrl, fileHash, storyText?.trim()].filter(Boolean).length !== 1) {
+    throw new RemakeError(400, 'INVALID_INPUT', 'Provide one of: a video link, a local video or a short story.');
   }
   if (storyText?.trim()) return `story:${sha256(storyText.trim())}`;
   const range = `#${input.startSec ?? 0}-${input.endSec ?? ''}`;
-  if (sampleId) return `sample:${sampleId}${range}`;
   if (videoUrl) return `url:${normalizedUrl(videoUrl)}${range}`;
   if (!fileHash || !/^[a-f0-9]{64}$/i.test(fileHash)) {
     throw new RemakeError(400, 'INVALID_INPUT', 'Invalid SHA-256 digest.');
@@ -698,7 +696,7 @@ export class AdaptService {
     const { analysis, runs } = await this.getSession(id);
     const latest = runs[0];
     return {
-      analysisId: id, sourceTitle: analysis.sourceTitle || analysis.sourceLabel || '未命名短剧',
+      analysisId: id, sourceTitle: analysis.sourceTitle || analysis.sourceLabel || 'Untitled short drama',
       sourceKind: analysis.sourceKind, sourceLabel: analysis.sourceLabel, sourceUrl: analysis.sourceUrl,
       aspectRatio: analysis.aspectRatio, coverUrl: analysis.beats?.find(b => b.frameUrl)?.frameUrl ?? analysis.contactSheetUrl,
       runCount: runs.length, latestRunId: latest?.runId, adaptedTitle: latest?.adaptedTitle,
@@ -752,7 +750,7 @@ export class AdaptService {
     if (videoFile) checkSize(videoFile.buffer.length);
     const fileHash = videoFile && sha256(videoFile.buffer);
     if (input.fileHash && fileHash !== input.fileHash.toLowerCase()) {
-      throw new RemakeError(400, 'INVALID_INPUT', '上传文件与 SHA-256 指纹不匹配。');
+      throw new RemakeError(400, 'INVALID_INPUT', 'The uploaded file does not match its SHA-256 fingerprint.');
     }
     const key = fingerprint({ ...input, fileHash });
     if (!input.force) {
@@ -807,7 +805,7 @@ export class AdaptService {
           { role: 'system', content: systemPrompt },
           {
             role: 'user',
-            content: `请深度拆解下面这篇短篇/剧本，提取人物、人物关系、分节拍剧情结构，并给出 3 套高效率改编短剧的建议：\n\n${story}`,
+            content: `Deeply break down the short story or script below: extract the characters, their relationships and a beat-by-beat plot structure, and give 3 efficient short drama adaptation suggestions. Write every text value in the language of the story:\n\n${story}`,
           },
         ],
         VISION_MODEL_CANDIDATES,
@@ -816,8 +814,8 @@ export class AdaptService {
       const analysis = normalizeAnalysisPayload(data, {
         id: analysisId,
         sourceKind: 'story',
-        sourceTitle: input.title?.trim() || '短篇故事拆解',
-        sourceLabel: `${story.length} 字短篇`,
+        sourceTitle: input.title?.trim() || 'Short story breakdown',
+        sourceLabel: `Story, ${story.length} characters`,
         aspectRatio: input.aspectRatio ?? '9:16',
         modelUsed,
       });
@@ -826,17 +824,11 @@ export class AdaptService {
     }
 
     let videoPath: string;
-    let sourceKind: 'url' | 'upload' | 'sample' = 'upload';
-    let sourceTitle = input.title?.trim() || '参考短片';
+    let sourceKind: 'url' | 'upload' = 'upload';
+    let sourceTitle = input.title?.trim() || 'Reference short';
     let sourceLabel: string | undefined;
 
-    if (input.sampleId) {
-      sourceKind = 'sample';
-      const sample = this.remake.listSamples().find((s) => s.id === input.sampleId);
-      sourceTitle = input.title?.trim() || sample?.title || '内置样片';
-      sourceLabel = '内置样片';
-      videoPath = this.remake.resolveSampleMediaPath(input.sampleId, 'video').absPath;
-    } else if (input.videoUrl) {
+    if (input.videoUrl) {
       sourceKind = 'url';
       sourceLabel = new URL(input.videoUrl).hostname;
       videoPath = downloaded!;
@@ -851,16 +843,13 @@ export class AdaptService {
     }
 
     const probe = await probeRemakeInput(videoPath, 'video').catch(() => {
-      if (input.sampleId) {
-        throw new RemakeError(422, 'INVALID_MEDIA', '无法读取内置样片，请换一部样片或上传本地视频。');
-      }
-      throw new RemakeError(422, 'INVALID_MEDIA', '无法读取该视频文件，请确认格式正确。');
+      throw new RemakeError(422, 'INVALID_MEDIA', 'Cannot read this video file. Check the format.');
     });
     const startSec = Math.max(0, input.startSec ?? 0);
     const endSec = Math.min(input.endSec ?? probe.durationSec, probe.durationSec);
-    if (endSec - startSec < 1) throw new RemakeError(422, 'INVALID_MEDIA', '请提供至少一秒的有效视频区间。');
+    if (endSec - startSec < 1) throw new RemakeError(422, 'INVALID_MEDIA', 'Provide at least one second of valid video.');
     const { ffmpeg } = await resolveMediaBinaries();
-    if (!ffmpeg) throw new RemakeError(502, 'FFMPEG_UNAVAILABLE', '无法启动视频分析工具。');
+    if (!ffmpeg) throw new RemakeError(502, 'FFMPEG_UNAVAILABLE', 'Could not start the video analysis tool.');
     const durationSec = +(endSec - startSec).toFixed(3);
     const { width, height } = probe;
     const aspectRatio = height > width * 1.15 ? '9:16' : width > height * 1.15 ? '16:9' : '1:1';
@@ -904,10 +893,10 @@ export class AdaptService {
     const outPath = path.join(dir, outName);
     await writeFile(rawPath, file.buffer);
     await probeRemakeInput(rawPath, 'image').catch(() => {
-      throw new RemakeError(422, 'INVALID_MEDIA', '请上传有效的 PNG/JPG/WebP 角色参考图。');
+      throw new RemakeError(422, 'INVALID_MEDIA', 'Upload a valid PNG/JPG/WebP character reference image.');
     });
     await convertRemakePortrait(rawPath, outPath).catch(() => {
-      throw new RemakeError(422, 'INVALID_MEDIA', '无法解析角色参考图，请换一张清晰的正面人像图。');
+      throw new RemakeError(422, 'INVALID_MEDIA', 'Cannot parse the character reference image. Use a clear front-facing portrait.');
     });
     return {
       photoUrl: `/api/remake/adapt/${encodeURIComponent(id)}/media/${outName}`,
@@ -922,7 +911,7 @@ export class AdaptService {
     const analysis = await this.getAnalysis(id);
     const excluded = [
       ...(input.excludeTitles ?? []),
-      ...analysis.suggestions.map((s) => `${s.genreTag}：${s.title}`),
+      ...analysis.suggestions.map((s) => `${s.genreTag}: ${s.title}`),
     ]
       .filter(Boolean)
       .slice(-12);
@@ -947,7 +936,7 @@ export class AdaptService {
           })),
         },
         avoidPreviousSuggestions: excluded,
-        userPreferenceHint: input.preferenceHint?.trim() || '请给 3 套更出人意料、反差更强、完全换一种世界观的改编方向',
+        userPreferenceHint: input.preferenceHint?.trim() || 'Give 3 more surprising, higher-contrast adaptation directions in a completely different world',
       },
       null,
       2,
@@ -969,12 +958,12 @@ export class AdaptService {
       .slice(0, 3)
       .map((s, idx) => ({
         id: `sug_${batchTag}_${idx + 1}`,
-        title: asString(s.title, `全新改编方向 ${idx + 1}`),
-        genreTag: asString(s.genreTag, '短剧改编'),
+        title: asString(s.title, `New adaptation direction ${idx + 1}`),
+        genreTag: asString(s.genreTag, 'Short drama adaptation'),
         hookPitch: asString(s.hookPitch, analysis.logline),
         characterShifts: asStringArray(s.characterShifts).slice(0, 4),
         keptStructure: asString(s.keptStructure),
-        visualStyle: asString(s.visualStyle, '短剧实拍'),
+        visualStyle: asString(s.visualStyle, 'Live-action short drama'),
         recommendedKind: s.recommendedKind === 'comic-drama' ? 'comic-drama' : 'short-drama',
         recommendedVideoModel:
           s.recommendedKind === 'comic-drama'
@@ -983,7 +972,7 @@ export class AdaptService {
       }));
 
     if (suggestions.length !== 3) {
-      throw new RemakeError(502, 'ADAPT_SUGGESTIONS_EMPTY', '换一批建议生成失败，请重试。');
+      throw new RemakeError(502, 'ADAPT_SUGGESTIONS_EMPTY', 'Could not generate new suggestions. Try again.');
     }
 
     await this.exclusive(id, async () => {
@@ -997,7 +986,7 @@ export class AdaptService {
     const { analysisId, runId, index, note } = input;
     const workflow = await this.liveWorkflow(this.runDir(analysisId, runId), input);
     if (!workflow?.canvasId) {
-      throw new RemakeError(404, 'NOT_FOUND', '没有找到该版本的拍摄工作流。');
+      throw new RemakeError(404, 'NOT_FOUND', 'That version of the shooting workflow was not found.');
     }
     const canvas = await this.store.getCanvas(workflow.projectId, workflow.canvasId);
     return proposeShot(workflow, canvas, index, note, this.generate, SCRIPT_MODEL_CANDIDATES);
@@ -1006,18 +995,18 @@ export class AdaptService {
   async replan(input: { analysisId: string; runId: string; videoModel: string; draft: AdaptDraft }) {
     const { draft, analysisId, runId, videoModel } = input;
     if (draft.analysisId !== analysisId || draft.runId !== runId) {
-      throw new RemakeError(409, 'SHOT_CHANGED', '剧本版本已变更，请刷新后重试。');
+      throw new RemakeError(409, 'SHOT_CHANGED', 'The script version changed. Refresh and try again.');
     }
     const analysis = await this.getAnalysis(analysisId);
     const original = await optionalJson<AdaptDraft>(path.join(this.runDir(analysisId, runId), 'draft.json'));
-    if (!original) throw new RemakeError(404, 'NOT_FOUND', '未找到原剧本。');
+    if (!original) throw new RemakeError(404, 'NOT_FOUND', 'The original script was not found.');
     const selectedModel = (await this.providers.listModels({ modality: 'video' })).find(m => m.id === videoModel);
     if (!selectedModel || !supportsTimedTakes(selectedModel)) {
-      throw new RemakeError(422, 'SCENE_DURATION', '请选有原声且已公布可用时长的视频模型。');
+      throw new RemakeError(422, 'SCENE_DURATION', 'Choose a video model with native audio and published durations.');
     }
     const next = await replanDraft(draft, selectedModel, this.generate, SCRIPT_MODEL_CANDIDATES);
     const reviewed = this.review && await reviewScript({
-      ...next, selectedModel, userPrompt: '按新模型重排，保留原稿片名、情节和逐句台词。',
+      ...next, selectedModel, userPrompt: 'Re-plan for the new model, keeping the original title, plot and every line of dialogue.',
       generate: this.review, models: [next.modelUsed.replace(/^opendesign:/, '')],
     });
     if (reviewed) next.initialReview = reviewed.status;
@@ -1032,10 +1021,10 @@ export class AdaptService {
       ? undefined
       : input.suggestionId ? await this.suggestion(analysis, input.suggestionId) : analysis.suggestions[0];
     if (!useCustomOnly && input.suggestionId && !chosenSuggestion) {
-      throw new RemakeError(400, 'INVALID_INPUT', '未找到指定改编建议。');
+      throw new RemakeError(400, 'INVALID_INPUT', 'The chosen adaptation suggestion was not found.');
     }
     if (useCustomOnly && !input.customDirection?.trim()) {
-      throw new RemakeError(400, 'INVALID_INPUT', '请先输入你的自定义改编想法。');
+      throw new RemakeError(400, 'INVALID_INPUT', 'Enter your own adaptation idea first.');
     }
     const shotCount = input.shotCount ?? 'auto';
     const aspectRatio = input.aspectRatio ?? analysis.aspectRatio ?? '9:16';
@@ -1043,7 +1032,7 @@ export class AdaptService {
     const videoModels = await this.providers.listModels?.({ modality: 'video' }).catch(() => []);
     const automatic = liveAction && shotCount === 'auto';
     if (input.videoModelMode === 'fixed' && !input.videoModel?.trim()) {
-      throw new RemakeError(422, 'VIDEO_UNAVAILABLE', '请先指定视频模型。');
+      throw new RemakeError(422, 'VIDEO_UNAVAILABLE', 'Choose a video model first.');
     }
     const planModel = liveAction && (input.videoModelMode === 'auto' || !input.videoModel)
       ? recommendScriptVideo(videoModels ?? [], true, input.videoModel)?.id : input.videoModel;
@@ -1054,13 +1043,13 @@ export class AdaptService {
     // Re-check when compiling, since the user can switch models after reading the draft.
     const selectedModel = videoModels?.find(m => m.id === recommendedVideoModel);
     if (input.videoModelMode && (!selectedModel || selectedModel.available === false)) {
-      throw new RemakeError(422, 'VIDEO_UNAVAILABLE', '视频模型当前不可用，请重新选择或使用智能推荐。');
+      throw new RemakeError(422, 'VIDEO_UNAVAILABLE', 'The video model is unavailable. Choose again or use the smart recommendation.');
     }
     const timingDirection = draftTimingDirection(selectedModel);
     const availableSeconds = shootingDurations(selectedModel);
     const minimum = availableSeconds.length ? Math.min(...availableSeconds) : 1;
     if (shotCount !== 'auto' && shotCount * minimum > MAX_EPISODE_SEC) {
-      throw new RemakeError(422, 'EPISODE_LIMIT', '这个模型每镜至少 ' + minimum + ' 秒，请选择自动分镜或减少镜数。');
+      throw new RemakeError(422, 'EPISODE_LIMIT', 'This model needs at least ' + minimum + ' seconds per shot. Use automatic shot planning or fewer shots.');
     }
     const targetCharCount = Math.max(1, Math.min(5, analysis.characters.length));
 
@@ -1082,7 +1071,7 @@ export class AdaptService {
           : chosenSuggestion,
         customDirection: input.customDirection?.trim() || '',
         useCustomOnly,
-        targetStyle: input.targetStyle?.trim() || chosenSuggestion?.visualStyle || '电影级短剧质感',
+        targetStyle: input.targetStyle?.trim() || chosenSuggestion?.visualStyle || 'Film-grade short drama look',
         shotCount,
         aspectRatio,
       }),
@@ -1108,7 +1097,7 @@ export class AdaptService {
         }
         if (attempt > 0) throw new RemakeError(422, 'SCENE_PLAN_INVALID', checked.error);
         messages.push({ role: 'assistant', content: JSON.stringify(result.data) },
-          { role: 'user', content: checked.error + ' 保持主线和结局，修正整场时间和结构后重新输出完整 JSON。' });
+          { role: 'user', content: checked.error + ' Keep the main line and ending, fix the overall timing and structure, and output the complete JSON again.' });
         result = await this.generate(messages, writers, 10000);
         continue;
       }
@@ -1121,13 +1110,13 @@ export class AdaptService {
       if (!warning) break;
       if (attempt > 0) throw new RemakeError(422, 'EPISODE_LIMIT', warning);
       messages.push({ role: 'assistant', content: JSON.stringify(result.data) },
-        { role: 'user', content: warning + ' 按每镜实际秒数 ' + planned.map(s => s.durationSec).join('、') +
-          ' 重排分镜和对白，保留关键转折、反应和结局，返回完整修订 JSON。' });
+        { role: 'user', content: warning + ' Re-plan shots and dialogue for the actual seconds per shot: ' + planned.map(s => s.durationSec).join(', ') +
+          '. Keep the key turns, reactions and ending, and return the complete revised JSON.' });
       result = await this.generate(messages, SCRIPT_MODEL_CANDIDATES, 16384);
     }
     const { data, modelUsed } = result;
 
-    const adaptedTitle = asString(data.adaptedTitle, chosenSuggestion?.title || `改编 · ${analysis.sourceTitle}`);
+    const adaptedTitle = asString(data.adaptedTitle, chosenSuggestion?.title || `Adaptation · ${analysis.sourceTitle}`);
     const logline = asString(data.logline, chosenSuggestion?.hookPitch || analysis.logline);
 
     const rawChars = Array.isArray(data.characters) ? data.characters : [];
@@ -1136,30 +1125,30 @@ export class AdaptService {
       .slice(0, 6)
       .map((c, idx) => ({
         id: asString(c.id, `c${idx + 1}`),
-        name: asString(c.name, `新角色 ${idx + 1}`),
-        role: asString(c.role, idx === 0 ? '主角' : '配角'),
+        name: asString(c.name, `New character ${idx + 1}`),
+        role: asString(c.role, idx === 0 ? 'Lead' : 'Supporting'),
         ...(asString(c.sourceCharacterName)
           ? { sourceCharacterName: asString(c.sourceCharacterName) }
           : analysis.characters[idx]?.name
             ? { sourceCharacterName: analysis.characters[idx].name }
             : {}),
-        description: asString(c.description, '改编核心人物'),
+        description: asString(c.description, 'Core adaptation character'),
         visualPrompt: asString(
           c.visualPrompt,
           `Cinematic portrait of ${asString(c.name, 'character')}, consistent character design, dramatic lighting, high detail, no text`,
         ),
-        voiceStyle: asString(c.voiceStyle, '清晰有情绪张力'),
+        voiceStyle: asString(c.voiceStyle, 'Clear and emotive'),
       }));
 
     if (!characters.length) {
       characters.push({
         id: 'c1',
-        name: '主角',
-        role: '主角',
+        name: 'Lead',
+        role: 'Lead',
         ...(analysis.characters[0]?.name ? { sourceCharacterName: analysis.characters[0].name } : {}),
         description: logline,
         visualPrompt: 'Character reference portrait of the protagonist, consistent with the script. ' + logline,
-        voiceStyle: '自然清晰',
+        voiceStyle: 'Natural and clear',
       });
     }
 
@@ -1169,8 +1158,8 @@ export class AdaptService {
       .slice(0, 4)
       .map((s, idx) => ({
         id: asString(s.id, `s${idx + 1}`),
-        name: asString(s.name, `核心场景 ${idx + 1}`),
-        description: asString(s.description, '主线冲突场景'),
+        name: asString(s.name, `Core scene ${idx + 1}`),
+        description: asString(s.description, 'Main conflict scene'),
         visualPrompt: asString(
           s.visualPrompt,
           'Cinematic atmospheric drama set, dramatic lighting, rich depth of field, empty environment, no people, no text',
@@ -1180,8 +1169,8 @@ export class AdaptService {
     if (!scenes.length) {
       scenes.push({
         id: 's1',
-        name: '主舞台场景',
-        description: '主要场景',
+        name: 'Main stage',
+        description: 'Main scene',
         visualPrompt: 'Establishing view of the main location, no people or text. ' + logline,
       });
     }
@@ -1203,7 +1192,7 @@ export class AdaptService {
             : defaultTensionForStage(stage);
         return {
           index: idx + 1,
-          title: asString(s.title, `第 ${idx + 1} 镜`),
+          title: asString(s.title, `Shot ${idx + 1}`),
           sceneId: sceneIdSet.has(sceneId) ? sceneId : scenes[0].id,
           ...(s.handoff === 'reset' || s.handoff === 'continue' || s.handoff === 'reverse'
             ? { handoff: s.handoff as AdaptedShotSpec['handoff'] } : {}),
@@ -1215,7 +1204,7 @@ export class AdaptService {
               : 5,
           stage,
           tensionScore,
-          camera: asString(s.camera, '中近景慢推'),
+          camera: asString(s.camera, 'Slow push-in, medium close'),
           visualPrompt: asString(
             s.visualPrompt,
             `Cinematic drama still, shot ${idx + 1}, expressive acting, dramatic lighting, ${aspectRatio}, no text`,
@@ -1231,7 +1220,7 @@ export class AdaptService {
       });
 
     if (!shots.length) {
-      throw new RemakeError(502, 'ADAPT_EMPTY_SHOTS', '生成的改编分镜为空，请重试。');
+      throw new RemakeError(502, 'ADAPT_EMPTY_SHOTS', 'The adapted storyboard came back empty. Try again.');
     }
 
     const reviewed = this.review && await reviewScript({
@@ -1254,8 +1243,8 @@ export class AdaptService {
       analysisId: analysis.id,
       suggestionId: chosenSuggestion?.id,
       suggestionSnapshot: chosenSuggestion,
-      genreTag: liveAction && chosenSuggestion ? liveGenre(chosenSuggestion.genreTag) : chosenSuggestion?.genreTag || '原创改编',
-      visualStyle: input.targetStyle?.trim() || chosenSuggestion?.visualStyle || '电影级短剧质感',
+      genreTag: liveAction && chosenSuggestion ? liveGenre(chosenSuggestion.genreTag) : chosenSuggestion?.genreTag || 'Original adaptation',
+      visualStyle: input.targetStyle?.trim() || chosenSuggestion?.visualStyle || 'Film-grade short drama look',
       recommendedKind: !liveAction && chosenSuggestion?.recommendedKind === 'comic-drama' ? 'comic-drama' : 'short-drama',
       recommendedVideoModel,
       ...(input.videoModelMode && { videoModelMode: input.videoModelMode }),
@@ -1340,7 +1329,7 @@ export class AdaptService {
     const imageModel = input.imageModel || caps.imageModel || 'opendesign:nano-banana-3';
     if ((input.videoModelMode ?? draft.videoModelMode) === 'fixed' &&
         !input.videoModel?.trim() && !draft.recommendedVideoModel?.trim()) {
-      throw new RemakeError(422, 'VIDEO_UNAVAILABLE', '请先指定视频模型。');
+      throw new RemakeError(422, 'VIDEO_UNAVAILABLE', 'Choose a video model first.');
     }
     const fallbackVideo = draft.recommendedKind === 'comic-drama' ? 'opendesign:doubao-seedance-2-5-flash-261115'
       : caps.videoModel || 'opendesign:happywan';
@@ -1349,15 +1338,15 @@ export class AdaptService {
     const video = (await this.providers.listModels?.({ modality: 'video' }))?.find(m => m.id === videoModel);
     const videoModelMode = input.videoModelMode ?? draft.videoModelMode;
     if (videoModelMode && (!video || video.available === false)) {
-      throw new RemakeError(422, 'VIDEO_UNAVAILABLE', '视频模型当前不可用，请在「模型与声音设置」更换模型。');
+      throw new RemakeError(422, 'VIDEO_UNAVAILABLE', 'The video model is unavailable. Change it under model and voice settings.');
     }
     const native = video?.supportsAudioOutput === true && video.available !== false;
     if (input.audioSyncMode === 'native' && !native) {
-      throw new RemakeError(400, 'AUDIO_UNSUPPORTED', '当前视频模型未声明支持原声，请选择独立配音或更换视频模型。');
+      throw new RemakeError(400, 'AUDIO_UNSUPPORTED', 'This video model does not declare native audio. Use a separate voiceover or change the model.');
     }
     const audioSyncMode = input.audioSyncMode ?? (native ? 'native' : 'tts');
 
-    const adaptedTitle = draft.adaptedTitle || chosenSuggestion?.title || `改编 · ${analysis.sourceTitle}`;
+    const adaptedTitle = draft.adaptedTitle || chosenSuggestion?.title || `Adaptation · ${analysis.sourceTitle}`;
     const logline = draft.logline || chosenSuggestion?.hookPitch || analysis.logline;
     const modelUsed = draft.modelUsed;
     const characters = draft.characters;
@@ -1370,11 +1359,11 @@ export class AdaptService {
     }
     if (directVideo && (!video?.supportedModes?.includes('text-to-video') || video.available === false ||
         characters.some(c => c.photoUrl || c.libraryItemId))) {
-      throw new RemakeError(422, 'VIDEO_MODE', '请为定妆人物使用首帧，或选择支持文生视频的模型。');
+      throw new RemakeError(422, 'VIDEO_MODE', 'Use a first frame for locked characters, or choose a text-to-video model.');
     }
     if (staged && (audioSyncMode !== 'native' || !supportsTimedTakes(video) ||
       draft.shots.some(s => !shootingDurations(video).includes(s.durationSec)))) {
-      throw new RemakeError(422, 'SCENE_DURATION', '当前模型无法按原时长和原声拍完全段。请选支持该时长的有声模型。');
+      throw new RemakeError(422, 'SCENE_DURATION', 'This model cannot film the whole segment at the original length with native audio. Choose an audio model that supports it.');
     }
     const shots = directShots(draft.shots).map(shot => {
       if (shot.lines) {
@@ -1383,7 +1372,7 @@ export class AdaptService {
           const issue = lineProblem(shot.lines, shot.durationSec);
           if (issue) throw new Error(issue);
         } catch (err) {
-          throw new RemakeError(422, 'SCENE_LINES', '第 ' + shot.index + ' 段：' + (err instanceof Error ? err.message : '台词时间有误。'));
+          throw new RemakeError(422, 'SCENE_LINES', 'Segment ' + shot.index + ': ' + (err instanceof Error ? err.message : 'The dialogue timing is wrong.'));
         }
       }
       const { durationSec, requested } = planShotTiming(shot, video);
@@ -1393,7 +1382,7 @@ export class AdaptService {
     const limit = episodeLimitWarning(runtimeSec(shots));
     if (limit) throw new RemakeError(422, 'EPISODE_LIMIT', limit);
     const speakerNames = shots.map(shot => shot.speakerName?.trim() ||
-      characters.find(c => c.id === shot.characterIds[0])?.name.trim() || '旁白');
+      characters.find(c => c.id === shot.characterIds[0])?.name.trim() || 'Narrator');
     const voices = castVoices(audioModel, [
       ...characters,
       ...speakerNames.map(name => ({ name })),
@@ -1411,8 +1400,8 @@ export class AdaptService {
       description: logline,
       kind: projectKind,
       aspectRatio,
-      tags: ['adaptation', '爆款改编', draft.genreTag || chosenSuggestion?.genreTag || '短剧改编'],
-      initialCanvasName: '改编工作流画布',
+      tags: ['adaptation', 'hit-adaptation', draft.genreTag || chosenSuggestion?.genreTag || 'Short drama adaptation'],
+      initialCanvasName: 'Adaptation canvas',
     });
     this.tracker?.trackWorkCreated({
       workId: project.id,
@@ -1442,27 +1431,27 @@ export class AdaptService {
       .map((r) => {
         const fromName = analysis.characters.find((c) => c.id === r.from)?.name || r.from;
         const toName = analysis.characters.find((c) => c.id === r.to)?.name || r.to;
-        return `- ${fromName} ⇄ ${toName}【${r.label}】：${r.tension}`;
+        return `- ${fromName} ⇄ ${toName} [${r.label}]: ${r.tension}`;
       })
       .join('\n');
 
     const briefMarkdown = [
-      `# 改编策划：${adaptedTitle}`,
+      `# Adaptation plan: ${adaptedTitle}`,
       `> ${logline}`,
       '',
-      `## 原片拆解（${analysis.sourceTitle}）`,
-      `- **开场钩子**：${analysis.viralFormula.openingHook}`,
-      `- **核心冲突**：${analysis.viralFormula.coreConflict}`,
-      `- **反转高潮**：${analysis.viralFormula.turningPoint}`,
-      `- **节奏要点**：${analysis.viralFormula.pacingNote}`,
+      `## Source breakdown (${analysis.sourceTitle})`,
+      `- **Opening hook**: ${analysis.viralFormula.openingHook}`,
+      `- **Core conflict**: ${analysis.viralFormula.coreConflict}`,
+      `- **Turning point**: ${analysis.viralFormula.turningPoint}`,
+      `- **Pacing**: ${analysis.viralFormula.pacingNote}`,
       '',
-      '## 原片人物关系',
-      relationshipLines || '- 主线双强对峙',
+      '## Source character relationships',
+      relationshipLines || '- Two leads in a head-on clash',
       '',
-      `## 本次改编方向（${draft.genreTag || chosenSuggestion?.genreTag || '自定义改编'}）`,
-      `- **卖点**：${chosenSuggestion?.hookPitch || input.customDirection || logline}`,
-      `- **画风**：${draft.visualStyle || input.targetStyle || '电影级短剧'}`,
-      ...(input.customDirection?.trim() ? [`- **用户补充要求**：${input.customDirection.trim()}`] : []),
+      `## This adaptation (${draft.genreTag || chosenSuggestion?.genreTag || 'Custom'})`,
+      `- **Selling point**: ${chosenSuggestion?.hookPitch || input.customDirection || logline}`,
+      `- **Visual style**: ${draft.visualStyle || input.targetStyle || 'Film-grade short drama'}`,
+      ...(input.customDirection?.trim() ? [`- **Extra request from the user**: ${input.customDirection.trim()}`] : []),
     ].join('\n');
 
     nodes.push({
@@ -1470,7 +1459,7 @@ export class AdaptService {
       type: 'text',
       position: { x: 60, y: 80 },
       data: {
-        label: '原片拆解与改编策划',
+        label: 'Breakdown and adaptation plan',
         nodeType: 'text',
         status: 'completed',
         prompt: briefMarkdown,
@@ -1513,7 +1502,7 @@ export class AdaptService {
         type: 'image',
         position: { x: 460, y: 60 + idx * 310 },
         data: {
-          label: `角色定妆 · ${c.name}`,
+          label: `Character look · ${c.name}`,
           nodeType: 'image',
           status: lockedRef ? 'completed' : 'idle',
           model: imageModel,
@@ -1522,7 +1511,7 @@ export class AdaptService {
           ...(lockedRef ? { outputAssets: [lockedRef] } : {}),
         },
       });
-      link(scriptNodeId, nodeId, '角色设定');
+      link(scriptNodeId, nodeId, 'Character design');
       entities.push({
         id: c.id,
         name: c.name,
@@ -1544,7 +1533,7 @@ export class AdaptService {
         type: 'image',
         position: { x: 460, y: sceneStartY + idx * 290 },
         data: {
-          label: `场景设定 · ${s.name}`,
+          label: `Scene design · ${s.name}`,
           nodeType: 'image',
           status: 'idle',
           model: imageModel,
@@ -1552,7 +1541,7 @@ export class AdaptService {
           prompt: s.visualPrompt,
         },
       });
-      link(scriptNodeId, nodeId, '场景设定');
+      link(scriptNodeId, nodeId, 'Scene design');
       entities.push({
         id: s.id,
         name: s.name,
@@ -1569,7 +1558,7 @@ export class AdaptService {
       const y = 60 + idx * 340;
       const imgId = `adapt-shot-${idx + 1}-img`;
       const vidId = `adapt-shot-${idx + 1}-vid`;
-      const sceneName = scenes.find((s) => s.id === shot.sceneId)?.name || scenes[0]?.name || '主场景';
+      const sceneName = scenes.find((s) => s.id === shot.sceneId)?.name || scenes[0]?.name || 'Main scene';
       const charNames = shot.characterIds
         .map((cid) => characters.find((c) => c.id === cid)?.name)
         .filter((n): n is string => Boolean(n));
@@ -1582,11 +1571,11 @@ export class AdaptService {
       const castNotes = shot.lines ? shot.characterIds.flatMap(id => {
         const actor = characters.find(c => c.id === id);
         if (!actor || charAssetRefMap.has(id) || !actor.visualPrompt?.trim()) return [];
-        return [actor.name + '：' + actor.visualPrompt.trim().slice(0, 160)];
+        return [actor.name + ': ' + actor.visualPrompt.trim().slice(0, 160)];
       }) : [];
       const opening = castNotes.length ? [
-        '按定妆参考区分人物，除剧本明确的换装外，保留各自的发型和服装。只画开场可见的人物。',
-        ...castNotes, '开场：' + shot.visualPrompt,
+        'Tell people apart by their locked look; unless the script calls for a costume change, keep each one\'s hair and clothing. Draw only the people visible at the opening.',
+        ...castNotes, 'Opening: ' + shot.visualPrompt,
       ].join('\n') : shot.visualPrompt;
 
       scriptShots.push({
@@ -1612,7 +1601,7 @@ export class AdaptService {
         type: 'image',
         position: { x: 880, y },
         data: {
-          label: `${sTag} 首帧 · ${shot.title}`,
+          label: `${sTag} first frame · ${shot.title}`,
           nodeType: 'image',
           status: 'idle',
           model: imageModel,
@@ -1634,7 +1623,7 @@ export class AdaptService {
         type: 'video',
         position: { x: 1290, y },
         data: {
-          label: `${sTag} 视频 · ${shot.title}`,
+          label: `${sTag} video · ${shot.title}`,
           nodeType: 'video',
           status: 'idle',
           model: videoModel,
@@ -1652,25 +1641,25 @@ export class AdaptService {
       type: 'script',
       position: { x: 60, y: 420 },
       data: {
-        label: `改编分镜剧本（${shots.length} 镜）`,
+        label: `Adapted storyboard (${shots.length} shots)`,
         nodeType: 'script',
         status: 'completed',
         model: modelUsed,
         prompt: logline,
         outputText: shots
-          .map((s) => `${s.index}. [${s.camera}] ${s.title}${s.dialogue ? `｜“${s.dialogue}”` : ''}`)
+          .map((s) => `${s.index}. [${s.camera}] ${s.title}${s.dialogue ? ` | “${s.dialogue}”` : ''}`)
           .join('\n'),
         scriptShots,
       },
     });
-    link(briefNodeId, scriptNodeId, '改编剧本');
+    link(briefNodeId, scriptNodeId, 'Adapted script');
 
     nodes.push({
       id: editorNodeId,
       type: 'editor',
       position: { x: 1720, y: Math.max(120, Math.floor((shots.length * 340) / 2) - 120) },
       data: {
-        label: `改编成片 · ${adaptedTitle}`,
+        label: `Adapted film · ${adaptedTitle}`,
         nodeType: 'editor',
         status: 'idle',
         fps: 24,
@@ -1691,10 +1680,10 @@ export class AdaptService {
     }));
 
     const agentBrief = [
-      `请沿用当前项目的改编与导演规范。通过 MCP 接手时可读取 opentv://skills/drama-adaptation。`,
-      `我已基于参考作品《${analysis.sourceTitle}》完成人物关系与节奏拆解，并按「${adaptedTitle}」在当前画布生成了 ${shots.length} 镜改编工作流（其中 ${lockedCastCount}/${characters.length} 个角色已完成定妆锁定并连线至对应分镜）。`,
-      `核心卖点：${logline}`,
-      `请先查看现有分镜和素材，检查剧情因果、动作接续与台词时长。沿用已选模型和声音设置，保留已完成的镜头，只补齐缺少的素材，再合成成片。使用视频原声时不要叠加同一句配音。`,
+      `Follow this project's adaptation and directing rules. When taking over through MCP you can read opentv://skills/drama-adaptation.`,
+      `I broke down the characters and pacing of the reference work “${analysis.sourceTitle}” and built a ${shots.length}-shot adaptation workflow on the current canvas as “${adaptedTitle}” (${lockedCastCount}/${characters.length} characters have a locked look wired to their shots).`,
+      `Core selling point: ${logline}`,
+      `First review the existing storyboard and media: check cause and effect, action continuity and dialogue timing. Keep the chosen model and voice settings and the finished shots, add only the missing media, then stitch the film. When using native video audio, do not layer the same voiceover on top.`,
     ].join('\n');
 
     const workflowResult: AdaptWorkflowResult = {

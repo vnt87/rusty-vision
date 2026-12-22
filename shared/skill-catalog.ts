@@ -31,60 +31,60 @@ export type SkillExecutionBoundary = (typeof SKILL_EXECUTION_BOUNDARIES)[number]
 
 export interface SkillCategoryMeta {
   id: SkillCategory;
-  labelZh: string;
+  labelVi: string;
   labelEn: string;
-  descriptionZh: string;
+  descriptionVi: string;
   descriptionEn: string;
 }
 
 export const SKILL_CATEGORY_CATALOG: readonly SkillCategoryMeta[] = [
   {
     id: 'film-directing',
-    labelZh: '专业影视',
+    labelVi: 'Điện ảnh chuyên nghiệp',
     labelEn: 'Film & Directing',
-    descriptionZh: '镜头语言设计、分镜脚本拆解、选角定妆与动作调度。',
+    descriptionVi: 'Thiết kế ngôn ngữ máy quay, tách phân cảnh, tuyển vai tạo hình và điều phối hành động.',
     descriptionEn: 'Cinematography, storyboard breakdowns, casting sheets, and action blocking.',
   },
   {
     id: 'short-drama',
-    labelZh: '短剧创作',
+    labelVi: 'Sáng tác phim ngắn',
     labelEn: 'Short Drama',
-    descriptionZh: '9:16 竖屏短剧、前 3 秒黄金钩子与低成本全流程成片。',
+    descriptionVi: 'Phim ngắn dọc 9:16, móc câu 3 giây đầu và quy trình ra phim chi phí thấp.',
     descriptionEn: '9:16 vertical short dramas, 3-second viral hooks, and 1/10-cost production.',
   },
   {
     id: 'comic-anime',
-    labelZh: '漫剧动漫',
+    labelVi: 'Truyện tranh và anime',
     labelEn: 'Motion Comic & Anime',
-    descriptionZh: '国风赛博与二次元漫剧定妆、条漫关键帧与 2.5D 动态化。',
+    descriptionVi: 'Tạo hình cổ trang cyber và anime, khung chính truyện cuộn và chuyển động 2.5D.',
     descriptionEn: 'Guofeng cyber & anime character consistency, comic panels, and 2.5D motion.',
   },
   {
     id: 'commercial',
-    labelZh: '商业广告',
+    labelVi: 'Quảng cáo thương mại',
     labelEn: 'Commercial & Ads',
-    descriptionZh: '15 秒带货买量成片、口播对口型与商业产品棚拍大片。',
+    descriptionVi: 'Phim bán hàng 15 giây, khớp khẩu hình thuyết minh và cảnh sản phẩm trong studio.',
     descriptionEn: '15s UGC/performance ads, lip-sync testimonials, and studio product showcases.',
   },
   {
     id: 'gaming-pv',
-    labelZh: '游戏 PV',
+    labelVi: 'Trailer game',
     labelEn: 'Gaming & PV',
-    descriptionZh: '游戏实机素材联动、概念 CG 切镜与燃向预告片混剪。',
+    descriptionVi: 'Kết hợp cảnh chơi thật, cắt cảnh CG ý tưởng và dựng trailer bùng nổ.',
     descriptionEn: 'Gameplay capture remixing, concept cutaways, and high-impact game trailers.',
   },
   {
     id: 'music-mv',
-    labelZh: '音乐 MV',
+    labelVi: 'Video ca nhạc',
     labelEn: 'Music & MV',
-    descriptionZh: 'BPM 节拍分镜规划、视觉卡点、对口型表演与声画合成。',
+    descriptionVi: 'Phân cảnh theo nhịp BPM, điểm nhấn hình, diễn khớp môi và ghép tiếng hình.',
     descriptionEn: 'BPM beat-synced storyboards, vocal lip-sync scenes, and music video cuts.',
   },
   {
     id: 'workflow-ops',
-    labelZh: '画布提效',
+    labelVi: 'Tăng tốc canvas',
     labelEn: 'Canvas & Ops',
-    descriptionZh: '无限画布总导演、发射前资产巡检、提示词诊断与画幅重构。',
+    descriptionVi: 'Tổng đạo diễn canvas, kiểm tra tài nguyên trước khi chạy, chẩn đoán câu lệnh và đổi khung hình.',
     descriptionEn: 'Canvas director orchestration, pre-flight asset audits, and prompt/aspect refactors.',
   },
 ] as const;
@@ -112,17 +112,17 @@ export interface SkillCatalogEntry {
   executionBoundary: SkillExecutionBoundary;
   triggersGenerationCost: boolean;
   estimatedCostHint?: string;
-  titleZh: string;
+  titleVi: string;
   titleEn: string;
-  summaryZh: string;
+  summaryVi: string;
   summaryEn: string;
-  applicableScenariosZh: string[];
+  applicableScenariosVi: string[];
   applicableScenariosEn: string[];
-  requiredInputsZh: string[];
+  requiredInputsVi: string[];
   requiredInputsEn: string[];
-  expectedDeliverablesZh: string[];
+  expectedDeliverablesVi: string[];
   expectedDeliverablesEn: string[];
-  starterPromptZh: string;
+  starterPromptVi: string;
   starterPromptEn: string;
   mcpTools: string[];
   recommendedModels: string[];
@@ -174,7 +174,7 @@ export interface SkillCatalogSourceInfo {
 
 export interface SkillInstallTargetInfo {
   id: string;
-  labelZh: string;
+  labelVi: string;
   labelEn: string;
   skillsDirectory: string;
   hostsLabel: string;
@@ -381,9 +381,9 @@ export function validateSkillCatalogManifest(raw: unknown): {
       const c = cRaw as Record<string, unknown>;
       if (
         !isSkillCategory(c.id) ||
-        !isNonEmptyString(c.labelZh) ||
+        !isNonEmptyString(c.labelVi) ||
         !isNonEmptyString(c.labelEn) ||
-        !isNonEmptyString(c.descriptionZh) ||
+        !isNonEmptyString(c.descriptionVi) ||
         !isNonEmptyString(c.descriptionEn)
       ) {
         errors.push(`categories[${cIdx}] is missing required localized category fields`);
@@ -455,23 +455,23 @@ export function validateSkillCatalogManifest(raw: unknown): {
     ) {
       errors.push(`${prefix}.author.name must be a non-empty string`);
     }
-    if (!isNonEmptyString(e.titleZh) || !isNonEmptyString(e.titleEn)) {
-      errors.push(`${prefix} requires titleZh and titleEn`);
+    if (!isNonEmptyString(e.titleVi) || !isNonEmptyString(e.titleEn)) {
+      errors.push(`${prefix} requires titleVi and titleEn`);
     }
-    if (!isNonEmptyString(e.summaryZh) || !isNonEmptyString(e.summaryEn)) {
-      errors.push(`${prefix} requires summaryZh and summaryEn`);
+    if (!isNonEmptyString(e.summaryVi) || !isNonEmptyString(e.summaryEn)) {
+      errors.push(`${prefix} requires summaryVi and summaryEn`);
     }
-    if (!isNonEmptyStringArray(e.applicableScenariosZh) || !isNonEmptyStringArray(e.applicableScenariosEn)) {
-      errors.push(`${prefix} requires non-empty applicableScenariosZh and applicableScenariosEn`);
+    if (!isNonEmptyStringArray(e.applicableScenariosVi) || !isNonEmptyStringArray(e.applicableScenariosEn)) {
+      errors.push(`${prefix} requires non-empty applicableScenariosVi and applicableScenariosEn`);
     }
-    if (!isNonEmptyStringArray(e.requiredInputsZh) || !isNonEmptyStringArray(e.requiredInputsEn)) {
-      errors.push(`${prefix} requires non-empty requiredInputsZh and requiredInputsEn`);
+    if (!isNonEmptyStringArray(e.requiredInputsVi) || !isNonEmptyStringArray(e.requiredInputsEn)) {
+      errors.push(`${prefix} requires non-empty requiredInputsVi and requiredInputsEn`);
     }
-    if (!isNonEmptyStringArray(e.expectedDeliverablesZh) || !isNonEmptyStringArray(e.expectedDeliverablesEn)) {
-      errors.push(`${prefix} requires non-empty expectedDeliverablesZh and expectedDeliverablesEn`);
+    if (!isNonEmptyStringArray(e.expectedDeliverablesVi) || !isNonEmptyStringArray(e.expectedDeliverablesEn)) {
+      errors.push(`${prefix} requires non-empty expectedDeliverablesVi and expectedDeliverablesEn`);
     }
-    if (!isNonEmptyString(e.starterPromptZh) || !isNonEmptyString(e.starterPromptEn)) {
-      errors.push(`${prefix} requires starterPromptZh and starterPromptEn`);
+    if (!isNonEmptyString(e.starterPromptVi) || !isNonEmptyString(e.starterPromptEn)) {
+      errors.push(`${prefix} requires starterPromptVi and starterPromptEn`);
     }
     if (!isStringArray(e.tags)) {
       errors.push(`${prefix}.tags must be a string array`);
