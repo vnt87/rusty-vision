@@ -1,4 +1,4 @@
-// Claude Code's pre-bash hook. od-harness refuses every push to `main`, which
+// The pre-bash hook of Claude Code and, run with `codex`, of Codex. od-harness refuses every push to `main`, which
 // suits the upstream repository. This fork's `main` may be pushed to: a plain
 // push to it is let through, and every other command goes to od-harness.
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -13,6 +13,7 @@ const PUSH = /^git push( -u)? origin main( 2>&1)?( \| tail -(n )?\d+)?$/;
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const input = readFileSync(0, 'utf8');
+const agent = process.argv.includes('codex') ? 'codex' : 'cc';
 
 function pushesTheFork() {
   const { tool_input: tool, cwd } = JSON.parse(input);
@@ -31,7 +32,7 @@ if (!pushesTheFork()) {
     process.stdout.write(JSON.stringify({ systemMessage: 'od-harness is not installed. Hooks are inactive. Run npm ci.' }) + '\n');
   }
   if (hook) {
-    const run = `import(${JSON.stringify(pathToFileURL(hook).href)}).then(h => h.runHook('cc', 'pre-bash'))`;
+    const run = `import(${JSON.stringify(pathToFileURL(hook).href)}).then(h => h.runHook('${agent}', 'pre-bash'))`;
     const child = spawnSync(process.execPath, ['-e', run], { input, stdio: ['pipe', 'inherit', 'inherit'] });
     process.exitCode = child.status ?? 2;
   }
