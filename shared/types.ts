@@ -606,6 +606,8 @@ export interface ProviderConfig {
   baseUrl?: string;
   apiKey?: string;
   hasApiKey?: boolean;
+  /** The key is only in an environment variable; none was saved in the app. */
+  keyFromEnvironment?: boolean;
   apiKeyPreview?: string;
   defaultTextModel?: string;
   defaultImageModel?: string;

@@ -1016,6 +1016,14 @@ async function runCodexExecJsonTurn(opts: {
 // 2. CLAUDE CODE STREAM-JSON ADAPTER
 // ---------------------------------------------------------------------------
 
+/** Canvas tools that neither change anything nor spend credits. */
+const CANVAS_READ_TOOLS = [
+  'opentv_account_status', 'opentv_doctor', 'opentv_list_projects', 'opentv_list_canvases', 'opentv_get_canvas',
+  'opentv_get_node', 'opentv_list_models', 'opentv_list_assets', 'opentv_inspect_media', 'opentv_check_film',
+  'opentv_list_templates', 'opentv_get_job', 'opentv_list_jobs', 'opentv_local_h3_status',
+  'opentv_read_tool_result', 'opentv_adapt_list_sources', 'opentv_adapt_get_source',
+];
+
 export async function runClaudeStreamAdapter(opts: {
   bin: string;
   cwd: string;
@@ -1030,10 +1038,21 @@ export async function runClaudeStreamAdapter(opts: {
   localImagePaths?: string[];
   signal: AbortSignal;
   callbacks: ProviderAdapterCallbacks;
+  /**
+   * A turn from the app's agent panel: no file, shell or web tools and no user
+   * settings, only the canvas. Unless the permission mode is `auto`, read only.
+   */
+  canvasOnly?: boolean;
 }): Promise<void> {
   opts.signal.throwIfAborted();
   const isPlan = opts.mode === 'plan';
   const effectiveMcpUrl = isPlan ? undefined : opts.mcpUrl;
+  const allowed = opts.permissionMode === 'auto'
+    ? 'mcp__opentv'
+    : CANVAS_READ_TOOLS.map(name => `mcp__opentv__${name}`).join(',');
+  const instructions = opts.canvasOnly && opts.permissionMode !== 'auto'
+    ? `${opts.instructions ?? ''}\n\nYou can only read the canvas in this turn. To change it or generate anything, ask the user to switch the composer to "Runs without asking".`
+    : opts.instructions;
   const tempDir = await mkdtemp(path.join(tmpdir(), 'opentv-claude-'));
   const mcpConfigPath = path.join(tempDir, 'mcp.json');
   try {
@@ -1047,15 +1066,18 @@ export async function runClaudeStreamAdapter(opts: {
         'stream-json',
         '--verbose',
         '--include-partial-messages',
-        ...(opts.instructions ? ['--append-system-prompt', opts.instructions] : []),
+        ...(instructions ? ['--append-system-prompt', instructions] : []),
         ...(opts.model && opts.model !== 'default' ? ['--model', opts.model] : []),
         ...(resumeId ? ['--resume', resumeId] : []),
         ...(effectiveMcpUrl ? ['--mcp-config', mcpConfigPath] : []),
-        ...(isPlan
-          ? ['--permission-mode', 'plan']
-          : opts.permissionMode === 'auto'
-            ? ['--permission-mode', 'bypassPermissions']
-            : ['--permission-mode', 'acceptEdits']),
+        ...(opts.canvasOnly
+          ? ['--tools=', '--strict-mcp-config', '--setting-sources', 'project,local',
+              ...(isPlan ? ['--permission-mode', 'plan'] : ['--permission-mode', 'dontAsk', '--allowedTools', allowed])]
+          : isPlan
+            ? ['--permission-mode', 'plan']
+            : opts.permissionMode === 'auto'
+              ? ['--permission-mode', 'bypassPermissions']
+              : ['--permission-mode', 'acceptEdits']),
       ];
 
       const command = await agentInvocation(opts.bin, args, { allowShell: true });

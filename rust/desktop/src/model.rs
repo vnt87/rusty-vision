@@ -187,6 +187,8 @@ pub struct Provider {
     #[serde(default)]
     pub has_api_key: bool,
     #[serde(default)]
+    pub key_from_environment: bool,
+    #[serde(default)]
     pub credential_error: Option<String>,
     /// Models declared by hand, kept as the server wrote them.
     #[serde(default)]
@@ -346,6 +348,8 @@ pub struct Session {
     pub state: String,
     #[serde(default)]
     pub model_id: String,
+    #[serde(default)]
+    pub agent_id: String,
     #[serde(default)]
     pub messages: Vec<Message>,
     #[serde(default)]

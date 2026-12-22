@@ -74,11 +74,6 @@ Duplicate (Ctrl+D)|Nhân bản (Ctrl+D)
 Delete (Del)|Xóa (Del)
 Select all|Chọn tất cả
 No files in this project yet.|Dự án này chưa có tệp nào.
-Drag the background to pan, scroll to zoom|Kéo nền để di chuyển, cuộn để thu phóng
-Drag from + to another node to connect|Kéo từ dấu + đến nút khác để nối
-Ctrl+Z undo, Ctrl+Y redo|Ctrl+Z hoàn tác, Ctrl+Y làm lại
-Ctrl+D duplicate, Delete remove|Ctrl+D nhân bản, Delete xóa
-Esc clear the selection|Esc bỏ chọn
 Play|Phát
 Click another node to connect it.|Bấm vào nút khác để nối.
 Open storyboard|Mở bảng phân cảnh
@@ -568,3 +563,19 @@ No sound|Không có tiếng
 Quiet: {} LUFS|Tiếng nhỏ: {} LUFS
 Loud: {} LUFS|Tiếng to: {} LUFS
 Peaks at {} dBTP and may distort|Đỉnh {} dBTP, có thể bị rè
+Drag|Kéo
+Scroll|Cuộn
+Drag +|Kéo +
+Pan the canvas|Di chuyển khung vẽ
+Zoom|Thu phóng
+Connect nodes|Nối các nút
+Undo|Hoàn tác
+Redo|Làm lại
+Clear the selection|Bỏ chọn
+Ctrl|Ctrl
+Z|Z
+Y|Y
+D|D
+Esc|Esc
+Your sign-ins|Tài khoản đã đăng nhập
+API keys|Khóa API

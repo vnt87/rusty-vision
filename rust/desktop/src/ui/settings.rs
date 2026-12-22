@@ -10,7 +10,6 @@ use rustyvision::i18n::{self, t, tf};
 use rustyvision::prefs;
 use rustyvision::{
     api::Api,
-    art,
     model::{Account, Model, Provider},
     sidecar::DataDirs,
 };
@@ -86,34 +85,6 @@ const CHATGPT_USAGE: &str = "https://chatgpt.com/settings/usage";
 /// How often and how long to ask whether the browser sign-in has finished.
 const POLL: Duration = Duration::from_secs(2);
 const POLLS: u32 = 150;
-
-/// The provider's mark on a white tile, which keeps dark marks visible on any
-/// theme. One without a mark shows its initial.
-fn logo(provider: &Provider) -> Div {
-    let tile = div()
-        .size(px(28.))
-        .flex_none()
-        .flex()
-        .items_center()
-        .justify_center()
-        .rounded(px(7.))
-        .bg(gpui_kit::white());
-    match art::provider(&provider.id) {
-        Some(path) => tile.child(img(path).size(px(18.))),
-        None => tile
-            .text_sm()
-            .font_bold()
-            .text_color(gpui_kit::black())
-            .child(
-                provider
-                    .name
-                    .chars()
-                    .next()
-                    .map(|c| c.to_uppercase().to_string())
-                    .unwrap_or_default(),
-            ),
-    }
-}
 
 fn status_line(row: &Row) -> Option<Div> {
     (!row.status.is_empty()).then(|| {
@@ -655,7 +626,7 @@ impl Settings {
                             .flex()
                             .gap_3()
                             .items_center()
-                            .child(logo(&row.provider))
+                            .child(theme::mark(&row.provider.id, &row.provider.name, 28.))
                             .child(div().font_bold().child(row.provider.name.clone()))
                             .children(signed_in.map(|on| {
                                 div()
@@ -688,7 +659,7 @@ impl Settings {
                                     .flex()
                                     .gap_2()
                                     .items_center()
-                                    .child(logo(&row.provider))
+                                    .child(theme::mark(&row.provider.id, &row.provider.name, 28.))
                                     .child(part("Images, through Codex CLI")),
                             )
                             .child(self.enabled_switch(index, row, cx)),
@@ -729,7 +700,7 @@ impl Settings {
                             .flex()
                             .gap_2()
                             .items_center()
-                            .child(logo(&row.provider))
+                            .child(theme::mark(&row.provider.id, &row.provider.name, 28.))
                             .child(div().font_bold().child(row.provider.name.clone()))
                             .children(row.provider.has_api_key.then(|| {
                                 div()

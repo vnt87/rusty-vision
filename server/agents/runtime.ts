@@ -3971,6 +3971,7 @@ After the steps, report the actual output by shot or node name, with a suggested
 
     if (canonicalAgentId === 'claude') {
       await runClaudeStreamAdapter({
+        canvasOnly: true,
         bin,
         cwd: projectDir,
         prompt: effectivePrompt,

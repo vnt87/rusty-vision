@@ -759,6 +759,24 @@ impl Api {
         )
     }
 
+    /// Which engine and model a chat uses from its next turn.
+    pub fn set_engine(&self, project: &str, session: &str, agent: &str, model: &str) -> Result<()> {
+        self.patch::<Value>(
+            &format!("/projects/{project}/agent/sessions/{session}"),
+            &json!({ "agentId": agent, "modelId": model }),
+            "",
+        )
+        .map(drop)
+    }
+
+    /// Whether Claude Code is installed and not known to be signed out.
+    pub fn claude_code_ready(&self) -> Result<bool> {
+        let agents: Vec<Value> = self.get("/agents", "agents")?;
+        Ok(agents.iter().any(|agent| {
+            agent["id"] == "claude" && agent["installed"] == true && agent["auth"] != "missing"
+        }))
+    }
+
     pub fn create_session(&self, project: &str, canvas: &str) -> Result<Session> {
         self.post(
             &format!("/projects/{project}/agent/sessions"),

@@ -37,6 +37,18 @@ fn floating() -> Div {
     theme::panel().occlude().flex().items_center().gap_1().p_1()
 }
 
+/// The help menu: an icon, the keys or gestures, and what they do.
+const SHORTCUTS: [(&str, &[&str], &str); 8] = [
+    ("hand", &["Drag"], "Pan the canvas"),
+    ("mouse", &["Scroll"], "Zoom"),
+    ("circle-plus", &["Drag +"], "Connect nodes"),
+    ("undo-2", &["Ctrl", "Z"], "Undo"),
+    ("redo-2", &["Ctrl", "Y"], "Redo"),
+    ("copy", &["Ctrl", "D"], "Duplicate"),
+    ("trash-2", &["Delete"], "Remove"),
+    ("x", &["Esc"], "Clear the selection"),
+];
+
 impl CanvasScreen {
     fn top_bar(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
         let tabs: Vec<_> = self
@@ -362,16 +374,43 @@ impl CanvasScreen {
                     rows
                 }
             }
-            Menu::Help => [
-                "Drag the background to pan, scroll to zoom",
-                "Drag from + to another node to connect",
-                "Ctrl+Z undo, Ctrl+Y redo",
-                "Ctrl+D duplicate, Delete remove",
-                "Esc clear the selection",
-            ]
-            .into_iter()
-            .map(|line| div().px_3().py_1().text_sm().child(line).into_any_element())
-            .collect(),
+            Menu::Help => SHORTCUTS
+                .iter()
+                .map(|(icon, keys, what)| {
+                    let caps = keys.iter().map(|key| {
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_1()
+                            .px_1p5()
+                            .rounded(px(5.))
+                            .border_1()
+                            .border_b_2()
+                            .border_color(rgb(theme::BORDER))
+                            .bg(rgb(theme::RAISED))
+                            .text_xs()
+                            .child(t(key))
+                    });
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .gap_2()
+                        .px_2()
+                        .py_1()
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .gap_2()
+                                .text_sm()
+                                .child(theme::icon(icon).xsmall())
+                                .child(t(what)),
+                        )
+                        .child(div().flex().flex_none().gap_1().children(caps))
+                        .into_any_element()
+                })
+                .collect(),
             _ => return None,
         };
         Some(
@@ -381,7 +420,7 @@ impl CanvasScreen {
                 .absolute()
                 .left_2()
                 .top_2()
-                .w(px(240.))
+                .w(px(300.))
                 .max_h(px(420.))
                 .overflow_y_scroll()
                 .p_1()

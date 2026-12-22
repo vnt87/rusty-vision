@@ -111,6 +111,32 @@ pub fn icon(name: &str) -> Icon {
     Icon::empty().path(format!("icons/{name}.svg"))
 }
 
+/// A provider's mark on a white tile, which keeps dark marks visible on any
+/// theme. One without a mark shows its initial.
+pub fn mark(id: &str, name: &str, size: f32) -> Div {
+    let tile = div()
+        .size(px(size))
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(size / 4.))
+        .bg(gpui_kit::white());
+    match rustyvision::art::provider(id) {
+        Some(path) => tile.child(img(path).size(px(size * 0.66))),
+        None => tile
+            .text_size(px(size * 0.55))
+            .font_bold()
+            .text_color(gpui_kit::black())
+            .child(
+                name.chars()
+                    .next()
+                    .map(|c| c.to_uppercase().to_string())
+                    .unwrap_or_default(),
+            ),
+    }
+}
+
 /// A rounded button with an icon and a label, as in the original's headers.
 pub fn pill(id: impl Into<ElementId>, name: &str, label: impl Into<SharedString>) -> Button {
     Button::new(id)

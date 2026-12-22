@@ -95,3 +95,9 @@ Status: accepted (2026-12-22)
 Context: [Cinetic](https://github.com/Leonxlnx/cinetic) (MIT) teaches coding agents to make launch films in code. Films here are made from generated clips, so its renderers fit poorly, but export finishing and review were missing.
 Decision: export ducks music under a voiceover, fades it out and levels the film to -14 LUFS, on by default with a switch in the editor. An FFmpeg-only check reports on an exported film. A `film-direction` skill is written in our own words. The editor marks beats and snaps to them. Not taken: the Remotion kit (React and Chromium, and Remotion's license is paid for larger companies, against ADR-004), the Python tools (a new runtime), the sound catalog (recordings under their own terms) and the brand logos (trademarks).
 Consequences: exports sound different from the original's; the levelling adds two FFmpeg passes over the sound. The credit is in `NOTICE`.
+
+## ADR-016: The agent panel's model menu, and Claude Code turns
+Status: accepted (2026-12-22); no Claude Code turn has been run for real
+Context: the menu listed every text model the server knew, including providers reached only through an environment variable. The server could already run a turn through Claude Code, which the client never asked for.
+Decision: sign-ins come first, then API keys. A key found only in the environment is left out while anything else is available. Claude Code appears when installed; its turns get no built-in tools and no user settings, only the canvas tools, and only the read ones unless the composer says "Runs without asking". It has no per-action approval, so asking cannot be offered.
+Consequences: Claude turns spend the user's Claude plan. Changing engine keeps the chat, with a summary of earlier turns.

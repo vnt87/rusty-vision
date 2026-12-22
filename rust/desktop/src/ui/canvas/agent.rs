@@ -14,13 +14,13 @@ use gpui_kit::prelude::FluentBuilder as _;
 use gpui_kit::*;
 use rustyvision::{
     api::{Api, Turn},
-    model::{Model, Session, Skill},
+    model::{Model, Provider, Session, Skill},
     voice::Recording,
 };
 
 use serde_json::Value;
 
-use crate::ui::theme::{self, ACTIVE, BORDER_STRONG, MUTED, RAISED, RED};
+use crate::ui::theme::{self, ACTIVE, BORDER, BORDER_STRONG, MUTED, RAISED, RED};
 
 const POLL: Duration = Duration::from_secs(1);
 const SUGGESTIONS: [&str; 4] = [
@@ -43,6 +43,49 @@ enum Pick {
     Skill,
 }
 
+/// One entry of the model picker.
+#[derive(Clone)]
+struct Choice {
+    agent: String,
+    id: String,
+    label: String,
+    source: String,
+    /// Whose mark to draw.
+    provider: String,
+    /// Reached through the user's own sign-in rather than an API key.
+    signed_in: bool,
+    default: bool,
+}
+
+/// Provider kinds that use the user's own account.
+const SIGNED_IN: [&str; 3] = ["chatgpt-plan", "mcp-account", "opendesign-account"];
+
+/// The text models of providers set up in the app. A key found only in an
+/// environment variable does not count, unless nothing else would be left.
+fn reachable(models: Vec<Model>, providers: &[Provider]) -> Vec<Choice> {
+    let provider = |id: &str| providers.iter().find(|p| p.id == id);
+    let text: Vec<_> = models
+        .into_iter()
+        .filter(|m| m.modality == "text")
+        .collect();
+    let used = |m: &Model| !provider(&m.provider_id).is_some_and(|p| p.key_from_environment);
+    let any_used = text.iter().any(&used);
+    text.into_iter()
+        .filter(|m| !any_used || used(m))
+        .map(|m| Choice {
+            agent: "opentv-native".into(),
+            label: m.label(),
+            source: provider(&m.provider_id)
+                .map_or_else(|| m.provider_id.clone(), |p| p.name.clone()),
+            default: m.rest.get("isDefault").and_then(Value::as_bool) == Some(true),
+            signed_in: provider(&m.provider_id)
+                .is_some_and(|p| SIGNED_IN.contains(&p.kind.as_str())),
+            provider: m.provider_id,
+            id: m.id,
+        })
+        .collect()
+}
+
 /// The agent may have changed the canvas.
 pub struct Changed;
 
@@ -59,10 +102,11 @@ pub struct Agent {
     polling: bool,
     /// A request is on its way. The first one starts the agent and is slow.
     waiting: bool,
-    models: Vec<Model>,
+    models: Vec<Choice>,
+    claude: bool,
     skills: Vec<Skill>,
     /// What the next message carries besides its text.
-    model: Option<String>,
+    model: Option<(String, String)>,
     skill: Option<String>,
     attachments: Vec<Value>,
     auto_run: bool,
@@ -109,6 +153,7 @@ impl Agent {
             polling: false,
             waiting: false,
             models: Vec::new(),
+            claude: false,
             skills: Vec::new(),
             model: None,
             skill: None,
@@ -120,17 +165,31 @@ impl Agent {
             scroll: ScrollHandle::new(),
             _subscription: subscription,
         };
+        // Asked separately: finding Claude Code starts its command-line tool.
+        let finder = api.clone();
+        cx.spawn(async move |this, cx| {
+            let ready = cx
+                .background_spawn(async move { finder.claude_code_ready() })
+                .await;
+            this.update(cx, |this, cx| {
+                this.claude = ready.unwrap_or(false);
+                cx.notify();
+            })
+        })
+        .detach();
         let choices = api.clone();
         cx.spawn(async move |this, cx| {
             let listed = cx
                 .background_spawn(async move {
-                    Ok::<_, anyhow::Error>((choices.models()?, choices.skills()?))
+                    Ok::<_, anyhow::Error>((
+                        reachable(choices.models()?, &choices.providers()?),
+                        choices.skills()?,
+                    ))
                 })
                 .await;
             this.update(cx, |this, cx| {
                 match listed {
-                    Ok((mut models, mut skills)) => {
-                        models.retain(|m| m.modality == "text");
+                    Ok((models, mut skills)) => {
                         skills.retain(|s| s.enabled);
                         this.models = models;
                         this.skills = skills;
@@ -270,17 +329,29 @@ impl Agent {
             content,
             selected: self.selection.iter().map(|(id, _)| id.clone()).collect(),
             auto_run: self.auto_run,
-            model: self.model.clone(),
+            model: None,
             skills: self.skill.take().into_iter().collect(),
             attachments: std::mem::take(&mut self.attachments),
             follow_up: prefs::get("follow-up", "steer"),
         };
         self.pick = None;
+        let engine = self.chosen().map(|c| (c.agent.clone(), c.id.clone()));
+        let saved = self
+            .session
+            .as_ref()
+            .map(|s| (s.agent_id.clone(), s.model_id.clone()));
         self.request(cx, move |api, project| {
             let id = match current {
                 Some(id) => id,
                 None => api.create_session(&project, &canvas)?.id,
             };
+            let mut turn = turn;
+            if let Some((agent, model)) = engine {
+                if saved.as_ref() != Some(&(agent.clone(), model.clone())) {
+                    api.set_engine(&project, &id, &agent, &model)?;
+                }
+                turn.model = Some(model);
+            }
             api.send_message(&project, &id, &canvas, &turn)?;
             api.session(&project, &id)
         });
@@ -385,42 +456,27 @@ impl Agent {
                 .child(crate::ui::theme::shared(label))
         };
         let rows: Vec<_> = match self.pick? {
-            Pick::Model => self
-                .models
-                .iter()
-                .enumerate()
-                .map(|(index, model)| {
-                    let id = model.id.clone();
-                    let label = format!("{} · {}", model.label(), model.provider_id);
-                    row(("agent-model", index).into(), label).on_click(cx.listener(
-                        move |this, _, _, cx| {
-                            this.model = Some(id.clone());
-                            this.pick = None;
-                            cx.notify();
-                        },
-                    ))
-                })
-                .collect(),
+            Pick::Model => self.model_rows(cx),
             Pick::Skill => self
                 .skills
                 .iter()
                 .enumerate()
                 .map(|(index, skill)| {
                     let id = skill.id.clone();
-                    row(("agent-skill", index).into(), skill.title().to_owned()).on_click(
-                        cx.listener(move |this, _, _, cx| {
+                    row(("agent-skill", index).into(), skill.title().to_owned())
+                        .on_click(cx.listener(move |this, _, _, cx| {
                             this.skill = Some(id.clone());
                             this.pick = None;
                             cx.notify();
-                        }),
-                    )
+                        }))
+                        .into_any_element()
                 })
                 .collect(),
         };
         Some(
             theme::panel()
                 .id("agent-picker")
-                .max_h(px(220.))
+                .max_h(px(320.))
                 .overflow_y_scroll()
                 .p_1()
                 .v_flex()
@@ -429,18 +485,120 @@ impl Agent {
         )
     }
 
+    /// What the picker offers: the app's own agent with each model it can
+    /// reach, then Claude Code's.
+    fn choices(&self) -> Vec<Choice> {
+        let claude = ["Opus", "Sonnet", "Haiku"].map(|name| Choice {
+            agent: "claude".into(),
+            id: name.to_lowercase(),
+            label: format!("Claude {name}"),
+            source: "Claude Code".into(),
+            provider: "claude-code".into(),
+            signed_in: true,
+            default: false,
+        });
+        let mut all = self.models.clone();
+        if self.claude {
+            all.extend(claude);
+        }
+        // Sign-ins first; the order within each group is kept.
+        all.sort_by_key(|c| !c.signed_in);
+        all
+    }
+
+    /// The model the next turn uses: the one picked, else the chat's own, else
+    /// a default. It is always one the list shows.
+    fn chosen(&self) -> Option<Choice> {
+        let all = self.choices();
+        let find = |agent: &str, id: &str| all.iter().find(|c| c.agent == agent && c.id == id);
+        self.model
+            .as_ref()
+            .and_then(|(agent, id)| find(agent, id))
+            .or_else(|| {
+                let session = self.session.as_ref()?;
+                find(&session.agent_id, &session.model_id)
+            })
+            .or_else(|| all.iter().find(|c| c.default && c.signed_in))
+            .or_else(|| all.first())
+            .cloned()
+    }
+
+    /// The model menu: the user's sign-ins, then API keys, each under a heading.
+    fn model_rows(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let current = self.chosen().map(|c| (c.agent, c.id));
+        let mut rows = Vec::new();
+        let mut group = None;
+        for (index, choice) in self.choices().into_iter().enumerate() {
+            if group != Some(choice.signed_in) {
+                group = Some(choice.signed_in);
+                let title = if choice.signed_in {
+                    "Your sign-ins"
+                } else {
+                    "API keys"
+                };
+                rows.push(
+                    div()
+                        .px_2()
+                        .pt_2()
+                        .pb_1()
+                        .when(index > 0, |line| {
+                            line.border_t_1().border_color(rgb(BORDER))
+                        })
+                        .text_xs()
+                        .text_color(rgb(MUTED))
+                        .child(t(title))
+                        .into_any_element(),
+                );
+            }
+            let key = (choice.agent.clone(), choice.id.clone());
+            let on = current.as_ref() == Some(&key);
+            rows.push(
+                div()
+                    .id(("agent-model", index))
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .gap_2()
+                    .px_2()
+                    .py_1()
+                    .rounded(px(6.))
+                    .cursor_pointer()
+                    .when(on, |line| line.bg(rgb(RAISED)))
+                    .hover(|style| style.bg(rgb(ACTIVE)))
+                    .child(theme::mark(&choice.provider, &choice.source, 22.))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .v_flex()
+                            .child(div().truncate().text_sm().child(choice.label))
+                            .child(
+                                div()
+                                    .truncate()
+                                    .text_xs()
+                                    .text_color(rgb(MUTED))
+                                    .child(choice.source),
+                            ),
+                    )
+                    .children(on.then(|| theme::icon("check").xsmall().flex_none()))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.model = Some(key.clone());
+                        this.pick = None;
+                        cx.notify();
+                    }))
+                    .into_any_element(),
+            );
+        }
+        rows
+    }
+
     /// Attach, skill, model and approval choices under the text box.
     fn composer_bar(&self, busy: bool, cx: &mut Context<Self>) -> Div {
-        let current = self
-            .model
-            .clone()
-            .or_else(|| self.session.as_ref().map(|s| s.model_id.clone()))
-            .unwrap_or_default();
-        let model = self
-            .models
-            .iter()
-            .find(|m| m.id == current)
-            .map_or_else(|| t("Model").to_owned(), |m| m.label());
+        let chosen = self.chosen();
+        let mark = chosen
+            .as_ref()
+            .map(|c| theme::mark(&c.provider, &c.source, 16.));
+        let model = chosen.map_or_else(|| t("Model").to_owned(), |c| c.label);
         div()
             .flex()
             .items_center()
@@ -482,11 +640,15 @@ impl Agent {
                     .id("agent-model")
                     .flex_1()
                     .min_w_0()
-                    .truncate()
+                    .flex()
+                    .items_center()
+                    .gap_1()
                     .px_1()
                     .text_xs()
                     .cursor_pointer()
-                    .child(format!("{model} ⌄"))
+                    .children(mark)
+                    .child(div().min_w_0().truncate().child(model))
+                    .child(theme::icon("chevron-down").xsmall().flex_none())
                     .on_click(cx.listener(|this, _, _, cx| {
                         this.pick = (this.pick != Some(Pick::Model)).then_some(Pick::Model);
                         cx.notify();

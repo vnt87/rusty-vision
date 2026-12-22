@@ -823,7 +823,13 @@ export class ProviderService {
   }
 
   async listProviders(): Promise<ProviderConfig[]> {
-    return (await this.loadInternalProviders(true)).map(sanitizeProviderForClient);
+    const providers = await this.loadInternalProviders(true);
+    const stored = (await this.readConfigFile()).providers;
+    const saved = new Set((Array.isArray(stored) ? stored : []).filter(p => p?.apiKey).map(p => p.id));
+    return providers.map(provider => ({
+      ...sanitizeProviderForClient(provider),
+      ...(provider.apiKey?.trim() && !saved.has(provider.id) && { keyFromEnvironment: true }),
+    }));
   }
 
   // Server only. Re-check the full endpoint identity in case settings changed during discovery.
