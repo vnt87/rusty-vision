@@ -1,4 +1,4 @@
-// A stand-in Magnific: sign-in pages and an MCP server on 127.0.0.1.
+// A stand-in Magnific and ElevenLabs: sign-in pages and an MCP server on 127.0.0.1.
 import assert from 'node:assert/strict';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -16,6 +16,7 @@ process.env.OPENTV_CONFIG_PATH = configPath;
 
 const { ProviderService } = await import('./store.ts');
 const { parseModelText, setMagnificServerForTests } = await import('./mcp-account.ts');
+const { setElevenLabsServerForTests } = await import('./elevenlabs-account.ts');
 
 const box = async (operation: 'seal' | 'open', data: string) => operation === 'seal'
   ? Buffer.from(data).reverse().toString('base64')
@@ -42,6 +43,7 @@ let lifetime = 3600;
 let jobStatus = 'completed';
 
 const jwt = `x.${Buffer.from(JSON.stringify({ sub: 'user-1' })).toString('base64url')}.y`;
+const asText = (value: unknown) => ({ content: [{ type: 'text', text: JSON.stringify(value) }] });
 const tools: Record<string, (args: any) => object> = {
   account_balance: () => ({ structuredContent: { plan: { productName: 'Premium' }, credits: { available: 100 } } }),
   images_models_list: () => ({ structuredContent: { models: [
@@ -57,6 +59,34 @@ const tools: Record<string, (args: any) => object> = {
   } }),
   creations_request_upload: () => ({ structuredContent: { proxyUploadUrl: `${base}/upload`, path: 'tmp/1' } }),
   creations_finalize_upload: () => ({ structuredContent: { identifier: 'ref1' } }),
+  // ElevenLabs answers in JSON text.
+  account_get_usage: () => asText({ tier: 'free', character_count: 40, character_limit: 100 }),
+  creative_get_flow_node_types: () => asText({ node_types: [
+    { type: 'image-generation', default_model_id: 'gpt-image-2', available_models: [
+      { id: 'gpt-image-2', name: 'GPT Image 2' }, { id: 'krea-3', name: 'Krea 3' },
+      { id: 'topaz-image-upscale-v2', name: 'Upscale' },
+    ] },
+    { type: 'video-generation', available_models: [] },
+    { type: 'tts', default_model_id: 'eleven_v4', available_models: [{ id: 'eleven_v4', name: 'v4' }] },
+    { type: 'music', default_model_id: 'eleven_music_v2_5', available_models: [{ id: 'eleven_music_v2_5', name: 'Music' }] },
+    { type: 'llm', available_models: [{ id: 'some-llm', name: 'LLM' }] },
+  ] }),
+  creative_list_voices: () => asText({ voices: [
+    { voice_id: 'clone', name: 'Mine', category: 'cloned' }, { voice_id: 'bella', name: 'Bella', category: 'premade' },
+  ] }),
+  creative_get_model_schema: () => asText({ parameters: [
+    { name: 'aspect_ratio', options: [{ value: '1:1' }, { value: '16:9' }] },
+    { name: 'resolution', options: [{ value: '1K' }] },
+  ] }),
+  creative_create_flow: () => asText({ flow_id: 'flow1' }),
+  creative_create_asset_upload: () => asText({ upload_url: `${base}/upload`, asset_id: 'asset1' }),
+  creative_finalize_asset_upload: () => asText({ node_id: 'node1', status: 'ready' }),
+  creative_generate_image: () => asText({ flow_id: 'flow1', session_ids: ['s1'] }),
+  creative_generate_speech: () => asText({ flow_id: 'flow2', session_ids: ['s2'] }),
+  creative_generate_in_flow: () => asText({ flow_id: 'flow3', session_id: 's3' }),
+  creative_get_flow_run_status: () => asText(jobStatus === 'completed'
+    ? { all_completed: true, generations: [{ status: 'completed', content_url: `${base}/file` }] }
+    : { all_completed: true, has_failures: true, generations: [{ status: 'failed', error: 'blocked by moderation' }] }),
 };
 
 const server = createServer(async (request, response) => {
@@ -73,6 +103,7 @@ const server = createServer(async (request, response) => {
     return json({
       issuer: base, authorization_endpoint: `${base}/authorize`, token_endpoint: `${base}/token`,
       registration_endpoint: `${base}/register`, response_types_supported: ['code'],
+      client_id_metadata_document_supported: true,
       code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none'],
     });
   }
@@ -103,6 +134,7 @@ before(async () => {
   const address = server.address();
   base = `http://127.0.0.1:${typeof address === 'object' && address ? address.port : 0}`;
   setMagnificServerForTests(base, 0);
+  setElevenLabsServerForTests(base, 0);
 });
 after(async () => {
   server.closeAllConnections();
@@ -242,4 +274,71 @@ test('a video job is saved before waiting and can be recovered', async () => {
   assert.deepEqual(buffer, png);
   assert.deepEqual(states, ['succeeded']);
   assert.ok(!calls.some(call => call.name === 'video_generate'));
+});
+
+async function signInElevenLabs(providers: InstanceType<typeof ProviderService>) {
+  const page = new URL(await providers.signIn('elevenlabs'));
+  const back = new URL(page.searchParams.get('redirect_uri')!);
+  back.search = new URLSearchParams({ code: 'c', state: page.searchParams.get('state')! }).toString();
+  await fetch(back);
+  for (let i = 0; i < 100; i++) {
+    const status = await providers.account('elevenlabs').status();
+    if (!status.pending) return { page, status };
+    await new Promise(done => setTimeout(done, 20));
+  }
+  throw new Error('sign-in never finished');
+}
+
+test('ElevenLabs signs in as the published client and asks only for what it uses', async () => {
+  const { page, status } = await signInElevenLabs(service());
+  const published = JSON.parse(await readFile(new URL('../../docs/oauth/client.json', import.meta.url), 'utf8'));
+  assert.equal(page.searchParams.get('client_id'), published.client_id);
+  assert.deepEqual([page.searchParams.get('redirect_uri')], published.redirect_uris);
+  assert.equal(page.searchParams.get('scope'), 'user_read text_to_speech flows image_video_generation');
+  assert.deepEqual(status, { signedIn: true, pending: false, plan: 'free', credits: 60 });
+});
+
+test('ElevenLabs lists recommended generation models with voice names', async () => {
+  const providers = service();
+  await signInElevenLabs(providers);
+  const models = await providers.listModels({ providerId: 'elevenlabs' });
+  assert.deepEqual(models.map(model => model.id),
+    ['elevenlabs:gpt-image-2', 'elevenlabs:eleven_v4', 'elevenlabs:eleven_music_v2_5']);
+  assert.equal(models[1].capabilities?.voiceNames?.bella, 'Bella');
+  await providers.upsertProvider({ id: 'elevenlabs', showAllModels: true });
+  const all = (await providers.listModels({ providerId: 'elevenlabs' })).map(model => model.id);
+  assert.ok(all.includes('elevenlabs:krea-3') && !all.includes('elevenlabs:topaz-image-upscale-v2'));
+});
+
+test('an ElevenLabs image sends only accepted settings and its reference', async () => {
+  const providers = service();
+  await signInElevenLabs(providers);
+  const made = await providers.generateImage({
+    prompt: 'apple', providerId: 'elevenlabs', aspectRatio: '16:9', resolution: '4k', referenceImages: [png],
+  });
+  assert.deepEqual(made.outputs[0].buffer, png);
+  const submitted = calls.filter(call => call.name === 'creative_generate_image');
+  assert.equal(submitted.length, 1);
+  assert.deepEqual(submitted[0].args, {
+    prompt: 'apple', model_id: 'gpt-image-2', generations_count: 1,
+    model_parameters: { aspect_ratio: '16:9' }, flow_id: 'flow1', connect_from: ['node1'],
+  });
+});
+
+test('ElevenLabs speech uses a stock voice and music takes a length', async () => {
+  const providers = service();
+  await signInElevenLabs(providers);
+  const speech = await providers.generateAudio({ prompt: 'hello', providerId: 'elevenlabs' });
+  assert.equal(speech.voiceId, 'bella');
+  await providers.generateAudio({ prompt: 'theme', providerId: 'elevenlabs', mode: 'text-to-music', duration: 45 });
+  assert.deepEqual(calls.find(call => call.name === 'creative_generate_in_flow')?.args.model_parameters,
+    { duration_seconds: 45 });
+});
+
+test('a failed ElevenLabs job is reported and never resubmitted', async () => {
+  const providers = service();
+  await signInElevenLabs(providers);
+  jobStatus = 'failed';
+  await assert.rejects(providers.generateAudio({ prompt: 'hello', providerId: 'elevenlabs' }), /moderation/);
+  assert.equal(calls.filter(call => call.name === 'creative_generate_speech').length, 1);
 });

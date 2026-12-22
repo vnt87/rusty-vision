@@ -251,6 +251,17 @@ impl Model {
             .filter_map(|v| v.as_str().map(str::to_owned))
             .collect()
     }
+
+    /// What to call a voice: its name where the catalog gives one, else its id.
+    pub fn voice_name(&self, id: &str) -> String {
+        self.rest
+            .get("capabilities")
+            .and_then(|c| c.get("voiceNames"))
+            .and_then(|names| names.get(id))
+            .and_then(Value::as_str)
+            .unwrap_or(id)
+            .to_owned()
+    }
 }
 
 /// What a model offers for one node.

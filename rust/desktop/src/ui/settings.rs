@@ -10,6 +10,7 @@ use rustyvision::i18n::{self, t, tf};
 use rustyvision::prefs;
 use rustyvision::{
     api::Api,
+    art,
     model::{Account, Model, Provider},
     sidecar::DataDirs,
 };
@@ -19,8 +20,9 @@ use std::time::Duration;
 use super::theme::{self, ACTIVE, MUTED, TEXT};
 
 /// Providers the server lists by itself; removing one would only confuse.
-const BUILT_IN: [&str; 14] = [
+const BUILT_IN: [&str; 15] = [
     "codex",
+    "elevenlabs",
     "chatgpt",
     "magnific",
     "atlascloud",
@@ -84,6 +86,43 @@ const CHATGPT_USAGE: &str = "https://chatgpt.com/settings/usage";
 /// How often and how long to ask whether the browser sign-in has finished.
 const POLL: Duration = Duration::from_secs(2);
 const POLLS: u32 = 150;
+
+/// The provider's mark on a white tile, which keeps dark marks visible on any
+/// theme. One without a mark shows its initial.
+fn logo(provider: &Provider) -> Div {
+    let tile = div()
+        .size(px(28.))
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(7.))
+        .bg(gpui_kit::white());
+    match art::provider(&provider.id) {
+        Some(path) => tile.child(img(path).size(px(18.))),
+        None => tile
+            .text_sm()
+            .font_bold()
+            .text_color(gpui_kit::black())
+            .child(
+                provider
+                    .name
+                    .chars()
+                    .next()
+                    .map(|c| c.to_uppercase().to_string())
+                    .unwrap_or_default(),
+            ),
+    }
+}
+
+fn status_line(row: &Row) -> Option<Div> {
+    (!row.status.is_empty()).then(|| {
+        div()
+            .text_sm()
+            .text_color(rgb(MUTED))
+            .child(row.status.clone())
+    })
+}
 
 /// A choice kept by this app alone.
 fn local(
@@ -523,118 +562,33 @@ impl Settings {
     }
 
     fn providers_view(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let mut out: Vec<AnyElement> = vec![
+        let heading = |title: &'static str, hint: &'static str| {
             div()
-                .text_sm()
-                .text_color(rgb(MUTED))
-                .child(t("Keys are encrypted for your Windows account. Keys set in your environment variables, such as GEMINI_API_KEY, are used too. Using a provider may cost money on your account with them."))
-                .into_any_element(),
-        ];
+                .v_flex()
+                .gap_1()
+                .pt_2()
+                .child(div().font_bold().child(t(title)))
+                .child(div().text_sm().text_color(rgb(MUTED)).child(t(hint)))
+                .into_any_element()
+        };
+        let mut out = vec![heading(
+            "Sign-in providers (OAuth)",
+            "Use the plan or credits on your own account. No key to paste.",
+        )];
         for (index, row) in self.rows.iter().enumerate() {
-            let id = row.provider.id.clone();
-            let delete_id = id.clone();
-            let custom = !BUILT_IN.contains(&row.provider.id.as_str());
-            let sign_in = SIGN_IN.contains(&row.provider.kind.as_str());
-            let signed_in = row.account.as_ref().is_some_and(|a| a.signed_in);
-            let codex = row.provider.kind == CODEX;
-            out.push(
-                theme::panel()
-                    .p_4()
-                    .v_flex()
-                    .gap_2()
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .justify_between()
-                            .child(
-                                div()
-                                    .flex()
-                                    .gap_2()
-                                    .items_center()
-                                    .child(div().font_bold().child(row.provider.name.clone()))
-                                    .children(row.provider.has_api_key.then(|| {
-                                        div()
-                                            .text_xs()
-                                            .text_color(rgb(theme::GREEN))
-                                            .child(t("● Key saved"))
-                                    })),
-                            )
-                            .child(
-                                div()
-                                    .flex()
-                                    .gap_2()
-                                    .items_center()
-                                    .children(custom.then(|| {
-                                        theme::tool(("remove", index), "trash", "Remove")
-                                            .xsmall()
-                                            .on_click(cx.listener(move |this, _, window, cx| {
-                                                let id = delete_id.clone();
-                                                this.run(window, cx, move |api| {
-                                                    api.delete_provider(&id)
-                                                });
-                                            }))
-                                    }))
-                                    .children((!sign_in || signed_in).then(|| {
-                                        Switch::new(("enabled", index))
-                                            .checked(row.provider.enabled)
-                                            .on_click(cx.listener(
-                                                move |this, on: &bool, window, cx| {
-                                                    let (id, on) = (id.clone(), *on);
-                                                    this.run(window, cx, move |api| {
-                                                        api.set_provider_enabled(&id, on)
-                                                    });
-                                                },
-                                            ))
-                                    })),
-                            ),
-                    )
-                    .children(sign_in.then(|| self.account_row(index, row, cx)))
-                    .children(codex.then(|| {
-                        div()
-                            .flex()
-                            .gap_2()
-                            .items_center()
-                            .child(div().flex_1().text_sm().text_color(rgb(MUTED)).child(t(
-                                "Images through Codex CLI, on your ChatGPT plan. Sign in to Codex first.",
-                            )))
-                            .child(Button::new(("test", index)).label(t("Test")).on_click(
-                                cx.listener(move |this, _, window, cx| {
-                                    this.save(index, true, window, cx);
-                                }),
-                            ))
-                    }))
-                    .children((!sign_in && !codex).then(|| {
-                        div()
-                            .flex()
-                            .gap_2()
-                            .child(div().flex_1().child(Input::new(&row.key)))
-                            .child(div().flex_1().child(Input::new(&row.base_url)))
-                            .child(
-                                Button::new(("save", index))
-                                    .primary()
-                                    .label(t("Save"))
-                                    .on_click(cx.listener(move |this, _, window, cx| {
-                                        this.save(index, false, window, cx);
-                                    })),
-                            )
-                            .child(Button::new(("test", index)).label(t("Test")).on_click(
-                                cx.listener(move |this, _, window, cx| {
-                                    this.save(index, true, window, cx);
-                                }),
-                            ))
-                    }))
-                    .children(
-                        (custom && row.provider.enabled).then(|| self.model_row(index, row, cx)),
-                    )
-                    .children((!row.status.is_empty()).then(|| {
-                        div()
-                            .text_sm()
-                            .text_color(rgb(MUTED))
-                            .child(row.status.clone())
-                    }))
-                    .into_any_element(),
-            );
+            if SIGN_IN.contains(&row.provider.kind.as_str()) {
+                out.push(self.sign_in_card(index, row, cx));
+            }
+        }
+        out.push(heading(
+            "API key providers (pay as you go)",
+            "Keys are encrypted for your Windows account. Keys set in your environment variables, such as GEMINI_API_KEY, are used too. Using a provider may cost money on your account with them.",
+        ));
+        for (index, row) in self.rows.iter().enumerate() {
+            let kind = row.provider.kind.as_str();
+            if !SIGN_IN.contains(&kind) && kind != CODEX {
+                out.push(self.key_card(index, row, cx));
+            }
         }
         out.push(
             theme::panel()
@@ -661,6 +615,170 @@ impl Settings {
                 .into_any_element(),
         );
         out
+    }
+
+    fn enabled_switch(&self, index: usize, row: &Row, cx: &mut Context<Self>) -> Switch {
+        let id = row.provider.id.clone();
+        Switch::new(("enabled", index))
+            .checked(row.provider.enabled)
+            .on_click(cx.listener(move |this, on: &bool, window, cx| {
+                let (id, on) = (id.clone(), *on);
+                this.run(window, cx, move |api| api.set_provider_enabled(&id, on));
+            }))
+    }
+
+    /// A provider that is signed in to. ChatGPT's card also holds its images,
+    /// which come through Codex CLI and so are a provider of their own.
+    fn sign_in_card(&self, index: usize, row: &Row, cx: &mut Context<Self>) -> AnyElement {
+        let signed_in = row.account.as_ref().map(|a| a.signed_in);
+        let chatgpt = row.provider.kind == CHATGPT;
+        let codex = chatgpt
+            .then(|| {
+                self.rows
+                    .iter()
+                    .enumerate()
+                    .find(|(_, row)| row.provider.kind == CODEX)
+            })
+            .flatten();
+        let part = |title: &'static str| div().text_sm().font_bold().child(t(title));
+        theme::panel()
+            .p_4()
+            .v_flex()
+            .gap_3()
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        div()
+                            .flex()
+                            .gap_3()
+                            .items_center()
+                            .child(logo(&row.provider))
+                            .child(div().font_bold().child(row.provider.name.clone()))
+                            .children(signed_in.map(|on| {
+                                div()
+                                    .text_xs()
+                                    .text_color(rgb(if on { theme::GREEN } else { MUTED }))
+                                    .child(t(if on { "● Connected" } else { "Not connected" }))
+                            })),
+                    )
+                    .children(
+                        (signed_in == Some(true)).then(|| self.enabled_switch(index, row, cx)),
+                    ),
+            )
+            .children(chatgpt.then(|| part("Text and agent")))
+            .child(self.account_row(index, row, cx))
+            .children(status_line(row))
+            .children(codex.map(|(index, row)| {
+                div()
+                    .v_flex()
+                    .gap_2()
+                    .pt_3()
+                    .border_t_1()
+                    .border_color(rgb(theme::BORDER))
+                    .child(
+                        div()
+                            .flex()
+                            .items_center()
+                            .justify_between()
+                            .child(
+                                div()
+                                    .flex()
+                                    .gap_2()
+                                    .items_center()
+                                    .child(logo(&row.provider))
+                                    .child(part("Images, through Codex CLI")),
+                            )
+                            .child(self.enabled_switch(index, row, cx)),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .gap_2()
+                            .items_center()
+                            .child(div().flex_1().text_sm().text_color(rgb(MUTED)).child(t(
+                                "Uses your ChatGPT plan. Sign in to Codex CLI itself; the sign-in above does not cover images.",
+                            )))
+                            .child(Button::new(("test", index)).label(t("Test")).on_click(
+                                cx.listener(move |this, _, window, cx| {
+                                    this.save(index, true, window, cx);
+                                }),
+                            )),
+                    )
+                    .children(status_line(row))
+            }))
+            .into_any_element()
+    }
+
+    fn key_card(&self, index: usize, row: &Row, cx: &mut Context<Self>) -> AnyElement {
+        let delete_id = row.provider.id.clone();
+        let custom = !BUILT_IN.contains(&row.provider.id.as_str());
+        theme::panel()
+            .p_4()
+            .v_flex()
+            .gap_2()
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .justify_between()
+                    .child(
+                        div()
+                            .flex()
+                            .gap_2()
+                            .items_center()
+                            .child(logo(&row.provider))
+                            .child(div().font_bold().child(row.provider.name.clone()))
+                            .children(row.provider.has_api_key.then(|| {
+                                div()
+                                    .text_xs()
+                                    .text_color(rgb(theme::GREEN))
+                                    .child(t("● Key saved"))
+                            })),
+                    )
+                    .child(
+                        div()
+                            .flex()
+                            .gap_2()
+                            .items_center()
+                            .children(custom.then(|| {
+                                theme::tool(("remove", index), "trash", "Remove")
+                                    .xsmall()
+                                    .on_click(cx.listener(move |this, _, window, cx| {
+                                        let id = delete_id.clone();
+                                        this.run(window, cx, move |api| api.delete_provider(&id));
+                                    }))
+                            }))
+                            .child(self.enabled_switch(index, row, cx)),
+                    ),
+            )
+            .child(
+                div()
+                    .flex()
+                    .gap_2()
+                    .child(div().flex_1().child(Input::new(&row.key)))
+                    .child(div().flex_1().child(Input::new(&row.base_url)))
+                    .child(
+                        Button::new(("save", index))
+                            .primary()
+                            .label(t("Save"))
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                this.save(index, false, window, cx);
+                            })),
+                    )
+                    .child(
+                        Button::new(("test", index))
+                            .label(t("Test"))
+                            .on_click(cx.listener(move |this, _, window, cx| {
+                                this.save(index, true, window, cx);
+                            })),
+                    ),
+            )
+            .children((custom && row.provider.enabled).then(|| self.model_row(index, row, cx)))
+            .children(status_line(row))
+            .into_any_element()
     }
 
     fn choices(

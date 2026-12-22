@@ -51,7 +51,7 @@ export function checkProviderSupport(provider: ProviderConfig, modality: ModelMo
     : provider.kind === 'codex-cli'
     ? modality !== 'image'
     : provider.kind === 'mcp-account'
-    ? modality === 'audio' || modality === 'text'
+    ? modality === 'text' || (modality === 'audio' && provider.id !== 'elevenlabs')
     : provider.kind === 'openai-compatible' && modality === 'video' && !canResolveCompatibleVideo(provider, modelId);
   if (unsupported) {
     const error = new MissingProviderCredentialsError(`Provider "${provider.id}" does not support ${modality} generation.`);

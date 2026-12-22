@@ -314,7 +314,7 @@ impl CanvasScreen {
         let voices = model.map(|m| m.voices()).unwrap_or_default();
         let voice = match node.text("voiceId") {
             "" => t("Default voice").to_owned(),
-            voice => voice.to_owned(),
+            voice => model.map_or_else(|| voice.to_owned(), |m| m.voice_name(voice)),
         };
         let running = self.jobs.contains_key(&node.id);
         let generate = if running {
@@ -448,21 +448,23 @@ impl CanvasScreen {
                     .collect()
             }
             Menu::Spec => self.spec_rows(node, cx),
-            Menu::Voice => self
-                .model_of(node)?
-                .voices()
-                .into_iter()
-                .enumerate()
-                .map(|(index, voice)| {
-                    let on = node.text("voiceId") == voice;
-                    option(("voice-option", index), voice.clone(), on)
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.menu = None;
-                            this.set("voiceId", json!(voice), cx);
-                        }))
-                        .into_any_element()
-                })
-                .collect(),
+            Menu::Voice => {
+                let model = self.model_of(node)?;
+                model
+                    .voices()
+                    .into_iter()
+                    .enumerate()
+                    .map(|(index, voice)| {
+                        let on = node.text("voiceId") == voice;
+                        option(("voice-option", index), model.voice_name(&voice), on)
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.menu = None;
+                                this.set("voiceId", json!(voice), cx);
+                            }))
+                            .into_any_element()
+                    })
+                    .collect()
+            }
             Menu::Preset(category) => {
                 let chosen = node.preset_ids(category);
                 self.materials

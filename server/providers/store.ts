@@ -120,6 +120,7 @@ import { implicitVideoModel, matchMedia, mediaRequest, missingMediaModel, reques
 import { DEFAULT_FAL_QUEUE_URL, falCatalogUrl, generateFalMedia, listFalModels } from './fal.ts';
 import { CHATGPT_ID, ChatGptAccount } from './chatgpt-plan.ts';
 import { CODEX_ID, CODEX_IMAGE_MODEL, codexImageModel, codexReady, generateCodexImage } from './codex-image.ts';
+import { ELEVENLABS_ID, ElevenLabsAccount } from './elevenlabs-account.ts';
 import { MAGNIFIC_ID, MagnificAccount } from './mcp-account.ts';
 import { LOCAL_CODING_AGENT_PROVIDER_ID, parseLocalCodingAgentId } from '../../shared/local-agent-models.ts';
 import type { VideoOrderUpdate } from './media-recovery.ts';
@@ -599,6 +600,7 @@ function buildDefaultProviders(): ProviderConfig[] {
       updatedAt: now,
     },
     { id: MAGNIFIC_ID, kind: 'mcp-account', name: 'Magnific', enabled: false, notes: 'Sign in with your Magnific account; uses its credits.', updatedAt: now },
+    { id: ELEVENLABS_ID, kind: 'mcp-account', name: 'ElevenLabs', enabled: false, notes: 'Sign in with your ElevenLabs account; uses its credits.', updatedAt: now },
     { id: CHATGPT_ID, kind: 'chatgpt-plan', name: 'ChatGPT', enabled: false, notes: 'Sign in with ChatGPT; text only, counts against your plan.', updatedAt: now },
     { id: CODEX_ID, kind: 'codex-cli', name: 'ChatGPT (via Codex)', enabled: false, notes: 'Images through Codex CLI; counts against your ChatGPT plan.', updatedAt: now },
     { id: runwayProviderId, kind: 'runway', name: 'Runway Upscale', enabled: false, baseUrl: runwayUrl, updatedAt: now },
@@ -1119,10 +1121,17 @@ export class ProviderService {
       buildDefaultProviders().find(provider => provider.id === id)));
   }
 
-  account(id: string): MagnificAccount | ChatGptAccount {
+  account(id: string): MagnificAccount | ElevenLabsAccount | ChatGptAccount {
     if (id === CHATGPT_ID) return this.chatGpt();
-    if (id !== MAGNIFIC_ID) throw new MissingProviderCredentialsError(`Provider "${id}" has no sign-in.`);
-    return this.magnific();
+    if (id !== MAGNIFIC_ID && id !== ELEVENLABS_ID) {
+      throw new MissingProviderCredentialsError(`Provider "${id}" has no sign-in.`);
+    }
+    return this.mcp(id);
+  }
+
+  /** The signed-in account behind an `mcp-account` provider. */
+  private mcp(id: string): MagnificAccount | ElevenLabsAccount {
+    return id === ELEVENLABS_ID ? new ElevenLabsAccount(this.configPath, this.secrets) : this.magnific();
   }
 
   private magnific() {
@@ -1583,7 +1592,7 @@ export class ProviderService {
           return [{ ...codexImageModel, preferred: !chosen }];
         }
         if (p.kind === 'mcp-account') {
-          return this.magnific()
+          return this.mcp(p.id)
             .listModels({ showAll: p.showAllModels, modality: opts.modality, signal: opts.signal })
             .catch(error => { opts.signal?.throwIfAborted(); reportFailure(error); return []; });
         }
@@ -1713,8 +1722,14 @@ export class ProviderService {
       rawId = (await this.chatGpt().listModels({ signal }))[0]?.id ?? '';
     }
     // Only images have a safe "let the service choose" model.
-    if (!rawId && fallbackModality === 'image' && providers.find(p => p.id === explicitProviderId)?.kind === 'mcp-account') {
+    if (!rawId && fallbackModality === 'image' && explicitProviderId === MAGNIFIC_ID) {
       rawId = 'magnific:auto';
+    }
+    // ElevenLabs marks one default per kind of output.
+    if (!rawId && fallbackModality !== 'text' && explicitProviderId === ELEVENLABS_ID) {
+      const mode = canonicalizeAudioRequest(context?.mode, context?.audioTrackKind) ?? 'text-to-speech';
+      const listed = await this.mcp(ELEVENLABS_ID).listModels({ modality: fallbackModality, signal });
+      rawId = listed.find(m => m.isDefault && (fallbackModality !== 'audio' || m.categories.includes(mode)))?.id ?? '';
     }
     const defaultAtlasId = resolveDefaultAtlasModel(fallbackModality, context);
     const localModel = routedH3Model(providers, rawId, explicitProviderId, fallbackModality);
@@ -1769,7 +1784,7 @@ export class ProviderService {
       const prefixKind = resolvedId.startsWith('opendesign:') ? 'opendesign-account'
         : resolvedId.startsWith('fal:') ? 'fal'
         : resolvedId.startsWith('wavespeed:') ? 'wavespeed'
-        : resolvedId.startsWith('magnific:') ? 'mcp-account'
+        : resolvedId.startsWith('magnific:') || resolvedId.startsWith('elevenlabs:') ? 'mcp-account'
         : undefined;
       if (providerNeedsApiKey(pinned) || (prefixKind && prefixKind !== pinned.kind)) {
         if (missingArkKey(providers, fallbackModality, rawId, pinned.id)) throw new MissingArkCredentialsError();
@@ -2081,9 +2096,13 @@ export class ProviderService {
       }
     }
     // A canvas may name a model that the recommended list no longer shows.
-    if (resolvedId.startsWith('magnific:') && (fallbackModality === 'image' || fallbackModality === 'video')) {
-      const provider = pickProvider(MAGNIFIC_ID);
-      if (!provider) throw new MissingProviderCredentialsError('Sign in to Magnific in Settings → Model providers.');
+    const account = /^(magnific|elevenlabs):/.exec(resolvedId)?.[1];
+    if (account && fallbackModality !== 'text' && (account === ELEVENLABS_ID || fallbackModality !== 'audio')) {
+      const provider = pickProvider(account);
+      if (!provider) {
+        const name = account === ELEVENLABS_ID ? 'ElevenLabs' : 'Magnific';
+        throw new MissingProviderCredentialsError(`Sign in to ${name} in Settings → Model providers.`);
+      }
       return {
         model: {
           id: resolvedId, name: resolvedId, displayName: resolvedId, providerId: provider.id,
@@ -3031,7 +3050,7 @@ export class ProviderService {
     }
 
     if (provider.kind === 'mcp-account') {
-      const res = await this.magnific().generateImage({
+      const res = await this.mcp(provider.id).generateImage({
         model: model.id, prompt: req.prompt, aspectRatio: req.aspectRatio, resolution: req.resolution,
         referenceImages: req.referenceImages, signal: req.signal,
         onProgress: seconds => req.onProgressUpdate?.(Math.min(90, 15 + seconds), `Generating image (${seconds}s)...`),
@@ -3065,9 +3084,9 @@ export class ProviderService {
 
   async recoverVideo(order: VideoOrder, update: VideoOrderUpdate, signal?: AbortSignal) {
     if (order.compatible?.protocol === 'mcp-account') {
-      const account = this.magnific();
+      const account = this.mcp(order.compatible.providerId);
       if (await account.accountHash() !== order.accountHash) {
-        throw new MissingProviderCredentialsError('Sign in to the Magnific account that started this video.');
+        throw new MissingProviderCredentialsError('Sign in to the account that started this video.');
       }
       const done = await account.finishVideo(order.taskId, signal);
       if (done.buffer) await update('succeeded');
@@ -3268,8 +3287,8 @@ export class ProviderService {
     }
 
     if (provider.kind === 'mcp-account') {
-      if (req.video || req.audio) throw new NodeValidationError('Magnific video does not take video or audio inputs here yet.');
-      const account = this.magnific();
+      if (req.video || req.audio) throw new NodeValidationError(`${provider.name} video does not take video or audio inputs here yet.`);
+      const account = this.mcp(provider.id);
       const taskId = await account.startVideo({
         model: model.id, prompt: req.prompt, duration: req.duration, aspectRatio: req.aspectRatio,
         resolution: req.resolution, generateAudio: req.generateAudio, image, lastImage: req.lastImage,
@@ -3288,7 +3307,7 @@ export class ProviderService {
         await receipt('failed');
         throw new Error(done.failed);
       }
-      if (!done.buffer) throw new Error(`Magnific is still working on this video (${taskId}). Recover it later.`);
+      if (!done.buffer) throw new Error(`${provider.name} is still working on this video (${taskId}). Recover it later.`);
       await receipt('succeeded');
       return {
         modelId: model.id, providerId: provider.id, predictionId: taskId, estimatedCostUsd: 0,
@@ -3345,6 +3364,18 @@ export class ProviderService {
         throw new ModelUnavailableError(model.id, 'Cannot verify the selected voice. Choose another model.');
       }
       await req.beforeDispatch?.();
+    }
+
+    if (provider.kind === 'mcp-account') {
+      const res = await new ElevenLabsAccount(this.configPath, this.secrets).generateAudio({
+        model: model.id, prompt: req.prompt, voice: req.voice, duration: req.duration,
+        beforeDispatch: req.beforeDispatch, signal: req.signal,
+        onProgress: seconds => void req.onProgress?.(`Generating audio (${seconds}s)...`),
+      });
+      return {
+        modelId: model.id, voiceId: res.voiceId, providerId: provider.id, predictionId: res.predictionId,
+        estimatedCostUsd: 0, outputs: await saveOutputIfRequested([res.output], req.saveToPath),
+      };
     }
 
     if (provider.kind === 'atlascloud') {

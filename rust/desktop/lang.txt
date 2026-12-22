@@ -544,4 +544,11 @@ Continue with {}|Tiếp tục với {}
 Sign in to use your ChatGPT plan for text.|Đăng nhập để dùng gói ChatGPT của bạn cho văn bản.
 Text requests count against your ChatGPT plan.|Yêu cầu văn bản được tính vào gói ChatGPT của bạn.
 Usage|Mức sử dụng
-Images through Codex CLI, on your ChatGPT plan. Sign in to Codex first.|Tạo ảnh qua Codex CLI, dùng gói ChatGPT của bạn. Hãy đăng nhập Codex trước.
+Sign-in providers (OAuth)|Nhà cung cấp đăng nhập (OAuth)
+API key providers (pay as you go)|Nhà cung cấp dùng khóa API (trả theo mức dùng)
+Use the plan or credits on your own account. No key to paste.|Dùng gói hoặc tín dụng trên tài khoản của bạn. Không cần dán khóa.
+● Connected|● Đã kết nối
+Not connected|Chưa kết nối
+Text and agent|Văn bản và tác tử
+Images, through Codex CLI|Hình ảnh, qua Codex CLI
+Uses your ChatGPT plan. Sign in to Codex CLI itself; the sign-in above does not cover images.|Dùng gói ChatGPT của bạn. Hãy đăng nhập riêng trong Codex CLI; lần đăng nhập ở trên không gồm hình ảnh.

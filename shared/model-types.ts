@@ -55,6 +55,8 @@ export interface ModelCapabilities {
   strictImageSize?: boolean;
   omitSizeOnAuto?: boolean;
   voices?: string[];
+  /** Readable names for voice ids that mean nothing to a person. */
+  voiceNames?: Record<string, string>;
   defaultVoice?: string;
   voiceRequired?: boolean;
   acceptsVoiceId?: boolean;

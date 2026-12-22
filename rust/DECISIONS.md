@@ -69,7 +69,7 @@ Consequences: OpenTV's installer treats skills installed by RustyVision as someo
 Status: accepted (2026-12-22)
 Context: users want to spend the credits they already have. Tested on 2026-12-22: `mcp.magnific.com` lets a desktop app register itself and sign in with a loopback redirect and PKCE; one image on Auto cost 80 credits.
 Decision: a `mcp-account` provider calls Magnific's hosted MCP server. Tokens are sealed like API keys, so only the desktop app can sign in. A generation is submitted once and never retried, and a video job id is saved before waiting. Models Magnific marks as recommended are listed unless "Show all models" is on. Image and video only for now.
-Consequences: the model lists and tool shapes are Magnific's to change. ElevenLabs is not built: it needs a hosted client ID file.
+Consequences: the model lists and tool shapes are Magnific's to change. ElevenLabs follows in ADR-015.
 
 ## ADR-013: Sign in with ChatGPT for text
 Status: accepted (2026-12-22)
@@ -83,3 +83,9 @@ Status: accepted (2026-12-22)
 Context: users want image generation on their ChatGPT plan. Sign in with ChatGPT lists image generation as unsupported. Tested on 2026-12-22: `codex exec` with `$imagegen` made an image and saved it under `$CODEX_HOME/generated_images/<thread id>`.
 Decision: a `codex-cli` provider, off until the user turns it on, offers one image model when Codex is signed in with ChatGPT. Codex runs read-only, in an empty folder, without the user's config or rules. It serves an image that names no model unless the user saved another default, and new image nodes take it. A failure is not retried or moved to a paid provider.
 Consequences: size and aspect ratio are only requests in the prompt. It depends on Codex's output folder layout, which is not a documented interface.
+
+## ADR-015: Sign in to ElevenLabs
+Status: accepted (2026-12-22); not yet tried against the real sign-in
+Context: ElevenLabs has a hosted MCP server but no client registration. A client is identified by the address of a description it publishes.
+Decision: `docs/oauth/client.json` is served by GitHub Pages and names a fixed loopback port, 53682. Only the scopes needed to read usage and generate are requested. The sign-in code shared with Magnific is in `server/providers/mcp-base.ts`.
+Consequences: sign-in fails until the file is published, or while the port is taken. Moving the file means changing `CLIENT_URL` and signing in again. Video is built from the tool descriptions only, since the account used for development has no video access.

@@ -99,6 +99,24 @@ impl Shell {
             }
             async {}
         });
+        // Ctrl+, opens Settings from any screen, whatever holds the keyboard.
+        let shell = cx.weak_entity();
+        let shortcut = cx.intercept_keystrokes(move |event, window, cx| {
+            let keys = &event.keystroke;
+            if keys.key != "," || !keys.modifiers.control || keys.modifiers.alt {
+                return;
+            }
+            cx.stop_propagation();
+            shell
+                .update(cx, |this, cx| {
+                    // Opening it again would clear whatever is being typed there.
+                    if this.tab != Tab::Settings {
+                        this.show(Tab::Settings, window, cx);
+                        cx.notify();
+                    }
+                })
+                .ok();
+        });
         Self {
             dirs,
             server: Server::Starting,
@@ -114,7 +132,7 @@ impl Shell {
             assets: None,
             templates: None,
             settings: None,
-            subscriptions: vec![quit],
+            subscriptions: vec![quit, shortcut],
             canvas_subscription: None,
         }
     }

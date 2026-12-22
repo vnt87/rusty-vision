@@ -47,6 +47,30 @@ pub fn skill(id: &str) -> Option<PathBuf> {
         .flatten()
 }
 
+/// The mark of a built-in provider. One the user added has none, so that it is
+/// never mistaken for a service it only shares a name with.
+pub fn provider(id: &str) -> Option<PathBuf> {
+    let file = match id {
+        "opendesign-account" => "opendesign.svg",
+        "atlascloud" => "atlascloud.svg",
+        "magnific" => "magnific.png",
+        "elevenlabs" => "elevenlabs.svg",
+        "chatgpt" | "openai" => "openai.svg",
+        "codex" => "codex.svg",
+        "runway_upscale" => "runway.svg",
+        "fal" => "fal.svg",
+        "wavespeed" => "wavespeed.svg",
+        "openrouter" => "openrouter.svg",
+        "new-api" => "newapi.svg",
+        "gemini" => "gemini.svg",
+        "deepseek" => "deepseek.svg",
+        "comfyui" => "comfyui.svg",
+        "local-minimax-h3" => "minimax.svg",
+        _ => return None,
+    };
+    repo(&format!("rust/desktop/assets/providers/{file}"))
+}
+
 /// A stand-in cover for a project with no pictures yet.
 pub fn project(index: usize) -> Option<PathBuf> {
     still(["project-studio", "project-film", "project-storyboard"][index % 3])
@@ -76,6 +100,27 @@ mod tests {
         ] {
             assert!(story_template(id).is_some(), "{id}");
         }
+        for id in [
+            "opendesign-account",
+            "atlascloud",
+            "magnific",
+            "elevenlabs",
+            "chatgpt",
+            "openai",
+            "codex",
+            "runway_upscale",
+            "fal",
+            "wavespeed",
+            "openrouter",
+            "new-api",
+            "gemini",
+            "deepseek",
+            "comfyui",
+            "local-minimax-h3",
+        ] {
+            assert!(provider(id).is_some(), "{id}");
+        }
+        assert!(provider("openai-compatible").is_none());
         assert!((0..3).all(|index| project(index).is_some()));
         assert!(skill("cinematic-shot-designer").is_some());
         assert!(skill("../secrets").is_none());
