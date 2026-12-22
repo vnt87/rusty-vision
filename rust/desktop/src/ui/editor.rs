@@ -12,11 +12,11 @@ use gpui_kit::component::switch::Switch;
 use gpui_kit::component::*;
 use gpui_kit::prelude::FluentBuilder;
 use gpui_kit::*;
-use rustyvision::thumbs;
 use rustyvision::{
-    api::Api,
+    api::{Api, FilmReport, FilmWarning},
     timeline::{Clip, Grip, TRACKS, Timeline},
 };
+use rustyvision::{beats, thumbs};
 
 use super::{
     posters,
@@ -43,6 +43,8 @@ pub struct Media {
 pub enum Event {
     Changed(Timeline),
     Export(Timeline),
+    /// Look over the last exported video.
+    Check,
     Close,
 }
 
@@ -69,15 +71,39 @@ pub struct VideoEditor {
     snap: bool,
     /// Loudness of the audio files on the timeline.
     waves: HashMap<String, Vec<f32>>,
+    /// The beat of each audio file that has a clear one.
+    beats: HashMap<String, Vec<f64>>,
+    tempos: HashMap<String, f64>,
     undo: Vec<Timeline>,
     redo: Vec<Timeline>,
     text: Entity<InputState>,
     status: SharedString,
+    /// The film check being shown.
+    report: Option<FilmReport>,
+    checking: bool,
     focus: FocusHandle,
     _subscription: Subscription,
 }
 
 impl EventEmitter<Event> for VideoEditor {}
+
+fn warning_text(warning: &FilmWarning) -> String {
+    let (from, to) = (
+        warning.from.unwrap_or_default(),
+        warning.to.unwrap_or_default(),
+    );
+    let value = warning.value.unwrap_or_default();
+    match warning.kind.as_str() {
+        "black-start" => tf("Black at the start, until {} s", &[&to]),
+        "black" => tf("Black from {} s to {} s", &[&from, &to]),
+        "still" => tf("Picture holds still from {} s to {} s", &[&from, &to]),
+        "no-sound" => t("No sound").to_string(),
+        "quiet" => tf("Quiet: {} LUFS", &[&value]),
+        "loud" => tf("Loud: {} LUFS", &[&value]),
+        "peak" => tf("Peaks at {} dBTP and may distort", &[&value]),
+        other => other.to_owned(),
+    }
+}
 
 fn timecode(seconds: f64) -> String {
     let whole = seconds.max(0.) as u64;
@@ -128,10 +154,14 @@ impl VideoEditor {
             zoom: 60.,
             snap: true,
             waves: HashMap::new(),
+            beats: HashMap::new(),
+            tempos: HashMap::new(),
             undo: Vec::new(),
             redo: Vec::new(),
             text,
             status: "".into(),
+            report: None,
+            checking: false,
             focus,
             _subscription: subscription,
         };
@@ -139,7 +169,7 @@ impl VideoEditor {
         this
     }
 
-    /// Reads the loudness of any audio file not yet read.
+    /// Reads the loudness and beat of any audio file not yet read.
     fn load_waves(&mut self, cx: &mut Context<Self>) {
         let wanted: Vec<String> = self
             .timeline
@@ -153,10 +183,18 @@ impl VideoEditor {
             self.waves.insert(asset.clone(), Vec::new());
             let path = self.root.join(&asset);
             cx.spawn(async move |this, cx| {
-                let read = cx
-                    .background_spawn(async move { thumbs::waveform(&path) })
+                let (read, beat) = cx
+                    .background_spawn(async move { (thumbs::waveform(&path), beats::read(&path)) })
                     .await;
                 this.update(cx, |this, cx| {
+                    match beat {
+                        Ok(Some(beat)) => {
+                            this.tempos.insert(asset.clone(), beat.bpm);
+                            this.beats.insert(asset.clone(), beat.times);
+                        }
+                        Ok(None) => {}
+                        Err(error) => this.status = format!("{error:#}").into(),
+                    }
                     match read {
                         Ok(wave) => {
                             this.waves.insert(asset, wave);
@@ -232,6 +270,92 @@ impl VideoEditor {
         cx.notify();
     }
 
+    /// Checks the exported video at `relative`, if there is one.
+    pub fn check_film(&mut self, relative: Option<String>, cx: &mut Context<Self>) {
+        let Some(relative) = relative else {
+            self.set_status(t("Export the video first.").into(), cx);
+            return;
+        };
+        if self.checking {
+            return;
+        }
+        self.checking = true;
+        self.set_status(t("Checking the film…").into(), cx);
+        let (api, project) = (self.api.clone(), self.project.clone());
+        cx.spawn(async move |this, cx| {
+            let checked = cx
+                .background_spawn(async move { api.check_film(&project, &relative) })
+                .await;
+            this.update(cx, |this, cx| {
+                this.checking = false;
+                this.status = "".into();
+                match checked {
+                    Ok(report) => this.report = Some(report),
+                    Err(error) => this.status = format!("{error:#}").into(),
+                }
+                cx.notify();
+            })
+            .ok();
+        })
+        .detach();
+    }
+
+    fn report_panel(&self, report: &FilmReport, cx: &mut Context<Self>) -> Div {
+        let mut lines: Vec<String> = report.warnings.iter().map(warning_text).collect();
+        if lines.is_empty() {
+            lines.push(t("Nothing stood out.").to_string());
+        }
+        if let Some(loudness) = report.loudness_lufs {
+            lines.push(tf("Loudness {} LUFS", &[&loudness]));
+        }
+        div()
+            .absolute()
+            .inset_0()
+            .occlude()
+            .v_flex()
+            .gap_2()
+            .p_4()
+            .bg(rgb(BG))
+            .child(
+                div()
+                    .flex()
+                    .justify_between()
+                    .items_center()
+                    .child(div().font_bold().child(t("Film check")))
+                    .child(
+                        theme::tool("close-report", "x", "Close").on_click(cx.listener(
+                            |this, _, _, cx| {
+                                this.report = None;
+                                cx.notify();
+                            },
+                        )),
+                    ),
+            )
+            .child(
+                div().flex_1().min_h_0().child(
+                    img(report.sheet_path.clone())
+                        .size_full()
+                        .object_fit(ObjectFit::Contain),
+                ),
+            )
+            .child(
+                div()
+                    .id("report-lines")
+                    .max_h(px(180.))
+                    .overflow_y_scroll()
+                    .v_flex()
+                    .gap_1()
+                    .text_sm()
+                    .children(lines.into_iter().map(|line| div().child(line))),
+            )
+            .child(
+                div()
+                    .text_sm()
+                    .text_color(rgb(MUTED))
+                    .child(t("These are places to look, not failures.")),
+            )
+    }
+
     /// Makes one change that can be undone, and saves it.
     fn change(&mut self, cx: &mut Context<Self>, edit: impl FnOnce(&mut Timeline)) {
         let before = self.timeline.clone();
@@ -264,7 +388,12 @@ impl VideoEditor {
             } else {
                 0.
             };
-            next.drag(&drag.id, drag.grip, by, snap);
+            let points = if self.snap {
+                next.beat_times(&self.beats, Some(&drag.id))
+            } else {
+                Vec::new()
+            };
+            next.drag(&drag.id, drag.grip, by, snap, &points);
         }
         if next != self.timeline {
             self.timeline = next;
@@ -448,6 +577,11 @@ impl VideoEditor {
                     .gap_4()
                     .child(div().flex().gap_1().children(aspects))
                     .child(div().flex().gap_1().children(resolutions)),
+            )
+            .child(
+                theme::pill("check-film", "scan-eye", "Check film")
+                    .disabled(self.checking)
+                    .on_click(cx.listener(|_, _, _, cx| cx.emit(Event::Check))),
             )
             .child(
                 theme::pill("export-timeline", "download", "Export video")
@@ -720,6 +854,15 @@ impl VideoEditor {
                         })),
                 )
                 .child(
+                    Switch::new("level-audio")
+                        .label(t("Balance sound on export"))
+                        .checked(self.timeline.level_audio.unwrap_or(true))
+                        .on_click(cx.listener(|this, on: &bool, _, cx| {
+                            let on = *on;
+                            this.change(cx, |line| line.level_audio = Some(on));
+                        })),
+                )
+                .child(
                     theme::pill("import-srt", "upload", "Import subtitles")
                         .on_click(cx.listener(|this, _, _, cx| this.import_srt(cx))),
                 )
@@ -899,6 +1042,16 @@ impl VideoEditor {
             )
     }
 
+    fn tempo(&self) -> Option<f64> {
+        let mut music = self
+            .timeline
+            .clips
+            .iter()
+            .filter(|c| c.track == "audio-bgm");
+        // A faster or slower clip is heard at another tempo.
+        music.find_map(|c| Some(self.tempos.get(&c.asset_path)? * c.speed()))
+    }
+
     fn toolbar(&self, cx: &mut Context<Self>) -> Div {
         let none = self.selected.is_none();
         div()
@@ -956,6 +1109,14 @@ impl VideoEditor {
                     .on_click(cx.listener(|this, _, _, cx| this.travel(false, cx))),
             )
             .child(div().flex_1())
+            .when_some(self.tempo(), |el, bpm| {
+                el.child(
+                    div()
+                        .text_sm()
+                        .text_color(rgb(MUTED))
+                        .child(format!("{bpm:.0} BPM")),
+                )
+            })
             .child(
                 theme::pill("snap", "magnet", "Snap")
                     .when(self.snap, |el| el.primary())
@@ -1017,6 +1178,20 @@ impl VideoEditor {
                         this.playhead = second as f64;
                         cx.notify();
                     }))
+            })
+            .collect();
+        let beat_marks: Vec<_> = self
+            .timeline
+            .beat_times(&self.beats, None)
+            .into_iter()
+            .map(|at| {
+                div()
+                    .absolute()
+                    .bottom_0()
+                    .left(px(at as f32 * zoom))
+                    .w(px(1.))
+                    .h(px(6.))
+                    .bg(rgb(0xff7a59))
             })
             .collect();
         let block = |id: &str,
@@ -1203,7 +1378,14 @@ impl VideoEditor {
                             .relative()
                             .w(px(width))
                             .v_flex()
-                            .child(div().flex().h(px(22.)).children(ruler))
+                            .child(
+                                div()
+                                    .relative()
+                                    .flex()
+                                    .h(px(22.))
+                                    .children(ruler)
+                                    .children(beat_marks),
+                            )
                             .children(rows)
                             .child(
                                 div()
@@ -1242,5 +1424,8 @@ impl Render for VideoEditor {
             )
             .child(self.toolbar(cx))
             .child(self.tracks(cx))
+            .when_some(self.report.clone(), |el, report| {
+                el.child(self.report_panel(&report, cx))
+            })
     }
 }

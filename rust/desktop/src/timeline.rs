@@ -1,6 +1,8 @@
 //! The video editor's timeline, in the original's saved shape
 //! (`editorTimeline`), and the edits made to it.
 
+use std::collections::HashMap;
+
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 
@@ -105,6 +107,8 @@ pub struct Timeline {
     pub burn_subtitles: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub keep_clip_audio: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub level_audio: Option<bool>,
     #[serde(flatten)]
     pub rest: Map<String, Value>,
 }
@@ -119,6 +123,7 @@ impl Default for Timeline {
             subtitles: Vec::new(),
             burn_subtitles: None,
             keep_clip_audio: None,
+            level_audio: None,
             rest: Map::new(),
         }
     }
@@ -349,9 +354,26 @@ impl Timeline {
         clip.fit_duration();
     }
 
-    /// Moves a clip or subtitle, or one of its edges, by `by` seconds. An
-    /// edge of another block on the track, or zero, pulls within `snap`.
-    pub fn drag(&mut self, id: &str, grip: Grip, by: f64, snap: f64) {
+    /// Where the beats of the music clips fall on the timeline, leaving out
+    /// the clip `except`. `beats` holds seconds into each file, by its path.
+    pub fn beat_times(&self, beats: &HashMap<String, Vec<f64>>, except: Option<&str>) -> Vec<f64> {
+        self.clips
+            .iter()
+            .filter(|c| c.track == "audio-bgm" && Some(c.id.as_str()) != except)
+            .flat_map(|c| {
+                let times = beats.get(&c.asset_path).map_or(&[][..], Vec::as_slice);
+                times
+                    .iter()
+                    .map(|beat| c.start_sec + (beat - c.trim_start()) / c.speed())
+                    .filter(|at| (c.start_sec..=c.end()).contains(at))
+            })
+            .collect()
+    }
+
+    /// Moves a clip or subtitle, or one of its edges, by `by` seconds. For a
+    /// clip, an edge of another block on the track, one of `points` or zero
+    /// pulls within `snap`.
+    pub fn drag(&mut self, id: &str, grip: Grip, by: f64, snap: f64, points: &[f64]) {
         let snapped = |at: f64, edges: &[f64]| {
             let near = edges.iter().copied().chain([0.]);
             near.filter(|e| (e - at).abs() <= snap)
@@ -379,6 +401,7 @@ impl Timeline {
             .iter()
             .filter(|c| c.id != id && c.track == clip.track)
             .flat_map(|c| [c.start_sec, c.end()])
+            .chain(points.iter().copied())
             .collect();
         match grip {
             Grip::Move => {
@@ -396,13 +419,18 @@ impl Timeline {
             }
             Grip::Start => {
                 let end = clip.end();
+                let wanted = clip.start_sec + by;
+                let by = snapped(wanted, &edges).map_or(by, |at| at - clip.start_sec);
                 // The source in point moves at the clip's speed.
                 self.trim(id, false, by * clip.speed());
                 if let Some(clip) = self.clips.iter_mut().find(|c| c.id == id) {
                     clip.start_sec = (end - clip.duration_sec).max(0.);
                 }
             }
-            Grip::End => self.trim(id, true, by * clip.speed()),
+            Grip::End => {
+                let by = snapped(clip.end() + by, &edges).map_or(by, |at| at - clip.end());
+                self.trim(id, true, by * clip.speed());
+            }
         }
     }
 
@@ -490,14 +518,14 @@ mod tests {
     #[test]
     fn dragging_moves_snaps_and_trims() {
         let (mut line, a, b) = two_clips();
-        line.drag(&b, Grip::Move, 1.0, 0.2);
+        line.drag(&b, Grip::Move, 1.0, 0.2, &[]);
         assert_eq!(line.clip(&b).unwrap().start_sec, 5.);
-        line.drag(&b, Grip::Move, -0.9, 0.2);
+        line.drag(&b, Grip::Move, -0.9, 0.2, &[]);
         assert_eq!(line.clip(&b).unwrap().start_sec, 4.);
-        line.drag(&a, Grip::Start, 1.0, 0.);
+        line.drag(&a, Grip::Start, 1.0, 0., &[]);
         let first = line.clip(&a).unwrap();
         assert_eq!((first.start_sec, first.duration_sec), (1., 3.));
-        line.drag(&a, Grip::End, -1.0, 0.);
+        line.drag(&a, Grip::End, -1.0, 0., &[]);
         assert_eq!(line.clip(&a).unwrap().duration_sec, 2.);
     }
 
@@ -535,5 +563,24 @@ mod tests {
         assert_eq!(value["clips"][0]["assetPath"], "a.mp4");
         assert_eq!(value["clips"][0]["trimStartSec"], 1.);
         assert!(value["clips"][1].get("trimStartSec").is_none());
+    }
+
+    #[test]
+    fn edges_snap_to_the_beat_of_the_music() {
+        let mut line = Timeline::default();
+        let video = line.add("v", "v.mp4", "video", Some(4.));
+        let music = line.add("m", "m.mp3", "audio", Some(10.));
+        line.clips[1].track = "audio-bgm".to_owned();
+        line.clips[1].start_sec = 1.;
+        let beats = HashMap::from([("m.mp3".to_owned(), vec![0.5, 1.5, 2.5, 30.])]);
+        let points = line.beat_times(&beats, Some(&video));
+        assert_eq!(points, [1.5, 2.5, 3.5]);
+        assert!(line.beat_times(&beats, Some(&music)).is_empty());
+
+        line.drag(&video, Grip::End, -1.4, 0.2, &points);
+        assert_eq!(line.clip(&video).unwrap().end(), 2.5);
+        line.drag(&video, Grip::Start, 1.4, 0.2, &points);
+        let clip = line.clip(&video).unwrap();
+        assert_eq!((clip.start_sec, clip.end()), (1.5, 2.5));
     }
 }

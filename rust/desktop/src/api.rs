@@ -36,6 +36,28 @@ const HIDDEN_PROVIDER_KIND: &str = "opendesign-account";
 const TOKEN: &str = "X-OpenTV-Token";
 const LIMIT: u64 = 2 * 1024 * 1024 * 1024;
 
+/// One thing a film check noticed.
+#[derive(Clone, Debug, serde::Deserialize)]
+pub struct FilmWarning {
+    pub kind: String,
+    #[serde(default)]
+    pub from: Option<f64>,
+    #[serde(default)]
+    pub to: Option<f64>,
+    #[serde(default)]
+    pub value: Option<f64>,
+}
+
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FilmReport {
+    /// A picture of 36 frames, on this computer.
+    pub sheet_path: std::path::PathBuf,
+    #[serde(default)]
+    pub loudness_lufs: Option<f64>,
+    pub warnings: Vec<FilmWarning>,
+}
+
 #[derive(Clone)]
 pub struct Api {
     agent: ureq::Agent,
@@ -325,6 +347,12 @@ impl Api {
             &body,
             "job",
         )
+    }
+
+    /// Looks over an exported video for black or still stretches and loudness.
+    pub fn check_film(&self, project: &str, path: &str) -> Result<FilmReport> {
+        let route = format!("/projects/{project}/media/check");
+        self.post(&route, &json!({ "path": path }), "report")
     }
 
     /// How long a video or audio file of the project runs.

@@ -53,6 +53,7 @@ import { createAdaptMcpTools } from './adapt-tools.ts';
 import { createInteractiveMcpTools, INTERACTIVE_MCP_TOOL_CATEGORIES } from './interactive-tools.ts';
 import { enrichAssetRefsWithDimensions } from '../media/image-dimensions.ts';
 import { assertValidMediaInputs } from '../media/validate-media.ts';
+import { checkFilm } from '../media/film-check.ts';
 import {
   buildScultaAsset,
   type BuildScultaOptions,
@@ -2711,6 +2712,41 @@ export const OPENTV_MCP_TOOLS: McpToolDefinition[] = [
     },
   },
   {
+    name: 'opentv_check_film',
+    title: 'Check a Finished Film',
+    description:
+      'Look over an exported video (by project relativePath, the nodeId that holds it, or a direct filePath): black or still stretches, loudness, true peak, and a contact sheet of 36 frames at sheetPath. Warnings are places to look, not failures. Open the sheet to judge the pictures.',
+    readOnlyHint: true,
+    inputShape: {
+      projectId: z.string().min(1).optional(),
+      canvasId: z.string().optional(),
+      nodeId: z.string().min(1).optional(),
+      relativePath: z.string().min(1).optional(),
+      filePath: z.string().min(1).optional(),
+    },
+    handler: async (args, deps) => {
+      let relativePath = args.relativePath ? String(args.relativePath) : undefined;
+      if (args.projectId && args.nodeId && !relativePath && !args.filePath) {
+        const canvas = await deps.projectStore.getCanvas(String(args.projectId), args.canvasId);
+        const node = canvas.nodes.find((n) => n.id === String(args.nodeId));
+        relativePath = node?.data.outputAssets?.find((a) => a.kind === 'video')?.relativePath;
+        if (!relativePath) throw new Error(`Node ${String(args.nodeId)} has no video to check`);
+      }
+      let file: string;
+      if (args.projectId && relativePath) {
+        file = await deps.projectStore.resolveAssetAbsolutePath(String(args.projectId), relativePath);
+      } else if (args.filePath) {
+        file = (await validateExternalMediaPath(String(args.filePath), {
+          allowedExtensions: VIDEO_EXTENSIONS,
+          projectsRoot: deps.projectStore.projectsRoot,
+        })).realPath;
+      } else {
+        throw new Error('Provide (projectId + relativePath), (projectId + nodeId), or filePath.');
+      }
+      return { ...(relativePath ? { relativePath } : {}), ...(await checkFilm(file, deps.signal)) };
+    },
+  },
+  {
     name: 'opentv_stitch_video',
     title: 'Stitch Video with FFmpeg',
     description: 'Normalize and concatenate video clips plus optional voiceover/BGM/SFX audio tracks into a playable final MP4.',
@@ -3503,6 +3539,7 @@ const TOOL_CATEGORY_BY_NAME: Record<string, McpToolCategory> = {
   opentv_extract_entities: 'asset',
   opentv_analyze_reference: 'asset',
   opentv_inspect_media: 'asset',
+  opentv_check_film: 'asset',
   opentv_build_3d_sculta: 'asset',
   opentv_render_3d_views: 'asset',
   opentv_run_node: 'execution',

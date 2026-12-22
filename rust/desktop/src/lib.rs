@@ -2,6 +2,7 @@
 
 pub mod api;
 pub mod art;
+pub mod beats;
 pub mod connect;
 pub mod edits;
 pub mod i18n;

@@ -317,6 +317,15 @@ fn nodes_generate_and_the_agent_replies() {
     let export = wait(&api, &project.id, export);
     assert_eq!(export.status, "completed", "timeline: {export:?}");
 
+    // The check reads the film the editor node now holds.
+    let canvas = api.canvas(&project.id, &canvas_id).unwrap();
+    let exported = canvas.nodes.iter().find(|n| n.id == node.id).unwrap();
+    let report = api
+        .check_film(&project.id, &exported.output().expect("no export"))
+        .unwrap();
+    assert!(report.sheet_path.is_file(), "{report:?}");
+    std::fs::remove_file(report.sheet_path).unwrap();
+
     // A script node writes shots, and the storyboard gives each its nodes.
     let mut script = rustyvision::edits::new_node("script", Default::default());
     for (key, value) in [

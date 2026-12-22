@@ -773,6 +773,17 @@ impl CanvasScreen {
                 editor::Event::Export(timeline) => {
                     this.export_timeline(node, timeline.clone(), cx);
                 }
+                editor::Event::Check => {
+                    let film = this
+                        .view
+                        .nodes
+                        .iter()
+                        .find(|n| n.id == node)
+                        .and_then(|n| n.output());
+                    if let Some((editor, _, _)) = &this.editor {
+                        editor.update(cx, |editor, cx| editor.check_film(film, cx));
+                    }
+                }
                 editor::Event::Close => {
                     this.editor = None;
                     window.focus(&this.focus, cx);

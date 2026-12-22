@@ -1,6 +1,7 @@
 import { renderCaptions } from './appkit-captions.ts';
 import type { SubtitleStyleKind } from '../../shared/types.ts';
 import { editorAss } from './editor-captions.ts';
+import { levelLoudness, mixGraph, MUSIC_FADE_SECONDS, type MixTrack } from './master.ts';
 import { runCommand as execFileAsync } from '../child-processes.ts';
 import { existsSync } from 'node:fs';
 import { copyFile, mkdir, mkdtemp, open, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
@@ -93,6 +94,8 @@ export interface StitchOptions {
   /** Render into the video pixels instead of attaching a selectable mov_text track. */
   burnSubtitles?: boolean;
   keepClipAudio?: boolean;
+  /** Duck and fade the music and bring the film to a standard loudness. On unless false. */
+  levelAudio?: boolean;
   /** De-click original sound at hard cuts, without overlapping or moving clips. */
   smoothClipAudio?: boolean;
 }
@@ -117,6 +120,14 @@ function formatSrtTimestamp(seconds: number): string {
   const m = totalMin % 60;
   const h = Math.floor(totalMin / 60);
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')},${String(ms).padStart(3, '0')}`;
+}
+
+/** Letters Vietnamese has and English, French or Spanish do not. */
+const VIETNAMESE = /[ăđơư\u1EA0-\u1EF9]/i;
+
+/** The language tag of a subtitle track: Vietnamese where the text shows it, else English. */
+export function subtitleLanguage(text: string): 'vie' | 'eng' {
+  return VIETNAMESE.test(text.normalize('NFC')) ? 'vie' : 'eng';
 }
 
 export function buildSrtFromCues(cues: SubtitleCue[]): string {
@@ -860,7 +871,9 @@ export async function stitchClips(options: StitchOptions): Promise<StitchResult>
 
       const mixArgs: string[] = ['-y', '-i', stitchedVideoPath];
       const filterParts: string[] = [];
-      const audioInputsForMix: string[] = ['[0:a]'];
+      const mixTracks: MixTrack[] = [];
+      const balance = options.levelAudio !== false;
+      const videoEnd = stitchedProbe?.videoDurationSec ?? totalVideoDur;
 
       for (let idx = 0; idx < audioTracks.length; idx++) {
         const track = audioTracks[idx];
@@ -893,14 +906,20 @@ export async function stitchClips(options: StitchOptions): Promise<StitchResult>
         if (track.loop) {
           chain.push(`atrim=0:${totalVideoDur}`);
         }
+        if (balance && track.role === 'bgm') {
+          const start = delayMs / 1000;
+          const length = track.loop ? videoEnd : track.durationSec
+            ?? (await probeMedia(path.resolve(track.path), options.signal)).durationSec - (track.trimStartSec ?? 0);
+          const end = Math.min(videoEnd, start + length);
+          const fade = Math.min(MUSIC_FADE_SECONDS, end - start);
+          if (fade > 0) chain.push(`afade=t=out:st=${(end - fade).toFixed(3)}:d=${fade.toFixed(3)}`);
+        }
         filterParts.push(`[${inputIndex}:a]${chain.join(',')}${label}`);
-        audioInputsForMix.push(label);
+        mixTracks.push({ label, role: track.role });
       }
 
       // End the sound with the picture here. An output limit such as -shortest also drops copied video frames.
-      filterParts.push(
-        `${audioInputsForMix.join('')}amix=inputs=${audioInputsForMix.length}:duration=first:dropout_transition=2:normalize=0,atrim=end=${stitchedProbe?.videoDurationSec ?? totalVideoDur}[aout]`,
-      );
+      filterParts.push(...mixGraph(mixTracks, videoEnd, balance));
 
       mixArgs.push(
         '-filter_complex',
@@ -930,6 +949,10 @@ export async function stitchClips(options: StitchOptions): Promise<StitchResult>
 
     options.signal?.throwIfAborted();
     options.onProgress?.(85);
+    if (options.levelAudio !== false) {
+      const levelled = path.join(tempDir, 'levelled.mp4');
+      if (await levelLoudness(ffmpeg, currentVideoPath, levelled, options.signal)) currentVideoPath = levelled;
+    }
     if (resolvedSrt) {
       await writeFile(srtPath, resolvedSrt, 'utf8');
       const sidecarSrtPath = options.outputPath.replace(/\.mp4$/i, '.srt');
@@ -962,7 +985,7 @@ export async function stitchClips(options: StitchOptions): Promise<StitchResult>
             '-c:s',
             'mov_text',
             '-metadata:s:s:0',
-            'language=zho',
+            `language=${subtitleLanguage(resolvedSrt)}`,
             '-movflags',
             '+faststart',
             subPath,

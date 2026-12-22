@@ -80,6 +80,7 @@ const projectDescriptions: Record<string, string> = {
   opentv_export_project: 'Save a new ZIP archive in this project’s exports folder.',
   opentv_import_asset: 'Attach an existing project asset by assetRelativePath or create a media node for it.',
   opentv_inspect_media: 'Probe an existing project asset by relativePath or a node’s outputs by nodeId.',
+  opentv_check_film: 'Check an existing project video, by relativePath or by the nodeId that holds it.',
   opentv_instantiate_template: 'Create a new canvas in the current project from a template.',
   opentv_list_jobs: 'List recent and active jobs in this project, optionally filtered by status.',
 };
@@ -361,7 +362,7 @@ export function createOpenTvAgentTools(deps: McpDeps): OpenTvAgentTool[] {
             if (name === 'opentv_import_asset' && !args.assetRelativePath) {
               return failure('Drag the file into the chat, or name the full path of the file to import in this turn. Or use a project assetRelativePath.');
             }
-            if (name === 'opentv_inspect_media' && !args.relativePath && !args.nodeId) {
+            if ((name === 'opentv_inspect_media' || name === 'opentv_check_film') && !args.relativePath && !args.nodeId) {
               return failure('Provide a project relativePath or nodeId.');
             }
             await validateProjectFiles(root, name, args, buildsScene);

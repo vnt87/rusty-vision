@@ -15,7 +15,7 @@ Goal: a Windows-only GPUI app that replaces the OpenTV Electron client, then a R
 | Node panel | style presets, reference upload, `@` mentions of nodes and library files, prompt, model, mode, aspect ratio, resolution, duration, variations, sound, voice |
 | Agent panel | chats, send, stop, allow or deny actions, asks or runs freely, model and skill choice, attachments, Markdown replies |
 | Storyboard | a script node's shots: edit, reorder, add, delete, create their picture and clip nodes, extract characters; all media on the canvas |
-| Video editor | drag to move and trim with optional snapping, media bin, frame preview, three clip tracks and subtitles, split, duplicate, delete, close gaps, trim, speed, colour, transitions, track mute, waveforms, SRT import and export, sound and subtitle export switches, undo, export |
+| Video editor | drag to move and trim with optional snapping, media bin, frame preview, three clip tracks and subtitles, split, duplicate, delete, close gaps, trim, speed, colour, transitions, track mute, waveforms, SRT import and export, sound and subtitle export switches, undo, export. Export ducks music under a voiceover, fades it out and levels loudness. Beat marks on music with edge snapping. A check of the exported film: contact sheet, black and still stretches, loudness and peaks |
 | 3D director | mannequins with poses, ten prop shapes, move, rotate and scale drags, a set built from a sentence, three lighting presets, grid, thirds and snap, fixed views, names, director and camera views, capture a frame or record a camera move. Software renderer, scene saved in the original's shape |
 | Interactive film | templates, blank, script and canvas import, story map, scene inspector, variables, choice conditions and effects, timed events, image and video generation, preview clips, check, player with hotspots, walking, prop dragging, countdowns and quick prompts, video and sound in the window, HTML and ZIP export |
 | Drama adaptation | story, video upload or link; breakdown, script draft with editable shots, canvas build; past breakdowns |
@@ -40,6 +40,7 @@ Checked against the real server: the tests generate image, text, video and audio
 - Interactive film: the walking character is a plain marker, not the original's drawn figures; no story tree in the player, no debugger, no online sharing. Prop dragging and quick prompts were not tried in the window.
 - `@` mentions are plain `@[name]` text, not the original's inline chips.
 - No online skill catalog sync.
+- Beat detection assumes one steady tempo and was tried on synthetic tracks only, not on real music.
 - Settings lack the original's canvas scrollbar option.
 - The run review covers Run all and Run selected, not a single node's Generate button.
 - Agent replies arrive in one-second steps.

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
   "namespace": "opentv-skills",
-  "catalogVersion": "3d55437986090521",
-  "generatedAt": "2026-12-20T07:27:36.980Z",
+  "catalogVersion": "c4924fca965373ea",
+  "generatedAt": "2026-12-22T12:32:34.269Z",
   "hostedBaseUrl": "https://releases.open-design.ai/open-tv/skills",
   "categories": [
     {
@@ -607,6 +607,102 @@
           "sha256": "136bbb6ea8aac55e65dac686a8be601522c897f6302b5d0183c5666a3c6082fa",
           "mediaType": "text/markdown; charset=utf-8",
           "objectKey": "objects/136bbb6ea8aac55e65dac686a8be601522c897f6302b5d0183c5666a3c6082fa"
+        }
+      ],
+      "coverImage": "assets/cover.webp"
+    },
+    {
+      "id": "film-direction",
+      "resourceSlug": "film-direction",
+      "slashCommand": "/film-direction",
+      "version": "1.0.0",
+      "category": "film-directing",
+      "mediaType": "video",
+      "executionBoundary": "full-pipeline-confirm",
+      "triggersGenerationCost": true,
+      "titleVi": "Đạo diễn phim ngắn hoàn chỉnh",
+      "titleEn": "Film Direction",
+      "summaryVi": "Từ ý tưởng đến phim xuất ra: nhịp dựng, cách nối cảnh, âm thanh và bước kiểm tra phim cuối cùng.",
+      "summaryEn": "From brief to exported film: pacing, shot joins, sound and a final check of the video.",
+      "applicableScenariosVi": [
+        "Quảng cáo, phim giới thiệu sản phẩm, teaser, trailer hoặc phim giải thích",
+        "Xem lại một bản dựng bị chậm, rời rạc hoặc mở đầu yếu"
+      ],
+      "applicableScenariosEn": [
+        "Ads, product films, teasers, trailers and explainers",
+        "Review a cut that feels slow, disjointed or opens weakly"
+      ],
+      "requiredInputsVi": [
+        "Nội dung phim, người xem và nơi đăng",
+        "Ảnh sản phẩm, nhân vật hoặc nhạc sẵn có (nếu có)"
+      ],
+      "requiredInputsEn": [
+        "What the film is about, who watches it and where",
+        "Product photos, characters or music you already have, if any"
+      ],
+      "expectedDeliverablesVi": [
+        "Bảng phân cảnh, kế hoạch âm thanh và dự toán trước khi tạo",
+        "Sau khi xác nhận: phim đã xuất kèm kết quả kiểm tra"
+      ],
+      "expectedDeliverablesEn": [
+        "Shot list, sound plan and cost estimate before anything is generated",
+        "After approval: the exported film with its check results"
+      ],
+      "starterPromptVi": "Hãy đạo diễn một phim ngắn hoàn chỉnh (đưa phân cảnh và dự toán trước, xác nhận rồi mới tạo):",
+      "starterPromptEn": "Direct a complete short film (show the shot list and estimate first, generate after I confirm):",
+      "mcpTools": [
+        "opentv_batch_build_workflow",
+        "opentv_run_workflow",
+        "opentv_stitch_video",
+        "opentv_check_film",
+        "opentv_inspect_media"
+      ],
+      "recommendedModels": [],
+      "aspectRatios": [
+        "16:9",
+        "9:16",
+        "1:1"
+      ],
+      "tags": [
+        "Dựng phim",
+        "Nhịp dựng",
+        "Nối cảnh",
+        "Âm thanh"
+      ],
+      "author": {
+        "name": "RustyVision",
+        "official": true
+      },
+      "featured": false,
+      "entryFile": "SKILL.md",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "bytes": 3299,
+          "sha256": "86af4f090e23457e0181a60d79b55291d6590fdf74004b9129405e5055cf1fd2",
+          "mediaType": "text/markdown; charset=utf-8",
+          "objectKey": "objects/86af4f090e23457e0181a60d79b55291d6590fdf74004b9129405e5055cf1fd2"
+        },
+        {
+          "path": "references/pacing.md",
+          "bytes": 2000,
+          "sha256": "e8dc0f2828194f48c383aa11a37fae519fea4fcef296898b7500fba577d7b1a5",
+          "mediaType": "text/markdown; charset=utf-8",
+          "objectKey": "objects/e8dc0f2828194f48c383aa11a37fae519fea4fcef296898b7500fba577d7b1a5"
+        },
+        {
+          "path": "references/sound.md",
+          "bytes": 1305,
+          "sha256": "a582716393beeea5bc1e2d62f68763c27dad1eb64cf244ae16d69df6b87bfa63",
+          "mediaType": "text/markdown; charset=utf-8",
+          "objectKey": "objects/a582716393beeea5bc1e2d62f68763c27dad1eb64cf244ae16d69df6b87bfa63"
+        },
+        {
+          "path": "assets/cover.webp",
+          "bytes": 106958,
+          "sha256": "0c7e827b06a7351a986d7aaec00b82c9f5732475e3ebab8f29d73a5bbddc25af",
+          "mediaType": "image/webp",
+          "objectKey": "objects/0c7e827b06a7351a986d7aaec00b82c9f5732475e3ebab8f29d73a5bbddc25af"
         }
       ],
       "coverImage": "assets/cover.webp"

@@ -464,6 +464,7 @@ Subtitles added: {}|Đã thêm phụ đề: {}
 Subtitles saved.|Đã lưu phụ đề.
 Snap|Hít dính
 Keep clip sound|Giữ tiếng của đoạn
+Balance sound on export|Cân chỉnh âm thanh khi xuất
 Describe a 3D set, e.g. neon street standoff, low angle|Mô tả bối cảnh 3D, ví dụ: đối đầu trên phố neon, góc thấp
 Set built. Undo brings the old one back.|Đã dựng bối cảnh. Hoàn tác để lấy lại cảnh cũ.
 Drag an actor or prop sideways to turn it.|Kéo ngang diễn viên hoặc đạo cụ để xoay.
@@ -552,3 +553,18 @@ Not connected|Chưa kết nối
 Text and agent|Văn bản và tác tử
 Images, through Codex CLI|Hình ảnh, qua Codex CLI
 Uses your ChatGPT plan. Sign in to Codex CLI itself; the sign-in above does not cover images.|Dùng gói ChatGPT của bạn. Hãy đăng nhập riêng trong Codex CLI; lần đăng nhập ở trên không gồm hình ảnh.
+Check film|Kiểm tra phim
+Checking the film…|Đang kiểm tra phim…
+Export the video first.|Hãy xuất video trước.
+Film check|Kết quả kiểm tra phim
+Nothing stood out.|Không thấy gì bất thường.
+Loudness {} LUFS|Âm lượng {} LUFS
+Close|Đóng
+These are places to look, not failures.|Đây là những chỗ nên xem lại, không phải lỗi.
+Black at the start, until {} s|Đầu phim bị đen đến giây {}
+Black from {} s to {} s|Màn hình đen từ giây {} đến giây {}
+Picture holds still from {} s to {} s|Hình đứng yên từ giây {} đến giây {}
+No sound|Không có tiếng
+Quiet: {} LUFS|Tiếng nhỏ: {} LUFS
+Loud: {} LUFS|Tiếng to: {} LUFS
+Peaks at {} dBTP and may distort|Đỉnh {} dBTP, có thể bị rè

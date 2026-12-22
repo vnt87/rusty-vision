@@ -89,3 +89,9 @@ Status: accepted (2026-12-22); not yet tried against the real sign-in
 Context: ElevenLabs has a hosted MCP server but no client registration. A client is identified by the address of a description it publishes.
 Decision: `docs/oauth/client.json` is served by GitHub Pages and names a fixed loopback port, 53682. Only the scopes needed to read usage and generate are requested. The sign-in code shared with Magnific is in `server/providers/mcp-base.ts`.
 Consequences: sign-in fails until the file is published, or while the port is taken. Moving the file means changing `CLIENT_URL` and signing in again. Video is built from the tool descriptions only, since the account used for development has no video access.
+
+## ADR-016: Finishing and review practice from Cinetic
+Status: accepted (2026-12-22)
+Context: [Cinetic](https://github.com/Leonxlnx/cinetic) (MIT) teaches coding agents to make launch films in code. Films here are made from generated clips, so its renderers fit poorly, but export finishing and review were missing.
+Decision: export ducks music under a voiceover, fades it out and levels the film to -14 LUFS, on by default with a switch in the editor. An FFmpeg-only check reports on an exported film. A `film-direction` skill is written in our own words. The editor marks beats and snaps to them. Not taken: the Remotion kit (React and Chromium, and Remotion's license is paid for larger companies, against ADR-004), the Python tools (a new runtime), the sound catalog (recordings under their own terms) and the brand logos (trademarks).
+Consequences: exports sound different from the original's; the levelling adds two FFmpeg passes over the sound. The credit is in `NOTICE`.

@@ -119,6 +119,7 @@ import {
   type SubtitleCue,
 } from './media/ffmpeg.ts';
 import { reviewCaptions } from './media/review-captions.ts';
+import { checkFilm } from './media/film-check.ts';
 import { assetThumbnail } from './media/thumbnails.ts';
 import { assertValidMediaInputs, inspectCanvasMediaHealth } from './media/validate-media.ts';
 import type { ConsumedMediaRef, MediaInputKind } from '../shared/node-validation.ts';
@@ -1467,6 +1468,28 @@ export async function createServer(
     });
   });
 
+  api.post('/projects/:id/media/check', async (c) => {
+    let relPath: unknown;
+    try {
+      relPath = (await c.req.json<{ path?: unknown }>()).path;
+    } catch {
+      return c.json({ error: 'The request is not JSON' }, 400);
+    }
+    if (typeof relPath !== 'string' || !relPath) return c.json({ error: '"path" is required' }, 400);
+    let absPath: string;
+    try {
+      absPath = await store.resolveAssetAbsolutePath(c.req.param('id'), relPath);
+    } catch (err) {
+      return c.json({ error: err instanceof Error ? err.message : 'Forbidden path' }, 403);
+    }
+    if (!existsSync(absPath)) return c.json({ error: 'Asset file not found' }, 404);
+    try {
+      return c.json({ report: await checkFilm(absPath, c.req.raw.signal) });
+    } catch (err) {
+      return c.json({ error: err instanceof Error ? err.message : 'The film could not be checked' }, 500);
+    }
+  });
+
   api.get('/projects/:id/media/probe', async (c) => {
     const projectId = c.req.param('id');
     const relPath = c.req.query('path')?.trim() || '';
@@ -1727,6 +1750,7 @@ export async function createServer(
       burnSubtitles?: boolean;
       timeline?: EditorTimelineState;
       keepClipAudio?: boolean;
+      levelAudio?: boolean;
       resolution?: '720p' | '1080p';
       fps?: number;
     };
@@ -2022,6 +2046,7 @@ export async function createServer(
           height: dims.height,
           fps: effectiveFps,
           keepClipAudio: effectiveKeepClipAudio,
+          levelAudio: timeline?.levelAudio ?? body.levelAudio,
           subtitlesSrt: timeline && useEditorCaptions && timeline.subtitles?.length ? undefined : resolvedSrt,
           burnSubtitles: body.burnSubtitles,
           subtitles: subtitleCues,

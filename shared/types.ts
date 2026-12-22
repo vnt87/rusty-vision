@@ -344,6 +344,8 @@ export interface EditorTimelineState {
   defaultSubtitleStyle?: SubtitleStyleKind;
   burnSubtitles?: boolean;
   keepClipAudio?: boolean;
+  /** Duck and fade the music and level the loudness on export. On unless false. */
+  levelAudio?: boolean;
   lastRenderedAssetPath?: string;
 }
 
